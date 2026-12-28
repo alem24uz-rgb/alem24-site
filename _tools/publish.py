@@ -50,7 +50,9 @@ class Publisher:
         self.finish()
         if self.cfg.get('bot'): self.offer(); self.listen()
         return self.alerts
-    def finish(self): self.missing_pictures(); self.check_pages(); self.post_next()
+    def finish(self): 
+        self.missing_pictures(); self.check_pages()
+        while self.post_next() and not self.cfg['gap']: pass      # gap 0: everything that is approved goes out now, one after another
 
     # ---- Approve and Reject buttons in the bot ----
     def offer(self):
@@ -203,4 +205,4 @@ class Publisher:
         try: r['message'] = self.io.send(img, telegram(slug, m)); r['state'] = 'posted'
         except Refused as x: r['state'] = 'refused'; self.alert(f'{slug}: Telegram refused the post ({x})')
         except Exception as x: r['state'] = 'uncertain'; self.alert(f'{slug}: no clear answer from Telegram ({type(x).__name__}). Look at the channel. It will not be posted again.')
-        self.save(f'{slug}: {r["state"]}')
+        self.save(f'{slug}: {r["state"]}'); return r['state'] == 'posted'

@@ -97,7 +97,7 @@ if cfg['live'] is not True:
     print('REHEARSAL: stories', {k: v['state'] for k, v in PUB.st['stories'].items()}); print('photos', sorted(os.listdir(tmp + '/img'))); print('posts', io.sent, 'problems', alerts)
     me = bot('getMe'); m = bot('getChatMember', chat_id=cfg['channel'], user_id=me['id']); print('bot', me['username'], m['status'], 'may post:', m.get('can_post_messages'))
     ok = io.tell('Test. If you can read this, the bot can send you stories. Nothing is published yet.'); print('private message to the approver:', 'sent' if ok else 'NOT SENT, he must press Start in the bot')
-    sys.exit(1 if alerts or io.sent != 1 or not m.get('can_post_messages') else 0)
+    sys.exit(1 if alerts or io.sent < 1 or not m.get('can_post_messages') else 0)
 PUB = Publisher(ROOT, cfg, Live()); alerts = PUB.run()
 for a in alerts: PUB.io.tell('⚠️ ' + a)
 sys.exit(1 if alerts else 0)

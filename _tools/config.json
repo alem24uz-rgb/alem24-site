@@ -6,8 +6,8 @@
  "open_hour": 0,
  "close_hour": 24,
  "first_count": 5,
- "first_gap": 90,
- "gap": 60,
+ "first_gap": 0,
+ "gap": 0,
  "page_tries": 4,
  "seed": {
   "commit": "0c389379a6cee81b4239fc9b4e4df9c22655aac3",
