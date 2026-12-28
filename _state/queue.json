@@ -32,7 +32,7 @@
   }
  },
  "design": "9425f1c42355",
- "last_post": "2026-12-28T22:24+05:00",
+ "last_post": "2026-12-28T23:15+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -84,7 +84,7 @@
   },
   "kuba-aqsh-qatnas": {
    "since": "2026-12-28T23:14:34+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "kuba-karikom-daldal": {
