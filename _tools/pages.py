@@ -13,7 +13,7 @@ def p(x): return f'<p>{e(x["summary"])}</p>'
 def ph(x, eager=False, lic=False):
     if not x.get('photo'): return ''
     who = f'{e(x["image_author"])} / '
-    cap = f'{e(x["image_caption"])}. Foto: {who}<a href="{e(x["image_license_link"])}">{e(x["image_license"])}</a>' if lic else f'Foto: {who}{e(x["image_license"])}'
+    cap = f'{e(x["image_caption"])}. Foto: {who}<a href="{e(x["image_license_link"])}">{e(x["image_license"])}</a>' if lic and x.get("image_license_link") else f'{e(x["image_caption"])}. Foto: {who}{e(x["image_license"])}' if lic else f'Foto: {who}{e(x["image_license"])}'
     return (f'<figure class="ph"><img src="{e(x["photo"])}" alt="{e(x["image_caption"])}" width="960" height="640" style="object-position:{e(x.get("image_position") or "50%")}" '
             f'{"fetchpriority=high" if eager else "loading=lazy"}><figcaption>{cap}</figcaption></figure>')
 def card(x, summ=False, t='h3'):

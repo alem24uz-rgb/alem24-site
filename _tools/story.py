@@ -11,6 +11,8 @@ DISTRICTS = {'Nókis': 'nokis', 'Ámiwdárya': 'amiwdarya', 'Beruniy': 'beruniy'
 FIELDS = ['title', 'summary', 'section', 'date', 'updated', 'image_url', 'image_position', 'image_caption', 'image_author', 'image_license',
           'image_license_link', 'sources', 'telegram_text', 'status']
 FREE = re.compile(r'^(CC0( 1\.0)?|CC BY(-SA)? [1-4]\.0|Public domain)$', re.I)
+TIP = re.compile(r'tip:(\d{4}-\d\d-\d\d-[0-9a-f]{8})/([1-3])')      # a photo that a reader sent to the news bot and allowed us to publish
+READER = ('ÁLEM 24 oqırmanı', 'Ruqsat penen')
 RESERVED = {'dunya', 'siyasat', 'ekonomika', 'sport', 'ilim', 'qaraqalpaqstan', 'orta-aziya', 'densawliq', 'biz-haqqimizda', 'img', 'fonts'}
 
 def parse(text):
@@ -38,7 +40,11 @@ def problems(slug, m):
     if len({re.sub(r'^https://(www\.)?(t\.me/(?:s/)?[^/?]+|[^/]+).*', r'\2', str(x.get('link'))) for x in src}) < min(2, len(src)): out.append('the sources are on one website')
     words = len(' '.join(m['body']).split())
     if not (60 if local else 150) <= words <= 300: out.append(f'the text has {words} words')
-    if s('image_url'):
+    if s('image_url').startswith('tip:'):
+        if not TIP.fullmatch(s('image_url')) or not local: out.append('a reader photo is only for Qaraqalpaqstan, written as tip:number/1')
+        if (s('image_author'), s('image_license')) != READER or s('image_license_link'): out.append('a reader photo needs exactly: ' + ', '.join(READER) + ', and no licence link')
+        if not s('image_caption'): out.append('image_caption is empty')
+    elif s('image_url'):
         if not s('image_url').startswith('https://'): out.append('photo link is not https')
         for k in ('image_caption', 'image_author', 'image_license_link'):
             if not s(k): out.append(f'{k} is empty')
