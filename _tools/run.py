@@ -44,5 +44,23 @@ class Live:
             raise RuntimeError('server error') from None      # never show the address: it holds the token
         except Exception: raise RuntimeError('connection') from None
         return r['result']['message_id']
-if cfg['live'] is not True: print('Not live. Nothing to do.'); sys.exit(0)
+def bot(method, **a):
+    import urllib.parse
+    try: return json.loads(get(f'https://api.telegram.org/bot{os.environ["TELEGRAM_BOT_TOKEN"]}/{method}?' + urllib.parse.urlencode(a)))['result']
+    except Exception as x: raise RuntimeError(f'Telegram {method}: {getattr(x, "code", "no connection")}') from None
+class Rehearsal(Live):
+    """Everything real except the results: nothing is saved, published or posted."""
+    sent = 0
+    def now(self): return super().now().replace(hour=12)
+    def push(self, msg): print('  would save:', msg)
+    def page_ok(self, slug, title): return os.path.exists(f'{PUB.root}/{slug}/index.html')
+    def send(self, img, text): self.sent += 1; print('  would post:', os.path.basename(img), os.path.getsize(img), 'bytes,', len(text), 'letters'); return 0
+if cfg['live'] is not True:
+    if os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch': print('Switched off. Nothing to do.'); sys.exit(0)
+    import shutil, tempfile
+    tmp = tempfile.mkdtemp() + '/site'; shutil.copytree(ROOT, tmp, ignore=shutil.ignore_patterns('.git')); io = Rehearsal()
+    PUB = Publisher(tmp, cfg, io); alerts = PUB.run()
+    print('REHEARSAL: stories', {k: v['state'] for k, v in PUB.st['stories'].items()}); print('photos', sorted(os.listdir(tmp + '/img'))); print('posts', io.sent, 'problems', alerts)
+    me = bot('getMe'); m = bot('getChatMember', chat_id=cfg['channel'], user_id=me['id']); print('bot', me['username'], m['status'], 'may post:', m.get('can_post_messages'))
+    sys.exit(1 if alerts or io.sent != 1 or not m.get('can_post_messages') else 0)
 PUB = Publisher(ROOT, cfg, Live()); sys.exit(1 if PUB.run() else 0)
