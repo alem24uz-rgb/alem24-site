@@ -1,5 +1,5 @@
 {
- "live": false,
+ "live": true,
  "approver": "alem24uz-rgb",
  "drafts": "alem24uz-rgb/alem24",
  "channel": "@alem24_uz",
@@ -29,5 +29,5 @@
  },
  "bot": true,
  "writer": "visitaral-uz",
- "listen_seconds": 240
+ "listen_seconds": 600
 }
