@@ -31,6 +31,7 @@
   "1": "before launch",
   "10": "kubaga-soqqi",
   "11": "hasina-shegarada",
+  "12": "artemis-raketa",
   "2": "before launch",
   "3": "before launch",
   "4": "before launch",
@@ -42,6 +43,11 @@
  },
  "seeded": "0c389379a6cee81b4239fc9b4e4df9c22655aac3",
  "stories": {
+  "artemis-raketa": {
+   "since": "2026-12-28T22:23:29+05:00",
+   "state": "page",
+   "tries": 0
+  },
   "hasina-shegarada": {
    "since": "2026-12-28T22:23:24+05:00",
    "state": "page",
