@@ -90,7 +90,7 @@ class Rehearsal(Live):
     def updates(self, *a, **k): return []
     def preview(self, img, post, parts, buttons): print('  would show the approver:', os.path.getsize(img), 'bytes,', len(post), 'letters,', len(parts), 'parts,', len(buttons), 'buttons')
 if cfg['live'] is not True:
-    if os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch': print('Switched off. Nothing to do.'); sys.exit(0)
+    if os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch' or cfg.get('rehearsal') is not True: print('Switched off. Nothing to do.'); sys.exit(0)
     import shutil, tempfile
     tmp = tempfile.mkdtemp() + '/site'; shutil.copytree(ROOT, tmp, ignore=shutil.ignore_patterns('.git')); io = Rehearsal()
     PUB = Publisher(tmp, cfg, io); alerts = PUB.run()
