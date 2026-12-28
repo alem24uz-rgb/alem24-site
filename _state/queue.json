@@ -67,6 +67,7 @@
   "2": "before launch",
   "20": "aqsh-dawil",
   "21": "sudan-efiopiya",
+  "22": "vega-joldaslar",
   "3": "before launch",
   "4": "before launch",
   "5": "hizbulla-askeriy-basshisi",
@@ -181,6 +182,11 @@
    "message": 9,
    "since": "2026-12-28T20:54:27+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "vega-joldaslar": {
+   "since": "2026-12-29T01:51:39+05:00",
+   "state": "page",
    "tries": 0
   }
  }
