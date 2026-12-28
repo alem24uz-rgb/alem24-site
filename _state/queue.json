@@ -79,36 +79,42 @@
  "seeded": "0c389379a6cee81b4239fc9b4e4df9c22655aac3",
  "stories": {
   "aqsh-dawil": {
+   "cyr": true,
    "message": 24,
    "since": "2026-12-29T01:38:06+05:00",
    "state": "posted",
    "tries": 0
   },
   "artemis-raketa": {
+   "cyr": true,
    "message": 17,
    "since": "2026-12-28T22:23:29+05:00",
    "state": "posted",
    "tries": 0
   },
   "benzin-importi": {
+   "cyr": true,
    "message": 21,
    "since": "2026-12-29T00:32:41+05:00",
    "state": "posted",
    "tries": 0
   },
   "hasina-shegarada": {
+   "cyr": true,
    "message": 16,
    "since": "2026-12-28T22:23:24+05:00",
    "state": "posted",
    "tries": 0
   },
   "hizbulla-askeriy-basshisi": {
+   "cyr": true,
    "message": 12,
    "since": "2026-12-28T20:58:32+05:00",
    "state": "posted",
    "tries": 0
   },
   "kashmir-qar": {
+   "cyr": true,
    "edited": true,
    "message": 10,
    "since": "2026-12-28T20:54:28+05:00",
@@ -116,30 +122,35 @@
    "tries": 0
   },
   "kongo-ebola": {
+   "cyr": true,
    "message": 7,
    "since": "2026-12-28T20:54:26+05:00",
    "state": "posted",
    "tries": 0
   },
   "kosmos-nasosi": {
+   "cyr": true,
    "message": 19,
    "since": "2026-12-29T00:31:22+05:00",
    "state": "posted",
    "tries": 0
   },
   "kuba-aqsh-qatnas": {
+   "cyr": true,
    "message": 18,
    "since": "2026-12-28T23:14:34+05:00",
    "state": "posted",
    "tries": 0
   },
   "kuba-karikom-daldal": {
+   "cyr": true,
    "message": 13,
    "since": "2026-12-28T20:59:39+05:00",
    "state": "posted",
    "tries": 0
   },
   "kubaga-soqqi": {
+   "cyr": true,
    "edited": true,
    "message": 15,
    "since": "2026-12-28T22:21:59+05:00",
@@ -147,18 +158,21 @@
    "tries": 0
   },
   "ormuz-minalar": {
+   "cyr": true,
    "message": 20,
    "since": "2026-12-29T00:32:34+05:00",
    "state": "posted",
    "tries": 0
   },
   "qitay-joldas": {
+   "cyr": true,
    "message": 11,
    "since": "2026-12-28T20:54:29+05:00",
    "state": "posted",
    "tries": 0
   },
   "serbiya-saylaw": {
+   "cyr": true,
    "edited": true,
    "message": 8,
    "since": "2026-12-28T20:54:25+05:00",
@@ -166,6 +180,7 @@
    "tries": 0
   },
   "shaxmat-abdusattorov": {
+   "cyr": true,
    "edited": true,
    "message": 14,
    "since": "2026-12-28T20:54:30+05:00",
@@ -173,18 +188,21 @@
    "tries": 0
   },
   "sudan-efiopiya": {
+   "cyr": true,
    "message": 25,
    "since": "2026-12-29T01:39:45+05:00",
    "state": "posted",
    "tries": 0
   },
   "tramp-chip-nizami": {
+   "cyr": true,
    "message": 9,
    "since": "2026-12-28T20:54:27+05:00",
    "state": "posted",
    "tries": 0
   },
   "vega-joldaslar": {
+   "cyr": true,
    "message": 26,
    "since": "2026-12-29T01:51:39+05:00",
    "state": "posted",
