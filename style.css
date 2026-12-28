@@ -53,3 +53,4 @@ nav a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text
 .strip{border-bottom:1px solid var(--line);font-size:15px}.strip .w{display:flex;align-items:center;gap:22px;min-height:46px}.strip b{flex:none;color:var(--blue)}.strip ul{display:flex;gap:26px;overflow:hidden}.strip li{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.strip time{margin-right:5px}.strip a:hover{text-decoration:underline;text-underline-offset:.15em}
 .ds ul{flex-wrap:wrap;gap:10px;padding:18px 0 4px;overflow:visible}.ds a{padding:0 16px;border:1px solid var(--blue);color:var(--blue)}.pg .s{font:700 17px/1.2 "Libre Franklin",Arial,sans-serif;color:var(--blue);padding-bottom:10px}.story .s a+a{margin-left:12px}.none{padding:26px 0 0;font-size:19px;color:var(--mut)}
 @media(max-width:640px){.strip .w{gap:12px}.strip li+li{display:none}.strip b{display:none}}
+.more{padding-bottom:48px}footer a img{display:block}
