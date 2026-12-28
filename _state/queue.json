@@ -128,8 +128,9 @@
    "tries": 0
   },
   "ormuz-minalar": {
+   "message": 20,
    "since": "2026-12-29T00:32:34+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "qitay-joldas": {
