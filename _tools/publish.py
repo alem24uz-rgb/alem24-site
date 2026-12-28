@@ -7,7 +7,7 @@ Order that makes a double post impossible: the state "sending" is saved and push
 A story that is found in "sending" later is never sent again; it stops and waits for a person.
 This repository is public: never print story text, drafts or secrets.
 """
-import html, json, os, re, tempfile, datetime as D
+import hashlib, html, json, os, re, tempfile, datetime as D
 from story import parse, problems, telegram
 import pages
 import pictures
@@ -39,8 +39,13 @@ class Publisher:
         for n in range(1, s['pulls_before'] + 1): self.st['pulls'][str(n)] = 'before launch'
         self.st['seeded'] = s['commit']; pages.build(self.root, now.strftime('%Y-%m-%d')); self.save('Publish first stories')
 
+    def refresh(self):
+        """When the page builder itself was changed, build all pages again."""
+        v = hashlib.sha256(open(pages.__file__, 'rb').read()).hexdigest()[:12]
+        if self.st['stories'] and self.st.get('design') != v: pages.build(self.root, self.io.now().strftime('%Y-%m-%d')); pages.refresh(self.root); self.st['design'] = v; self.save('Publish all pages again')
+
     def run(self):
-        self.seed()
+        self.seed(); self.refresh()
         for s, r in self.st['stories'].items():
             if r['state'] == 'sending':
                 r['state'] = 'uncertain'; self.alert(f'{s}: a run ended while posting. Look at the channel. It will not be posted again.'); self.save(f'{s}: needs a look')

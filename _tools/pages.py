@@ -20,7 +20,7 @@ def card(x, summ=False, t='h3'):
     return f'<article class="st{"" if x.get("photo") else " nop"}">{ph(x)}<div>{h(x, t)}{p(x) if summ or not x.get("photo") else ""}{tm(x)}</div></article>'
 JOIN = f'<p class="join">Jańalıqlardı Telegramda da oqıń: <a href="{TG}">t.me/alem24_uz</a></p>'
 FOOT = f'''<footer><div class="w"><p class="fl">ÁLEM 24</p><ul><li><a href="/biz-haqqimizda/">Biz haqqımızda</a></li><li><a href="{TG}">Telegram</a></li><li><a href="mailto:alem24.uz@gmail.com">alem24.uz@gmail.com</a></li></ul>
-<dl><div><dt>Tiykarın salıwshı hám bas redaktor</dt><dd>Alımbek Jumamuratov</dd></div></dl></div></footer>'''
+</div></footer>'''
 def page(path, title, desc, body, today, cur=None, home=False, img='/img/alem24.jpg', kind='website', extra=''):
     c = SITE + path; d, m, y = int(today[8:10]), MO[int(today[5:7])-1], today[:4]; t = 'h1' if home else 'p'
     nav = ''.join(f'<li><a href="/{s[0]}/"{" aria-current=page" if n == cur else ""}>{n}</a></li>' for n, s in SECTIONS.items())
@@ -63,3 +63,13 @@ def build(root, today):
         os.makedirs(root + path, exist_ok=True); open(root + path + 'index.html', 'w', encoding='utf-8').write(text)
     open(root + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{SITE}{q}</loc></url>' for q in out) + '</urlset>')
     return X
+
+def refresh(root):
+    """404.html and biz-haqqimizda/ are written by hand: give them the current footer. Founder and editor are left out for now (Alimbek, 28 Dec 2026)."""
+    import os, re
+    for f in ('404.html', 'biz-haqqimizda/index.html'):
+        p = f'{root}/{f}'
+        if not os.path.exists(p): continue
+        t = open(p, encoding='utf-8').read()
+        n = re.sub(r'<footer>.*?</footer>', lambda _: FOOT, t, flags=re.S); n = re.sub(r'<p>Tiykarın salıwshı[^<]*</p>', '', n)
+        if n != t: open(p, 'w', encoding='utf-8').write(n)
