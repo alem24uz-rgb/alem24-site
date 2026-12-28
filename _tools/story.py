@@ -1,11 +1,17 @@
 """Story format rules, and the exact Telegram text. The same file is in both repositories."""
 import re, html, yaml
-SECTIONS = {'Dúnya': ('dunya', '🌍', 'Dúnya'), 'Siyasat': ('siyasat', '🏛', 'Siyasat'), 'Ekonomika': ('ekonomika', '📈', 'Ekonomika'),
-            'Sport': ('sport', '🏆', 'Sport'), 'Ilim hám texnologiya': ('ilim', '🔬', 'IlimTexnologiya')}
+SECTIONS = {'Qaraqalpaqstan': ('qaraqalpaqstan', '📍', 'Qaraqalpaqstan'), 'Orta Aziya': ('orta-aziya', '🗺', 'OrtaAziya'),
+            'Dúnya': ('dunya', '🌍', 'Dúnya'), 'Siyasat': ('siyasat', '🏛', 'Siyasat'), 'Ekonomika': ('ekonomika', '📈', 'Ekonomika'),
+            'Sport': ('sport', '🏆', 'Sport'), 'Densawlıq': ('densawliq', '🩺', 'Densawlıq'),
+            'Ilim hám texnologiya': ('ilim', '🔬', 'IlimTexnologiya')}
+# Only for the section Qaraqalpaqstan: the district where it happened. Nókis is the city and the district together. The second word is the web address.
+DISTRICTS = {'Nókis': 'nokis', 'Ámiwdárya': 'amiwdarya', 'Beruniy': 'beruniy', 'Bozataw': 'bozataw', 'Ellikqala': 'ellikqala', 'Kegeyli': 'kegeyli', 'Moynaq': 'moynaq',
+             'Qanlıkól': 'qanlikol', 'Qaraózek': 'qaraozek', 'Qońırat': 'qonirat', 'Shımbay': 'shimbay', 'Shomanay': 'shomanay', 'Taqıyatas': 'taqiyatas',
+             'Taxtakópir': 'taxtakopir', 'Tórtkúl': 'tortkul', 'Xojeli': 'xojeli'}
 FIELDS = ['title', 'summary', 'section', 'date', 'updated', 'image_url', 'image_position', 'image_caption', 'image_author', 'image_license',
           'image_license_link', 'sources', 'telegram_text', 'status']
 FREE = re.compile(r'^(CC0( 1\.0)?|CC BY(-SA)? [1-4]\.0|Public domain)$', re.I)
-RESERVED = {'dunya', 'siyasat', 'ekonomika', 'sport', 'ilim', 'biz-haqqimizda', 'img', 'fonts'}
+RESERVED = {'dunya', 'siyasat', 'ekonomika', 'sport', 'ilim', 'qaraqalpaqstan', 'orta-aziya', 'densawliq', 'biz-haqqimizda', 'img', 'fonts'}
 
 def parse(text):
     parts = text.split('---\n', 2)
@@ -23,13 +29,15 @@ def problems(slug, m):
         if not s(k): out.append(f'{k} is empty')
     if len(s('title')) > 80: out.append('title is over 80 letters')
     if m.get('section') not in SECTIONS: out.append('unknown section')
+    if s('district') and (m.get('section') != 'Qaraqalpaqstan' or m['district'] not in DISTRICTS): out.append('unknown district')
     if not re.fullmatch(r'\d{4}-\d\d-\d\d \d\d:\d\d', s('date')): out.append('bad date')
     src = m.get('sources') or []
-    if len(src) < 2: out.append('fewer than 2 sources')
+    local = m.get('section') == 'Qaraqalpaqstan'      # local news may stand on one source and be short: Alımbek reads every one himself (28 Dec 2026)
+    if len(src) < (1 if local else 2): out.append('too few sources')
     if any(not re.match(r'https://', str(x.get('link'))) or not x.get('name') for x in src): out.append('a source has no name or https link')
-    if len({re.sub(r'^https://(www\.)?([^/]+).*', r'\2', str(x.get('link'))) for x in src}) < min(2, len(src)): out.append('the sources are on one website')
+    if len({re.sub(r'^https://(www\.)?(t\.me/(?:s/)?[^/?]+|[^/]+).*', r'\2', str(x.get('link'))) for x in src}) < min(2, len(src)): out.append('the sources are on one website')
     words = len(' '.join(m['body']).split())
-    if not 150 <= words <= 300: out.append(f'the text has {words} words')
+    if not (60 if local else 150) <= words <= 300: out.append(f'the text has {words} words')
     if s('image_url'):
         if not s('image_url').startswith('https://'): out.append('photo link is not https')
         for k in ('image_caption', 'image_author', 'image_license_link'):
@@ -48,4 +56,6 @@ def telegram(slug, m, plain=False):
         n = str(x.get('name')).split(' (')[0]
         if n not in names: names.append(n)
     title = m.get('title') if plain else f'<b>{e(m.get("title"))}</b>'
-    return f'{emoji} #{tag}\n\n{title}\n\n{e(m.get("telegram_text"))}\n\nDerek: {e(", ".join(names[:2]))}\nTolıq oqıw: https://alem24.uz/{slug}/\n\n@alem24_uz'
+    if m.get('district'): tag += f' #{m["district"]}'
+    photo = f'Foto: {e(str(m["image_caption"]).rstrip(". "))} ({e(m.get("image_author"))}, {e(m.get("image_license"))})\n' if m.get('image_url') else ''
+    return f'{emoji} #{tag}\n\n{title}\n\n{e(m.get("telegram_text"))}\n\n{photo}Derek: {e(", ".join(names[:2]))}\nTolıq oqıw: https://alem24.uz/{slug}/\n\n@alem24_uz'

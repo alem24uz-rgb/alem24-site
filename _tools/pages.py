@@ -1,6 +1,6 @@
 """Builds every page of alem24.uz from _stories/*.md. Colours and layout are in style.css."""
-import html, os, glob, urllib.parse as U
-from story import parse, SECTIONS
+import html, json, os, glob, urllib.parse as U
+from story import parse, SECTIONS, DISTRICTS
 SITE = 'https://alem24.uz'; e = html.escape
 MO = 'yanvar fevral mart aprel may iyun iyul avgust sentyabr oktyabr noyabr dekabr'.split()
 TG = 'https://t.me/alem24_uz'
@@ -22,9 +22,14 @@ JOIN = f'<p class="join">Jańalıqlardı Telegramda da oqıń: <a href="{TG}">t.
 TGBOX = f'<aside class="tgb"><p>Jańalıqlardı Telegramda da oqıń</p><a href="{TG}">Kanalǵa qosılıw</a></aside>'
 FOOT = f'''<footer><div class="w"><p class="fl">ÁLEM 24</p><ul><li><a href="/biz-haqqimizda/">Biz haqqımızda</a></li><li><a href="{TG}">Telegram</a></li><li><a href="mailto:alem24.uz@gmail.com">alem24.uz@gmail.com</a></li></ul>
 </div></footer>'''
+NAV = lambda cur=None: ''.join(f'<li><a href="/{s[0]}/"{" aria-current=page" if n == cur else ""}>{n}</a></li>' for n, s in SECTIONS.items())
+def strip(X, skip=None):
+    """The three newest stories in one line under the header. The front page has its own list."""
+    xs = [x for x in X if x is not skip][:3]
+    return '<div class="strip"><div class="w"><b>Sońǵı jańalıqlar</b><ul>' + ''.join(f'<li>{tm(x)} <a href="{url(x)}">{e(x["title"])}</a></li>' for x in xs) + '</ul></div></div>' if xs else ''
 def page(path, title, desc, body, today, cur=None, home=False, img='/img/alem24.jpg', kind='website', extra=''):
     c = SITE + path; d, m, y = int(today[8:10]), MO[int(today[5:7])-1], today[:4]; t = 'h1' if home else 'p'
-    nav = ''.join(f'<li><a href="/{s[0]}/"{" aria-current=page" if n == cur else ""}>{n}</a></li>' for n, s in SECTIONS.items())
+    nav = NAV(cur)
     im = img if img.startswith('http') else SITE + img
     return f'''<!DOCTYPE html>
 <html lang="kaa"><head><meta charset="utf-8"><title>{e(title)}</title><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -47,21 +52,30 @@ def load(root):
 def build(root, today):
     X = load(root); out = {}
     if X:
-        lead = next((x for x in X[:4] if x['photo']), X[0]); rest = [x for x in X[:12] if x is not lead]
-        col = sorted(rest, key=lambda x: bool(x['photo']))[:2]; left = [x for x in rest if x not in col]
-        b = f'<section id="r" class="w res" hidden aria-label="Izlew nátiyjeleri"><div><p role="status"></p><button type="button">Jabıw</button></div><ul></ul></section><main id="main" class="few"><div class="front"><article class="lead{"" if lead["photo"] else " nop"}">{ph(lead, True)}{h(lead, "h2")}{p(lead)}</article><section class="latest"><h2>Sońǵı jańalıqlar</h2><ul class="list">' + ''.join(f'<li>{tm(x)}<div>{h(x)}{p(x)}</div></li>' for x in col) + '</ul></section></div><div class="w">'
+        lead = next((x for x in X[:4] if x['photo']), X[0]); rest = [x for x in X[:20] if x is not lead]
+        col = sorted(rest, key=lambda x: bool(x['photo']))[:2] if len(X) < 10 else rest[:4]; left = [x for x in rest if x not in col]
+        b = f'<section id="r" class="w res" hidden aria-label="Izlew nátiyjeleri"><div><p role="status"></p><button type="button">Jabıw</button></div><ul></ul></section><main id="main" class="few"><div class="front"><article class="lead{"" if lead["photo"] else " nop"}">{ph(lead, True)}{h(lead, "h2")}{p(lead)}</article><section class="latest"><h2>Sońǵı jańalıqlar</h2><ul class="list">' + ''.join(f'<li>{tm(x)}<div>{h(x)}{p(x) if len(X) < 10 else ""}</div></li>' for x in col) + '</ul></section></div><div class="w">'
         for i in range(0, len(left), 3): b += '<div class="row">' + ''.join(card(x) for x in left[i:i+3]) + '</div>'
-        out['/'] = page('/', 'ÁLEM 24: qaraqalpaq tilindegi dúnya jańalıqları', 'Dúnya, siyasat, ekonomika, sport hám ilim jańalıqları qaraqalpaq tilinde.', b + JOIN + '</div></main>', today, home=True)
+        out['/'] = page('/', 'ÁLEM 24: qaraqalpaq tilindegi dúnya jańalıqları', 'Qaraqalpaqstan, Orta Aziya hám dúnya jańalıqları qaraqalpaq tilinde: siyasat, ekonomika, sport, densawlıq hám ilim.', b + JOIN + '</div></main>', today, home=True)
+    EMPTY = '<p class="none">Bul bólimniń dáslepki jańalıqları jaqında shıǵadı.</p>'
+    def listing(path, name, xs, cur, tags='', back=''):
+        out[path] = page(path, f'{name} | ÁLEM 24', f'«{name}» bóliminiń sońǵı jańalıqları qaraqalpaq tilinde.', strip(X) + f'<main id="main" class="w pg">{back}<h1>{name}</h1>{tags}' + (''.join(card(x, True, 'h2') for x in xs[:60]) or EMPTY) + JOIN + '</main>', today, cur=cur)
     for n, s in SECTIONS.items():
-        xs = [x for x in X if x['section'] == n]
-        out[f'/{s[0]}/'] = page(f'/{s[0]}/', f'{n} | ÁLEM 24', f'«{n}» bóliminiń sońǵı jańalıqları qaraqalpaq tilinde.', f'<main id="main" class="w pg"><h1>{n}</h1>' + ''.join(card(x, True, 'h2') for x in xs) + JOIN + '</main>', today, cur=n)
+        xs = [x for x in X if x['section'] == n]; tags = ''
+        if n == 'Qaraqalpaqstan':      # a district gets its button and its page with its first story
+            have = [d for d in DISTRICTS if any(x.get('district') == d for x in xs)]
+            if have: tags = '<nav class="ds" aria-label="Rayonlar"><ul>' + ''.join(f'<li><a href="/{s[0]}/{DISTRICTS[d]}/">{d}</a></li>' for d in have) + '</ul></nav>'
+            for d in have: listing(f'/{s[0]}/{DISTRICTS[d]}/', d, [x for x in xs if x.get('district') == d], n, back=f'<p class="s"><a href="/{s[0]}/">{n}</a></p>')
+        listing(f'/{s[0]}/', n, xs, n, tags)
     for x in X:
         more = sorted((y for y in X if y is not x), key=lambda y: y['section'] != x['section'])[:3]; link = SITE + url(x)
         share = 'https://t.me/share/url?url=' + U.quote(link, safe='') + '&text=' + U.quote(x['title'])
-        b = f'<main id="main"><article class="story"><p class="s"><a href="/{SECTIONS[x["section"]][0]}/">{x["section"]}</a></p><h1>{e(x["title"])}</h1><p class="sum">{e(x["summary"])}</p><time datetime="{iso(x)}">{when(x)}, Tashkent waqtı</time>{ph(x, True, True)}<div class="txt">' + ''.join(f'<p>{e(q)}</p>' for q in x['body']) + f'</div>{TGBOX}<section class="src"><h2>Derekler</h2><ul>' + ''.join(f'<li><a href="{e(s["link"])}">{e(s["name"])}</a></li>' for s in x['sources']) + f'</ul></section><div class="act"><a href="{e(share)}">Telegramda bólisiw</a><button type="button" id="copy" hidden>Siltemeni kóshiriw</button></div></article><section class="w more"><h2>Basqa jańalıqlar</h2><div class="row">' + ''.join(card(y) for y in more) + '</div></section></main>'
+        sec = SECTIONS[x['section']][0]; dist = f' <a href="/{sec}/{DISTRICTS[x["district"]]}/">{x["district"]}</a>' if x.get('district') else ''
+        b = strip(X, x) + f'<main id="main"><article class="story"><p class="s"><a href="/{sec}/">{x["section"]}</a>{dist}</p><h1>{e(x["title"])}</h1><p class="sum">{e(x["summary"])}</p><time datetime="{iso(x)}">{when(x)}, Tashkent waqtı</time>{ph(x, True, True)}<div class="txt">' + ''.join(f'<p>{e(q)}</p>' for q in x['body']) + f'</div>{TGBOX}<section class="src"><h2>Derekler</h2><ul>' + ''.join(f'<li><a href="{e(s["link"])}">{e(s["name"])}</a></li>' for s in x['sources']) + f'</ul></section><div class="act"><a href="{e(share)}">Telegramda bólisiw</a><button type="button" id="copy" hidden>Siltemeni kóshiriw</button></div></article><section class="w more"><h2>Basqa jańalıqlar</h2><div class="row">' + ''.join(card(y) for y in more) + '</div></section></main>'
         out[url(x)] = page(url(x), x['title'], x['summary'], b, today, img=x['card'], kind='article', extra=f'<meta property="article:published_time" content="{iso(x)}">')
     for path, text in out.items():
         os.makedirs(root + path, exist_ok=True); open(root + path + 'index.html', 'w', encoding='utf-8').write(text)
+    json.dump([[x['title'], url(x), x['summary']] for x in X], open(root + '/search.json', 'w', encoding='utf-8'), ensure_ascii=False)
     open(root + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{SITE}{q}</loc></url>' for q in out) + '</urlset>')
     return X
 
@@ -72,5 +86,5 @@ def refresh(root):
         p = f'{root}/{f}'
         if not os.path.exists(p): continue
         t = open(p, encoding='utf-8').read()
-        n = re.sub(r'<footer>.*?</footer>', lambda _: FOOT, t, flags=re.S); n = re.sub(r'<p>Tiykarın salıwshı[^<]*</p>', '', n)
+        n = re.sub(r'<footer>.*?</footer>', lambda _: FOOT, t, flags=re.S); n = re.sub(r'(<nav aria-label="Bólimler"><ul>).*?(</ul></nav>)', lambda k: k[1] + NAV() + k[2], n, flags=re.S); n = re.sub(r'<p>Tiykarın salıwshı[^<]*</p>', '', n)
         if n != t: open(p, 'w', encoding='utf-8').write(n)
