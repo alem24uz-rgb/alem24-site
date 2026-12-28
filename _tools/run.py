@@ -98,6 +98,11 @@ class Live:
             raise RuntimeError('server error') from None      # never show the address: it holds the token
         except Exception: raise RuntimeError('connection') from None
         return r['result']['message_id']
+    def send_text(self, text):      # ROUNDUP
+        try: return bot('sendMessage', chat_id=cfg['channel'], text=text, parse_mode='HTML', link_preview_options='{"is_disabled":true}')['message_id']
+        except RuntimeError as x:
+            if str(x)[-3:].isdigit() and str(x)[-3] == '4': raise Refused(f'error {str(x)[-3:]}') from None
+            raise
 def bot(method, **a):
     try: return json.loads(get(f'https://api.telegram.org/bot{os.environ["TELEGRAM_BOT_TOKEN"]}/{method}', data=urllib.parse.urlencode(a).encode()))['result']
     except Exception as x: raise RuntimeError(f'Telegram {method}: {getattr(x, "code", "no connection")}') from None
@@ -109,6 +114,7 @@ class Rehearsal(Live):
     def page_ok(self, slug, title): return os.path.exists(f'{PUB.root}/{slug}/index.html')
     def send(self, img, text, chat=None): self.sent += 1; print('  would post:', os.path.basename(img), os.path.getsize(img), 'bytes,', len(text), 'letters'); return 0
     def updates(self, *a, **k): return []
+    def send_text(self, text): print('  would post the roundup'); return 0      # ROUNDUP
     def change(self, *a): print('  would change post', a[0])
     def about(self, *a): return False
     def preview(self, img, post, parts, buttons): print('  would show the approver:', os.path.getsize(img), 'bytes,', len(post), 'letters,', len(parts), 'parts,', len(buttons), 'buttons')

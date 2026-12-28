@@ -7,10 +7,10 @@ VOWEL = set('aáeiıíoóuú')
 # never changed: brands, missions, foreign short names (Karakalpak short names such as AQSh and BMSh are changed)
 KEEP = {x.casefold() for x in '''NASA ESA SpaceX iPhone iPad Apple Google YouTube Instagram Facebook WhatsApp TikTok Microsoft Windows Android OpenAI ChatGPT Claude Anthropic Gemini
  Nvidia Intel AMD Samsung Huawei Xiaomi Tesla Starlink Starship Falcon Boeing Airbus Amazon Netflix Meta COVID GPS USB 5G 4G AI IT PDF QR SMS FIFA UEFA FIDE ATP WTA UFC NBA NFL NHL MLB F1
- BBC CNN AP AFP Reuters Bloomberg ESPN DTM IELTS SAT CC BY SA CC0 Public domain Wikimedia Commons Arianespace Avio Kursiv Geely Geespace CarNewsChina CRTA UKMTO SLS PBS CBS NBC ABC FOX HBO TIME LiveInternet'''.split()}
+ BBC CNN AP AFP Reuters Bloomberg Yahoo ESPN DTM IELTS SAT CC BY SA CC0 Public domain Wikimedia Commons Arianespace Avio Kursiv Geely Geespace CarNewsChina CRTA UKMTO SLS PBS CBS NBC ABC FOX HBO TIME LiveInternet IRIDE'''.split()}
 # beginnings of words. Longer ones win. The rest of the word follows the letters.
 WORDS = dict(x.split('=') for x in '''
-yanvar=январь fevral=февраль mart=март aprel=апрель iyun=июнь iyul=июль avgust=август sentyabr=сентябрь oktyabr=октябрь noyabr=ноябрь dekabr=декабрь
+fransuz=француз yanvar=январь fevral=февраль mart=март aprel=апрель iyun=июнь iyul=июль avgust=август sentyabr=сентябрь oktyabr=октябрь noyabr=ноябрь dekabr=декабрь
 elektr=электр ekonom=эконом eksport=экспорт ekspert=эксперт ekspedic=экспедиц ekspress=экспресс eksperiment=эксперимент ekstrem=экстрем ekskur=экскур ekspluat=эксплуат
 ekran=экран epidem=эпидем epicentr=эпицентр epizod=эпизод efir=эфир efiop=эфиоп energ=энерг ekolog=эколог ekvator=экватор ekvador=эквадор etap=этап eston=эстон ebola=эбола evakuac=эвакуац
 evolyuc=эволюц embargo=эмбарго emigr=эмигр element=элемент elita=элита everest=эверест eritre=эритре eskort=эскорт estafet=эстафет ekipaj=экипаж ekvivalent=эквивалент enciklop=энциклоп entuziast=энтузиаст
@@ -39,7 +39,7 @@ SKIP = re.compile(r'''https?://\S+|t\.me/\S+|(?<!\w)@\w+|[\w.+-]+@[\w-]+\.\w+|(?
 WORD = re.compile(r"[A-Za-zÁáǴǵÍíŃńÓóÚúı]+(?:[ʼ'’][A-Za-zıáǵńóúí]+)?")
 low = lambda w: w.replace('I', 'i').replace('Í', 'ı').lower()
 
-PHRASES = ('ÁLEM 24', 'ÁLEM\xa024', 'Fox News', 'Truth Social', 'Smart Dragon', 'Al Jazeera', 'Associated Press', 'The Weather Channel', 'Weather Channel', 'Sky Sports', 'Sky News', 'Yahoo News', 'CBS News', 'ABC News', 'NBC News', 'PBS News',
+PHRASES = ('Thales Alenia Space', 'Nimbus SAR', 'ÁLEM 24', 'ÁLEM\xa024', 'Fox News', 'Truth Social', 'Smart Dragon', 'Al Jazeera', 'Associated Press', 'The Weather Channel', 'Weather Channel', 'Sky Sports', 'Sky News', 'Yahoo News', 'CBS News', 'ABC News', 'NBC News', 'PBS News',
            'Arab News', 'East Airlines', 'UNG Overseas', 'Northeast India', 'The Guardian', 'The New York Times', 'Financial Times', 'Vega-C', 'Vega C', 'Ariane 6', 'Google Play', 'App Store', 'Gazeta.uz', 'Kun.uz', 'Daryo.uz')
 ENDING = '(?:[nlrdt](?:ıń|iń|ı|i)|[nl][ae]r|[ǵqgk][ae]|[dtnl][ae]n?|s[ıi]|[ıi]|l[ae]r[^ ]*)?'
 def letters(w):

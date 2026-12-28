@@ -3,18 +3,21 @@ import re, html, yaml
 import cyr
 SECTIONS = {'Qaraqalpaqstan': ('qaraqalpaqstan', '📍', 'Qaraqalpaqstan'), 'Orta Aziya': ('orta-aziya', '🗺', 'OrtaAziya'),
             'Dúnya': ('dunya', '🌍', 'Dúnya'), 'Siyasat': ('siyasat', '🏛', 'Siyasat'), 'Ekonomika': ('ekonomika', '📈', 'Ekonomika'),
-            'Sport': ('sport', '🏆', 'Sport'), 'Densawlıq': ('densawliq', '🩺', 'Densawlıq'),
+            'Sport': ('sport', '🏆', 'Sport'), 'Densawlıq': ('densawliq', '🩺', 'Densawlıq'), 'Paydalı': ('paydali', '💡', 'Paydalı'),
             'Ilim hám texnologiya': ('ilim', '🔬', 'IlimTexnologiya')}
 # Only for the section Qaraqalpaqstan: the district where it happened. Nókis is the city and the district together. The second word is the web address.
 DISTRICTS = {'Nókis': 'nokis', 'Ámiwdárya': 'amiwdarya', 'Beruniy': 'beruniy', 'Bozataw': 'bozataw', 'Ellikqala': 'ellikqala', 'Kegeyli': 'kegeyli', 'Moynaq': 'moynaq',
              'Qanlıkól': 'qanlikol', 'Qaraózek': 'qaraozek', 'Qońırat': 'qonirat', 'Shımbay': 'shimbay', 'Shomanay': 'shomanay', 'Taqıyatas': 'taqiyatas',
              'Taxtakópir': 'taxtakopir', 'Tórtkúl': 'tortkul', 'Xojeli': 'xojeli'}
 FIELDS = ['title', 'summary', 'section', 'date', 'updated', 'image_url', 'image_position', 'image_caption', 'image_author', 'image_license',
-          'image_license_link', 'sources', 'telegram_text', 'status']
+          'image_license_link', 'sources', 'telegram_text', 'tags', 'status']
 FREE = re.compile(r'^(CC0( 1\.0)?|CC BY(-SA)? [1-4]\.0|Public domain)$', re.I)
 TIP = re.compile(r'tip:(\d{4}-\d\d-\d\d-[0-9a-f]{8})/([1-3])')      # a photo that a reader sent to the news bot and allowed us to publish
 READER = ('ÁLEM 24 oqırmanı', 'Ruqsat penen')
-RESERVED = {'dunya', 'siyasat', 'ekonomika', 'sport', 'ilim', 'qaraqalpaqstan', 'orta-aziya', 'densawliq', 'biz-haqqimizda', 'img', 'fonts'}
+RESERVED = {'dunya', 'siyasat', 'ekonomika', 'sport', 'ilim', 'qaraqalpaqstan', 'orta-aziya', 'densawliq', 'paydali', 'biz-haqqimizda', 'juwmaq', 'img', 'fonts', 'tema', 'keyin-oqiw', 'kr'}
+def tag_slug(t):
+    """The web address of a tag: Jaqın Shıǵıs = jaqin-shigis."""
+    return re.sub(r'[^a-z0-9]+', '-', t.replace('I', 'i').lower().translate(str.maketrans('áǵıíńóú', 'agiinou'))).strip('-')
 
 def parse(text):
     parts = text.split('---\n', 2)
@@ -53,6 +56,7 @@ def problems(slug, m):
     if re.search(r'[<>]|https?://', s('title') + s('telegram_text')): out.append('link or code in the title or Telegram text')
     if 'ÚLGI' in s('title') + s('summary') + ' '.join(m['body']): out.append('this is a sample')
     if m.get('cyr') is not None and not (isinstance(m['cyr'], dict) and all(isinstance(v, str) for v in m['cyr'].values())): out.append('the field cyr must be a list of word: word')
+    if m.get('tags') is not None and not (isinstance(m['tags'], list) and len(m['tags']) <= 3 and all(isinstance(t, str) and tag_slug(t) and len(t) <= 30 for t in m['tags'])): out.append('the field tags must be a list of at most 3 short names')
     if len(telegram(slug, m, plain=True)) > 1000: out.append('Telegram post is too long')
     return out
 

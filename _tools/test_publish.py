@@ -2,8 +2,9 @@
 import copy, datetime as D, io, json, os, re, shutil, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
+import pages, roundup
 from publish import Publisher, Refused, TZ
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FULL = json.load(open(ROOT + '/_tools/config.json')); CFG = {k: v for k, v in FULL.items() if k not in ('seed', 'bot', 'auto_sections', 'auto_daily', 'change_old_posts')}; CFG.update(open_hour=8, close_hour=22, first_gap=90, gap=60); OLD = dict(CFG, seed={k: v for k, v in FULL['seed'].items() if k != 'update_first'}); S = os.environ['STORIES']
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FULL = json.load(open(ROOT + '/_tools/config.json')); CFG = {k: v for k, v in FULL.items() if k not in ('seed', 'bot', 'auto_sections', 'auto_daily', 'change_old_posts', 'roundup')}; CFG.update(open_hour=8, close_hour=22, first_gap=90, gap=60); OLD = dict(CFG, seed={k: v for k, v in FULL['seed'].items() if k != 'update_first'}); S = os.environ['STORIES']
 def jpg(w=1200, h=800): b = io.BytesIO(); Image.new('RGB', (w, h), '#456').save(b, 'JPEG'); return b.getvalue()
 class Fake:
     def __init__(s): s.t = D.datetime(2026, 12, 28, 10, 0, tzinfo=TZ); s.pulls = []; s.sent = []; s.pushes = []; s.photo = jpg(); s.page = True; s.tg = 'ok'; s.files = {}; s.push_fails = False
@@ -204,10 +205,72 @@ class Cyrillic(T):
         s.assertIn('<link rel="canonical" href="https://alem24.uz/kr/serbiya-saylaw/">', b); s.assertIn('data-abc="la">Latın</a>', b); s.assertIn('<a href="/serbiya-saylaw/"', b); s.assertEqual(re.findall('<script>.*?</script>', a), re.findall('<script>.*?</script>', b)); s.assertEqual(re.findall('src="[^"]*"', a), re.findall('src="[^"]*"', b)); s.assertIn('Сербияда', str(s.f.sent) + s.f.sent[0][1] if len(s.f.sent) > 1 else 'Сербияда'); s.assertIn('alem24.uz/kr/', s.f.sent[0][1])
         import html as H; left = [w for w in re.findall(r"[A-Za-zıǵńáóú]+", H.unescape(re.sub(r'<(script|style).*?</\\1>|<[^>]*>', ' ', b, flags=re.S))) if re.search('[ıǵńáóú]', w)]; s.assertEqual(left, ['Latın'])
         x, y = (json.load(open(f'{s.d}{k}/search.json')) for k in ('', '/kr')); s.assertEqual(len(x), len(y)); s.assertTrue(all(q[1] == '/kr' + p[1] for p, q in zip(x, y)))
+    def test_extras(s):
+        add = lambda t: t.replace('status:', 'tags: ["Jaqın Shıǵıs"]\nstatus:', 1)
+        s.f.add(1, 'serbiya-saylaw', edit=add); s.run_(); r = lambda p: open(s.d + p + 'index.html').read(); s.assertFalse(os.path.exists(s.d + '/tema')); s.assertNotIn('/tema/', r('/serbiya-saylaw/')); s.assertNotIn('pikir qald', r('/serbiya-saylaw/'))
+        s.f.add(2, 'kongo-ebola', edit=add); s.f.add(3, 'tramp-chip-nizami'); s.run_(120); a, b = r('/serbiya-saylaw/'), r('/kr/serbiya-saylaw/'); s.assertIn('href="/tema/jaqin-shigis/">Jaqın Shıǵıs<', a); s.assertIn('href="/kr/tema/jaqin-shigis/">Жақын Шығыс<', b); s.assertIn('kongo-ebola', r('/kr/tema/jaqin-shigis/')); s.assertIn('Baylanıslı jańalıqlar', a)
+        s.assertLess(a.index('/kongo-ebola/', a.index('Baylanıslı')), a.index('/tramp-chip-nizami/', a.index('Baylanıslı')))      # the same topic comes first
+        import urllib.parse as U; w = U.unquote(re.search(r'wa\.me/\?text=([^"]*)"', b)[1]); s.assertTrue(w.endswith('\nhttps://alem24.uz/kr/serbiya-saylaw/') and w.startswith('Сербия')); s.assertIn('og:image:width" content="', a); s.assertIn('Oqıw waqtı: 1 minut', a); s.assertIn('Оқыў ўақты: 1 минут', b)
+        s.assertIn('noindex', r('/kr/keyin-oqiw/')); s.assertNotIn('keyin', open(s.d + '/sitemap.xml').read())
+    def test_comment_button_after_post(s):
+        send = s.f.send; s.f.send = lambda *a: send(*a) + 26; s.f.add(1, 'kongo-ebola'); s.run_(); [s.assertIn('href="https://t.me/alem24_uz/27"', open(s.d + p + '/kongo-ebola/index.html').read()) for p in ('', '/kr')]; s.assertEqual(s.f.pushes[-1], 'kongo-ebola: button for comments'); s.assertEqual(len(s.f.sent), 1)
+    def test_page_trouble_after_post(s):
+        import pages; b = pages.build; send = s.f.send
+        def bad(*a): pages.build = lambda *a: 1 / 0; return send(*a)
+        s.f.send = bad
+        try: s.f.add(1, 'kongo-ebola'); s.assertEqual(s.run_(), [])
+        finally: pages.build = b
+        s.assertEqual(s.state('kongo-ebola'), 'posted'); s.f.send = send; s.run_(); s.assertEqual(len(s.f.sent), 1)
+    def test_tags_field(s):
+        from story import parse, problems; m = parse(open(f'{S}/kongo-ebola.md').read()); s.assertEqual(problems('kongo-ebola', m), []); s.assertEqual(problems('kongo-ebola', dict(m, tags=['Kuba'])), [])
+        for t in ('Kuba', ['a', 'b', 'c', 'd'], [1], ['!']): s.assertTrue(problems('kongo-ebola', dict(m, tags=t)))
     def test_old_posts_once(s):
         s.f.add(1, 'serbiya-saylaw'); s.f.add(2, 'kongo-ebola'); [s.run_(120) for _ in range(3)]; f = s.d + '/_state/queue.json'; q = json.load(open(f)); [r.pop('cyr') for r in q['stories'].values()]; json.dump(q, open(f, 'w')); n = len(s.f.sent)
         s.run_(); s.assertEqual(s.f.changed, []); c = {**CFG, 'change_old_posts': True}; [s.assertEqual(Publisher(s.d, c, s.f).run(), []) for _ in range(3)]; s.assertEqual(len(s.f.sent), n); s.assertEqual({x[1] for x in s.f.changed}, {None, 'kongo-ebola-card-kr.jpg'}); s.assertEqual(len(s.f.changed), 2); s.assertIn('Сербияда', s.f.changed[1][2])
     def test_old_post_fails(s):
         s.f.add(1, 'kongo-ebola'); s.run_(); f = s.d + '/_state/queue.json'; q = json.load(open(f)); [r.pop('cyr') for r in q['stories'].values()]; json.dump(q, open(f, 'w')); s.f.change = lambda *a: (_ for _ in ()).throw(RuntimeError('400')); c = {**CFG, 'change_old_posts': True}
         s.assertEqual([len(Publisher(s.d, c, s.f).run()) for _ in range(5)], [0, 0, 1, 0, 0])
+class Roundup(T):
+    """The morning post. The stories are published on 28 Dec; the post belongs to 29 Dec, 08:00 to 10:00."""
+    for _n in [k for k in dir(T) if k.startswith('test_')]: locals()[_n] = None
+    C = {**CFG, 'roundup': True, 'live': True, 'first_gap': 0, 'gap': 0, 'open_hour': 0, 'close_hour': 24}; ALL = ('serbiya-saylaw', 'kongo-ebola', 'qitay-joldas', 'shaxmat-abdusattorov')
+    def day(s, names=ALL, **c):
+        s.r = []; s.lost = None; s.C = {**s.C, **c}
+        def st(text):
+            assert s.f.pushes[-1].endswith(': sending'); s.assertEqual(json.load(open(s.d + '/_state/roundup.json'))['2026-12-28']['state'], 'sending')
+            if s.lost: raise s.lost
+            s.r.append(text); return 99
+        s.f.send_text = st; [s.f.add(n, k, edit=lambda t: re.sub(r'(?m)^date:.*$', 'date: "2026-12-28 09:00"', t)) for n, k in enumerate(names, 1)]; s.at(28, 12); s.at(28, 12, 30)
+    def at(s, d, h, m=0): s.f.t = D.datetime(2026, 12, d, h, m, tzinfo=TZ); return Publisher(s.d, s.C, s.f).run()
+    def rs(s): return {k: r['state'] for k, r in json.load(open(s.d + '/_state/roundup.json')).items()} if os.path.exists(s.d + '/_state/roundup.json') else {}
+    def test_r_once(s):
+        s.day(); s.assertEqual(s.r, []); s.at(29, 7, 55); s.assertEqual(s.r, []); s.assertEqual(s.at(29, 8, 2), []); s.assertEqual(len(s.r), 1); [s.at(29, 8, m) for m in (7, 12)]; s.at(29, 9, 59); s.at(29, 20); s.assertEqual(len(s.r), 1); s.assertEqual(s.rs(), {'2026-12-28': 'posted'})
+        t = s.r[0]; s.assertEqual(t.count('<a href="https://alem24.uz/kr/'), 4); s.assertIn('Кешеги ең әҳмийетли жаңалықлар</b>\n28-декабрь', t); s.assertIn('https://alem24.uz/kr/juwmaq/2026-12-28/\n\n@alem24_uz', t); s.assertIn('Publish roundup 2026-12-28', s.f.pushes)
+        a, k = open(s.d + '/juwmaq/2026-12-28/index.html').read(), open(s.d + '/kr/juwmaq/2026-12-28/index.html').read(); s.assertIn('Kún juwmaǵı: 28-dekabr 2026-jıl', a); s.assertIn('Күн жуўмағы: 28-декабрь 2026-жыл', k); s.assertIn('/kr/serbiya-saylaw/', k); s.assertIn('/juwmaq/2026-12-28/', open(s.d + '/index.html').read()); s.assertIn('kr/juwmaq/2026-12-28/', open(s.d + '/sitemap.xml').read()); s.assertIn('href="/kr/juwmaq/2026-12-28/"', open(s.d + '/kr/juwmaq/index.html').read())
+        s.at(30, 8); s.assertEqual(len(s.r), 1)
+    def test_r_crash(s):
+        s.day(); s.lost = SystemExit()
+        with s.assertRaises(SystemExit): s.at(29, 8)
+        s.lost = None; s.assertEqual(len(s.at(29, 8, 5)), 1); s.assertEqual(s.at(29, 8, 10), []); s.assertEqual(s.r, []); s.assertEqual(s.rs(), {'2026-12-28': 'uncertain'})
+    def test_r_push_fails_before_sending(s):
+        s.day(); old = s.f.push
+        def push(m):
+            if m.endswith(': sending'): raise RuntimeError('push')
+            old(m)
+        s.f.push = push; s.assertRaises(RuntimeError, s.at, 29, 8); s.assertEqual(s.r, [])
+    def test_r_lost_and_refused(s): s.day(); s.lost = TimeoutError(); s.assertEqual(len(s.at(29, 8)), 1); s.lost = None; s.at(29, 8, 5); s.assertEqual(s.r, []); s.assertEqual(s.rs(), {'2026-12-28': 'uncertain'})
+    def test_r_refused(s): s.day(); s.lost = Refused('error 400'); s.assertEqual(len(s.at(29, 8)), 1); s.lost = None; s.at(29, 8, 5); s.assertEqual(s.r, [])
+    def test_r_two_stories(s): s.day(s.ALL[:2]); s.assertEqual(s.at(29, 8), []); s.assertEqual((s.r, s.rs()), ([], {}))
+    def test_r_late(s): s.day(); s.assertEqual(s.at(29, 10), []); s.assertEqual((s.r, s.rs()), ([], {}))
+    def test_r_start_at_nine(s): s.day(); s.at(29, 9, 50); s.assertEqual(len(s.r), 1)
+    def test_r_page_not_online(s): s.day(); s.f.page = False; s.at(29, 8); s.at(29, 9); s.assertEqual(s.r, []); s.f.page = True; s.at(29, 9, 5); s.assertEqual(len(s.r), 1)
+    def test_r_page_never_online(s): s.day(); s.f.page = False; s.at(29, 8); s.assertEqual(len(s.at(29, 10)), 1); s.f.page = True; s.at(30, 8); s.assertEqual(s.r, [])
+    def test_r_off(s): s.day(roundup=False); s.at(29, 8); s.C['roundup'] = True; s.C['live'] = False; s.at(29, 8, 5); s.assertEqual(s.r, [])
+    def test_r_deleted_and_edited(s):
+        s.day(); s.f.page = False; s.at(29, 8); s.f.page = True; os.remove(s.d + '/_stories/shaxmat-abdusattorov.md'); f = s.d + '/_stories/kongo-ebola.md'; t = open(f).read(); open(f, 'w').write(t.replace('14 mıńnan', '15 mıńnan'))
+        s.at(29, 8, 5); s.assertEqual(len(s.r), 1); s.assertNotIn('shaxmat', s.r[0]); s.assertIn('15 мыңнан', s.r[0]); pages.build(s.d, '2026-12-29'); x = open(s.d + '/juwmaq/2026-12-28/index.html').read(); s.assertNotIn('shaxmat', x); s.assertIn('15 mıńnan', x)
+    def test_r_choice(s):
+        x = lambda slug, sec, title, **k: dict(slug=slug, section=sec, title=title, **k); xs = [x('a', 'Dúnya', 'Kuba AQSh penen qatnaslardı úzdi'), x('b', 'Siyasat', 'AQSh Kubadaǵı obyektlerge soqqı berdi'), x('c', 'Sport', 'Shaxmat jarısı'), x('d', 'Orta Aziya', 'Benzin importı'), x('e', 'Qaraqalpaqstan', 'Jańa jol'), x('f', 'Sport', 'Futbol', tags=['Kubok']), x('g', 'Sport', 'Tennis', tags=['Kubok']), x('h', 'Dúnya', 'Kashmirde qar')]
+        n = lambda *a: [y['slug'] for y in roundup.choose(xs, *a)]; s.assertEqual(n(), ['e', 'd', 'a', 'c', 'h']); s.assertEqual(n(['g', 'nope', 'b', 'f'])[:2], ['g', 'b']); s.assertNotIn('f', n(['g'])); s.assertNotIn('a', n(['b']))
+        m = roundup.most_read; s.assertEqual(m(b'{"top":["/kr/a/","b"]}'), ['a', 'b']); s.assertEqual(m(b'{"top":[{"slug":"a","n":3},["b",2]]}'), ['a', 'b']); s.assertEqual(m(b'{"top":{"a":1,"b":5}}'), ['b', 'a']); s.assertEqual([m(z) for z in (b'x', b'{}', b'[]', b'{"top":null}')], [[]] * 4)
 unittest.main(verbosity=2)

@@ -12,6 +12,7 @@ from story import card as kr_card, parse, post, problems
 import cyr
 import pages
 import pictures
+import roundup      # ROUNDUP
 TZ = D.timezone(D.timedelta(hours=5))
 
 class Uncertain(Exception): "Telegram may or may not have the post."
@@ -42,7 +43,7 @@ class Publisher:
 
     def refresh(self):
         """When the page builder itself was changed, build all pages again."""
-        v = hashlib.sha256(open(pages.__file__, 'rb').read() + open(cyr.__file__, 'rb').read()).hexdigest()[:12]
+        v = hashlib.sha256(open(pages.__file__, 'rb').read() + open(cyr.__file__, 'rb').read() + open(roundup.__file__, 'rb').read()).hexdigest()[:12]
         if self.st['stories'] and self.st.get('design') != v: pages.build(self.root, self.io.now().strftime('%Y-%m-%d')); pages.refresh(self.root); self.st['design'] = v; self.save('Publish all pages again')
 
     def run(self):
@@ -56,6 +57,7 @@ class Publisher:
             self.take(n, pr)
         if self.cfg.get('bot'): self.introduce(); self.taps()
         self.finish()
+        roundup.step(self)      # ROUNDUP
         if self.cfg.get('bot'): self.offer(); self.listen()
         return self.alerts
     def finish(self): 
@@ -266,4 +268,8 @@ class Publisher:
         try: r['message'] = self.io.send(img, post(slug, m)); r['state'] = 'posted'; r['cyr'] = True
         except Refused as x: r['state'] = 'refused'; self.alert(f'{slug}: Telegram refused the post ({x})')
         except Exception as x: r['state'] = 'uncertain'; self.alert(f'{slug}: no clear answer from Telegram ({type(x).__name__}). Look at the channel. It will not be posted again.')
-        self.save(f'{slug}: {r["state"]}'); return r['state'] == 'posted'
+        self.save(f'{slug}: {r["state"]}')
+        if r['state'] == 'posted':      # only now the number of the post is known: the page gets its button for comments. A problem here never touches the post.
+            try: pages.build(self.root, now.strftime('%Y-%m-%d')); self.save(f'{slug}: button for comments')
+            except Exception as x: print(f'{slug}: no button for comments yet ({type(x).__name__})')
+        return r['state'] == 'posted'

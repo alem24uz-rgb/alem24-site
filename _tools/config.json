@@ -38,5 +38,6 @@
   "Ilim hám texnologiya"
  ],
  "auto_daily": 20,
+ "roundup": true,
  "change_old_posts": true
 }
