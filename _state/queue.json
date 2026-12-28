@@ -40,6 +40,7 @@
   "12": "artemis-raketa",
   "13": "no story",
   "14": "kuba-aqsh-qatnas",
+  "15": "kubaga-soqqi",
   "2": "before launch",
   "3": "before launch",
   "4": "before launch",
@@ -95,6 +96,7 @@
    "tries": 0
   },
   "kubaga-soqqi": {
+   "edited": true,
    "message": 15,
    "since": "2026-12-28T22:21:59+05:00",
    "state": "posted",
