@@ -14,8 +14,9 @@
    "tries": 0
   },
   "kongo-ebola": {
+   "message": 7,
    "since": "2026-12-28T20:54:26+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "qitay-joldas": {
