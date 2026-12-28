@@ -74,7 +74,7 @@
   },
   "benzin-importi": {
    "since": "2026-12-29T00:32:41+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "hasina-shegarada": {
