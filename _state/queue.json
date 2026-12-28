@@ -62,6 +62,7 @@
   "18": "ormuz-minalar",
   "19": "kosmos-nasosi",
   "2": "before launch",
+  "20": "aqsh-dawil",
   "3": "before launch",
   "4": "before launch",
   "5": "hizbulla-askeriy-basshisi",
@@ -72,6 +73,11 @@
  },
  "seeded": "0c389379a6cee81b4239fc9b4e4df9c22655aac3",
  "stories": {
+  "aqsh-dawil": {
+   "since": "2026-12-29T01:38:06+05:00",
+   "state": "page",
+   "tries": 0
+  },
   "artemis-raketa": {
    "message": 17,
    "since": "2026-12-28T22:23:29+05:00",
