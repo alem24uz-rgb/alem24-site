@@ -76,7 +76,8 @@ def build(root, today):
     for path, text in out.items():
         os.makedirs(root + path, exist_ok=True); open(root + path + 'index.html', 'w', encoding='utf-8').write(text)
     json.dump([[x['title'], url(x), x['summary']] for x in X], open(root + '/search.json', 'w', encoding='utf-8'), ensure_ascii=False)
-    open(root + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{SITE}{q}</loc></url>' for q in out) + '</urlset>')
+    mod = {url(x): f'<lastmod>{iso(dict(x, date=x.get("updated") or x["date"]))}</lastmod>' for x in X}
+    open(root + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{SITE}{q}</loc>{mod.get(q, "")}</url>' for q in out) + '</urlset>')
     return X
 
 def refresh(root):
