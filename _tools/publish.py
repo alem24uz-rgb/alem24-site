@@ -1,10 +1,11 @@
-"""ÁLEM 24 publisher. A merge by the approver puts a story on the website, then in the Telegram queue. Each story is posted once.
+"""ÁLEM 24 publisher. A story goes on the website, then in the Telegram queue, only after the approver says yes:
+he presses Approve under the story in the bot (only the creator of the channel is heard), or merges it on GitHub. Each story is posted once.
 
 Order that makes a double post impossible: the state "sending" is saved and pushed BEFORE Telegram is called.
 A story that is found in "sending" later is never sent again; it stops and waits for a person.
 This repository is public: never print story text, drafts or secrets.
 """
-import json, os, re, datetime as D
+import html, json, os, re, tempfile, datetime as D
 from story import parse, problems, telegram
 import pages
 import pictures
@@ -12,10 +13,11 @@ TZ = D.timezone(D.timedelta(hours=5))
 
 class Uncertain(Exception): "Telegram may or may not have the post."
 class Refused(Exception): "Telegram said no; nothing was posted."
+class NotStarted(Exception): "The approver has not pressed Start in the bot yet."
 
 class Publisher:
     def __init__(self, root, cfg, io):
-        self.root, self.cfg, self.io = root, cfg, io; self.path = root + '/_state/queue.json'; self.alerts = []
+        self.root, self.cfg, self.io = root, cfg, io; self.path = root + '/_state/queue.json'; self.alerts = []; self.offset = None
         self.st = json.load(open(self.path)) if os.path.exists(self.path) else {'pulls': {}, 'stories': {}, 'last_post': None}
     def save(self, msg):
         os.makedirs(self.root + '/_state', exist_ok=True)
@@ -31,7 +33,7 @@ class Publisher:
             text = self.io.read(f'content/stories/{slug}.md', s['commit']).decode('utf-8'); bad = problems(slug, parse(text))
             if bad: raise ValueError(f'{slug}: {bad}')
             open(f'{self.root}/_stories/{slug}.md', 'w', encoding='utf-8').write(text)
-            self.st['stories'][slug] = {'state': 'page' if slug in s['post'] else 'site only', 'tries': 0, 'since': (now + D.timedelta(seconds=i)).isoformat(timespec='seconds')}
+            self.st['stories'][slug] = {'state': 'waiting' if slug in s.get('update_first', []) else 'page' if slug in s['post'] else 'site only', 'tries': 0, 'since': (now + D.timedelta(seconds=i)).isoformat(timespec='seconds')}
         for n in range(1, s['pulls_before'] + 1): self.st['pulls'][str(n)] = 'before launch'
         self.st['seeded'] = s['commit']; pages.build(self.root, now.strftime('%Y-%m-%d')); self.save('Publish first stories')
 
@@ -44,8 +46,85 @@ class Publisher:
             n = str(pr['number'])
             if n in self.st['pulls']: continue
             self.take(n, pr)
-        self.missing_pictures(); self.check_pages(); self.post_next()
+        if self.cfg.get('bot'): self.taps()
+        self.finish()
+        if self.cfg.get('bot'): self.offer(); self.listen()
         return self.alerts
+    def finish(self): self.missing_pictures(); self.check_pages(); self.post_next()
+
+    # ---- Approve and Reject buttons in the bot ----
+    def offer(self):
+        """Send every new or changed draft to the approver, privately. Nothing is published here."""
+        asked = self.st.setdefault('asked', {})
+        for pr in self.io.open_pulls():
+            n, sha = str(pr['number']), pr['head_sha']; a = asked.get(n, {})
+            if n in self.st['pulls'] or a.get('sha') == sha: continue
+            if not any(re.fullmatch(r'content/stories/[^/]+\.md', f['filename']) and f['status'] != 'removed' for f in pr['files']): continue
+            try: slug, text, m, data = self.load(pr['files'], sha)
+            except ValueError as x:
+                now = self.io.now()      # the photo robot needs a few minutes; tell him only if it stays wrong
+                if a.get('bad') != sha: asked[n] = {'bad': sha, 'since': now.isoformat(timespec='seconds')}; self.save(f'Draft {n} is not ready')
+                elif not a.get('told') and now - D.datetime.fromisoformat(a['since']) > D.timedelta(minutes=30): a['told'] = True; self.alert(f'draft {n}: {x}'); self.save(f'Draft {n} has a problem')
+                continue
+            with tempfile.TemporaryDirectory() as d:
+                img = d + '/p.jpg'
+                try: pictures.save_photo(data, img) if data else pictures.save_card(self.root, m['title'], m['section'], img)
+                except Exception as x: self.alert(f'draft {n}: the photo cannot be used ({type(x).__name__})'); asked[n] = {'sha': sha}; self.save(f'Draft {n} has a problem'); continue
+                try: self.io.preview(img, telegram(slug, m), self.full(n, slug, m), [('✅ Approve', f'y:{n}:{sha}'), ('❌ Reject', f'n:{n}:{sha}')])
+                except NotStarted: print('The approver has not pressed Start in the bot yet.'); return
+                except Exception as x:       # try again in the next run, three times at most
+                    k = a.get('tries', 0) + 1; print(f'Draft {n} could not be sent ({type(x).__name__}), try {k}')
+                    asked[n] = {'tries': k}
+                    if k >= 3: asked[n] = {'sha': sha}; self.alert(f'draft {n} could not be sent to you in the bot. Please open it on GitHub.')
+                    self.save(f'Draft {n} was not sent'); continue
+            asked[n] = {'sha': sha}; self.save(f'Draft {n} was sent to the approver')
+
+    def full(self, n, slug, m):
+        e = lambda x: html.escape(str(x), quote=False)
+        head = f'📝 <b>Draft {n}' + (' (new version of a story that is already on the website)' if slug in self.st['stories'] else '') + '</b>\nThe post above goes to the channel. This text goes on the website:'
+        photo = f'Photo: {e(m["image_caption"])}. {e(m["image_author"])}, {e(m["image_license"])}' if m.get('image_url') else 'Photo: none, the blue ÁLEM 24 picture'
+        return [head, f'<b>{e(m["title"])}</b>', f'<i>{e(m["summary"])}</i>', *map(e, m['body']), photo, 'Sources:\n' + '\n'.join(f'<a href="{html.escape(x["link"])}">{e(x["name"])}</a>' for x in m['sources'])]
+
+    def listen(self):
+        end = self.io.now() + D.timedelta(seconds=self.cfg.get('listen_seconds', 0))
+        while self.io.now() < end and any(a.get('sha') and n not in self.st['pulls'] for n, a in self.st.get('asked', {}).items()):
+            if self.taps(wait=25): self.finish()
+
+    def taps(self, wait=0):
+        """Read the button presses. A press counts only from the approver, for exactly the version that he was shown, and only once."""
+        ups = self.io.updates(self.offset, wait); yes = False
+        for u in ups:
+            c = u.get('callback_query') or {}; k = re.fullmatch(r'([yn]):(\d+):([0-9a-f]{40})', c.get('data') or '')
+            if (u.get('message') or {}).get('text') == '/start' and self.io.is_owner(u['message']): self.io.tell('Ready. New stories will come here with two buttons: Approve and Reject.')
+            if k and self.io.is_owner(c):
+                what, n, sha = k.groups()
+                if n in self.st['pulls']: say = 'You already decided about this draft.'
+                elif self.st.get('asked', {}).get(n, {}).get('sha') != sha: say = 'This is an old version. Please use the newest message.'
+                elif what == 'n': self.st['pulls'][n] = 'rejected'; self.save(f'Draft {n} rejected'); say = f'❌ Draft {n} is rejected. It will not be published.'
+                else:
+                    files = self.io.files_at(n, sha)
+                    if files is None: say = 'This draft was changed after you got it. The new version will come soon.'
+                    else:
+                        before = len(self.alerts); self.accept(n, files, sha); yes = True
+                        say = f'✅ Draft {n} is approved. It is going on the website now. The channel gets it next in line.' if len(self.alerts) == before else f'Draft {n} was not published: {self.alerts[-1]}'
+                self.io.answer(c, say)
+            self.offset = u['update_id'] + 1
+        if ups: self.io.updates(self.offset, 0, confirm=True)
+        return yes
+
+    def load(self, files, sha):
+        """The story and its photo, exactly as they are in this version. ValueError says what is wrong."""
+        story = [f['filename'] for f in files if f['status'] != 'removed' and re.fullmatch(r'content/stories/[^/]+\.md', f['filename'])][0]; slug = os.path.basename(story)[:-3]; shot = f'images/{slug}.jpg'
+        if any(f['filename'] not in (story, shot) for f in files): raise ValueError('a story pull request may hold only the story and its photo')
+        try: text = self.io.read(story, sha).decode('utf-8'); m = parse(text)
+        except Exception as x: raise ValueError(f'the story file cannot be read ({type(x).__name__})') from None
+        bad = problems(slug, m)
+        if bad: raise ValueError('; '.join(bad))
+        data = None
+        if m.get('image_url'):
+            try: data = self.io.read(shot, sha)
+            except Exception: raise ValueError('the photo file is missing from the pull request') from None
+        return slug, text, m, data
 
     def stop(self, n, why): self.st['pulls'][n] = 'stopped: ' + why; self.alert(f'pull request {n}: {why}'); self.save(f'Pull request {n} stopped')
 
@@ -54,25 +133,23 @@ class Publisher:
         files = [f for f in pr['files'] if f['status'] != 'removed']; stories = [f['filename'] for f in files if re.fullmatch(r'content/stories/[^/]+\.md', f['filename'])]
         if not stories: self.st['pulls'][n] = 'no story'; self.save(f'Pull request {n} has no story'); return
         if pr['merged_by'] != self.cfg['approver']: return self.stop(n, 'it was not merged by the approver')
-        slug = os.path.basename(stories[0])[:-3]; old = self.st['stories'].get(slug); shot = f'images/{slug}.jpg'
-        if any(f['filename'] not in (stories[0], shot) for f in pr['files']): return self.stop(n, 'a story pull request may hold only the story and its photo')
         # Only what was in the pull request at the moment of the merge. The main branch and the photo's web address are never read:
-        # a later change is published only when the approver merges it in a new pull request.
+        # a later change is published only when the approver says yes to it too.
+        self.accept(n, pr['files'], pr['merge_sha'], pr['head_sha'])
+
+    def accept(self, n, files, sha, same_as=None):
         try:
-            raw = self.io.read(stories[0], pr['merge_sha'])
-            if raw != self.io.read(stories[0], pr['head_sha']): return self.stop(n, 'the merged text is not the text of the pull request')
-            text = raw.decode('utf-8'); m = parse(text)
-        except Exception as x: return self.stop(n, f'the story file cannot be read ({type(x).__name__})')
-        bad = problems(slug, m)
-        if bad: return self.stop(n, '; '.join(bad))
+            slug, text, m, data = self.load(files, sha)
+            if same_as:
+                _, text2, _, data2 = self.load(files, same_as)
+                if text2 != text: raise ValueError('the merged text is not the text of the pull request')
+                if data2 != data: raise ValueError('the merged photo is not the photo of the pull request')
+        except ValueError as x: return self.stop(n, str(x))
+        old = self.st['stories'].get(slug)
         os.makedirs(self.root + '/img', exist_ok=True); os.makedirs(self.root + '/_stories', exist_ok=True)
         photo, card = f'{self.root}/img/{slug}.jpg', f'{self.root}/img/{slug}-card.jpg'
         try:
-            if m.get('image_url'):
-                try: data = self.io.read(shot, pr['merge_sha']); same = data == self.io.read(shot, pr['head_sha'])
-                except Exception: return self.stop(n, 'the photo file is missing from the pull request')
-                if not same: return self.stop(n, 'the merged photo is not the photo of the pull request')
-                pictures.save_photo(data, photo)
+            if data: pictures.save_photo(data, photo)
             else:
                 if os.path.exists(photo): os.remove(photo)
                 pictures.save_card(self.root, m['title'], m['section'], card)
@@ -83,7 +160,8 @@ class Publisher:
         pages.build(self.root, self.io.now().strftime('%Y-%m-%d'))
         self.st['pulls'][n] = slug
         # An edited story that is already known goes on the website again, but never to Telegram again.
-        self.st['stories'][slug] = {'state': 'page', 'tries': 0, 'since': self.io.now().isoformat(timespec='seconds')} if not old else dict(old, edited=True)
+        if not old: self.st['stories'][slug] = {'state': 'page', 'tries': 0, 'since': self.io.now().isoformat(timespec='seconds')}
+        else: self.st['stories'][slug] = dict(old, edited=True, state='page' if old['state'] == 'waiting' else old['state'])   # waiting: held back until this correction was approved
         self.save(f'Publish {slug}')
 
     def missing_pictures(self):

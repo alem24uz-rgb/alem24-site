@@ -1,6 +1,7 @@
 """Runs the publisher inside GitHub Actions."""
 import datetime as D, json, os, subprocess, sys, time, urllib.error, urllib.request, uuid
-from publish import Publisher, Refused, TZ
+import html, urllib.parse
+from publish import NotStarted, Publisher, Refused, TZ
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); cfg = json.load(open(ROOT + '/_tools/config.json'))
 UA = 'ALEM24-publisher/1.0 (https://alem24.uz; alem24.uz@gmail.com)'
 def get(u, headers={}, data=None, t=40):
@@ -18,6 +19,39 @@ class Live:
         return out
     def read(self, path, sha): return get(f'https://api.github.com/repos/{cfg["drafts"]}/contents/{path}?ref={sha}', {'Authorization': 'Bearer ' + os.environ['DRAFTS_READ_TOKEN'], 'Accept': 'application/vnd.github.raw+json'})
     def download(self, u): return get(u)
+    # ---- the bot, private chat with the approver ----
+    who = None
+    def owner(self):
+        """The approver is the person who created the channel. Telegram itself says who that is."""
+        if self.who is None: self.who = [m['user']['id'] for m in bot('getChatAdministrators', chat_id=cfg['channel']) if m['status'] == 'creator'][0]
+        return self.who
+    def is_owner(self, x): return x['from']['id'] == self.owner() and (x.get('chat') or (x.get('message') or {}).get('chat') or {}).get('type') == 'private'
+    def pull(self, n):
+        d = self.api(f'pulls/{n}'); ok = d['state'] == 'open' and d['base']['ref'] == 'main' and d['user']['login'] == cfg['writer'] and (d['head']['repo'] or {}).get('full_name') == cfg['drafts']
+        return {'number': d['number'], 'head_sha': d['head']['sha'], 'files': self.api(f'pulls/{n}/files?per_page=100')} if ok else None
+    def open_pulls(self): return [x for x in (self.pull(p['number']) for p in sorted(self.api('pulls?state=open&per_page=50'), key=lambda p: p['number']) if str(p['number']) not in PUB.st['pulls']) if x]
+    def files_at(self, n, sha): p = self.pull(n); return p['files'] if p and p['head_sha'] == sha else None
+    def updates(self, offset, wait, confirm=False):
+        try: return bot('getUpdates', timeout=wait, allowed_updates='["message","callback_query"]', **({'offset': offset} if offset else {}))
+        except RuntimeError as x: print('The buttons could not be read now:', x); time.sleep(min(wait, 5)); return []
+    def tell(self, text, **a):
+        try: return bot('sendMessage', chat_id=self.owner(), text=text, **a)
+        except RuntimeError as x: print('A private message was not sent:', x)
+    def answer(self, c, say):
+        for f in (lambda: bot('answerCallbackQuery', callback_query_id=c['id']), lambda: bot('editMessageReplyMarkup', chat_id=c['message']['chat']['id'], message_id=c['message']['message_id'])):
+            try: f()
+            except RuntimeError: pass        # too old to answer; the message below tells him anyway
+        self.tell(say)
+    def preview(self, img, post, parts, buttons):
+        try: self.send(img, post, chat=self.owner())
+        except Refused as x:
+            if str(x) in ('error 403', 'error 400'): raise NotStarted() from None
+            raise
+        texts = ['']
+        for p in parts: texts = texts[:-1] + [(texts[-1] + '\n\n' + p).strip()] if len(texts[-1]) + len(p) < 3900 else texts + [p]
+        for i, x in enumerate(texts):
+            last = {'reply_markup': json.dumps({'inline_keyboard': [[{'text': a, 'callback_data': b} for a, b in buttons]]})} if i == len(texts) - 1 else {}
+            bot('sendMessage', chat_id=self.owner(), text=x, parse_mode='HTML', link_preview_options='{"is_disabled":true}', **last)
     def git(self, *a): subprocess.run(['git', *a], cwd=ROOT, check=True, capture_output=True)
     def push(self, msg):
         self.git('add', '-A'); 
@@ -26,7 +60,6 @@ class Live:
         if msg.startswith('Publish '):  # a push made by an Action does not start a Pages build by itself
             get(f'https://api.github.com/repos/{os.environ["GITHUB_REPOSITORY"]}/pages/builds', {'Authorization': 'Bearer ' + os.environ['GITHUB_TOKEN'], 'Accept': 'application/vnd.github+json'}, b'')
     def page_ok(self, slug, title):
-        import html
         for _ in range(8):
             try:
                 t = get(f'https://alem24.uz/{slug}/').decode()
@@ -34,8 +67,8 @@ class Live:
             except Exception: pass
             time.sleep(30)
         return False
-    def send(self, img, text):
-        b = uuid.uuid4().hex; f = {'chat_id': cfg['channel'], 'caption': text, 'parse_mode': 'HTML'}
+    def send(self, img, text, chat=None):
+        b = uuid.uuid4().hex; f = {'chat_id': chat or cfg['channel'], 'caption': text, 'parse_mode': 'HTML'}
         body = b''.join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in f.items())
         body += f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="p.jpg"\r\nContent-Type: image/jpeg\r\n\r\n'.encode() + open(img, 'rb').read() + f'\r\n--{b}--\r\n'.encode()
         try: r = json.loads(get(f'https://api.telegram.org/bot{os.environ["TELEGRAM_BOT_TOKEN"]}/sendPhoto', {'Content-Type': f'multipart/form-data; boundary={b}'}, body, 60))
@@ -45,8 +78,7 @@ class Live:
         except Exception: raise RuntimeError('connection') from None
         return r['result']['message_id']
 def bot(method, **a):
-    import urllib.parse
-    try: return json.loads(get(f'https://api.telegram.org/bot{os.environ["TELEGRAM_BOT_TOKEN"]}/{method}?' + urllib.parse.urlencode(a)))['result']
+    try: return json.loads(get(f'https://api.telegram.org/bot{os.environ["TELEGRAM_BOT_TOKEN"]}/{method}', data=urllib.parse.urlencode(a).encode()))['result']
     except Exception as x: raise RuntimeError(f'Telegram {method}: {getattr(x, "code", "no connection")}') from None
 class Rehearsal(Live):
     """Everything real except the results: nothing is saved, published or posted."""
@@ -54,7 +86,9 @@ class Rehearsal(Live):
     def now(self): return super().now().replace(hour=12)
     def push(self, msg): print('  would save:', msg)
     def page_ok(self, slug, title): return os.path.exists(f'{PUB.root}/{slug}/index.html')
-    def send(self, img, text): self.sent += 1; print('  would post:', os.path.basename(img), os.path.getsize(img), 'bytes,', len(text), 'letters'); return 0
+    def send(self, img, text, chat=None): self.sent += 1; print('  would post:', os.path.basename(img), os.path.getsize(img), 'bytes,', len(text), 'letters'); return 0
+    def updates(self, *a, **k): return []
+    def preview(self, img, post, parts, buttons): print('  would show the approver:', os.path.getsize(img), 'bytes,', len(post), 'letters,', len(parts), 'parts,', len(buttons), 'buttons')
 if cfg['live'] is not True:
     if os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch': print('Switched off. Nothing to do.'); sys.exit(0)
     import shutil, tempfile
@@ -62,5 +96,8 @@ if cfg['live'] is not True:
     PUB = Publisher(tmp, cfg, io); alerts = PUB.run()
     print('REHEARSAL: stories', {k: v['state'] for k, v in PUB.st['stories'].items()}); print('photos', sorted(os.listdir(tmp + '/img'))); print('posts', io.sent, 'problems', alerts)
     me = bot('getMe'); m = bot('getChatMember', chat_id=cfg['channel'], user_id=me['id']); print('bot', me['username'], m['status'], 'may post:', m.get('can_post_messages'))
+    ok = io.tell('Test. If you can read this, the bot can send you stories. Nothing is published yet.'); print('private message to the approver:', 'sent' if ok else 'NOT SENT, he must press Start in the bot')
     sys.exit(1 if alerts or io.sent != 1 or not m.get('can_post_messages') else 0)
-PUB = Publisher(ROOT, cfg, Live()); sys.exit(1 if PUB.run() else 0)
+PUB = Publisher(ROOT, cfg, Live()); alerts = PUB.run()
+for a in alerts: PUB.io.tell('⚠️ ' + a)
+sys.exit(1 if alerts else 0)
