@@ -20,7 +20,9 @@ def card(x, summ=False, t='h3'):
     return f'<article class="st{"" if x.get("photo") else " nop"}">{ph(x)}<div>{h(x, t)}{p(x) if summ or not x.get("photo") else ""}{tm(x)}</div></article>'
 JOIN = f'<p class="join">Jańalıqlardı Telegramda da oqıń: <a href="{TG}">t.me/alem24_uz</a></p>'
 TGBOX = f'<aside class="tgb"><p>Jańalıqlardı Telegramda da oqıń</p><a href="{TG}">Kanalǵa qosılıw</a></aside>'
-FOOT = f'''<footer><div class="w"><p class="fl">ÁLEM 24</p><ul><li><a href="/biz-haqqimizda/">Biz haqqımızda</a></li><li><a href="{TG}">Telegram</a></li><li><a href="mailto:alem24.uz@gmail.com">alem24.uz@gmail.com</a></li></ul>
+# The visitor counter of liveinternet.ru (Alimbek registered the site there, 28 Dec 2026). The code is theirs: do not change it.
+COUNTER = '''<!--LiveInternet counter--><a href="https://www.liveinternet.ru/click" target="_blank"><img id="licnt9AE4" width="31" height="31" style="border:0" title="LiveInternet" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAEALAAAAAABAAEAAAIBTAA7" alt=""/></a><script>(function(d,s){d.getElementById("licnt9AE4").src="https://counter.yadro.ru/hit?t44.6;r"+escape(d.referrer)+((typeof(s)=="undefined")?"":";s"+s.width+"*"+s.height+"*"+(s.colorDepth?s.colorDepth:s.pixelDepth))+";u"+escape(d.URL)+";h"+escape(d.title.substring(0,150))+";"+Math.random()})(document,screen)</script><!--/LiveInternet-->'''
+FOOT = f'''<footer><div class="w"><p class="fl">ÁLEM 24</p><ul><li><a href="/biz-haqqimizda/">Biz haqqımızda</a></li><li><a href="{TG}">Telegram</a></li><li><a href="mailto:alem24.uz@gmail.com">alem24.uz@gmail.com</a></li></ul>{COUNTER}
 </div></footer>'''
 NAV = lambda cur=None: ''.join(f'<li><a href="/{s[0]}/"{" aria-current=page" if n == cur else ""}>{n}</a></li>' for n, s in SECTIONS.items())
 def strip(X, skip=None):
