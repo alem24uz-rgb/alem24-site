@@ -26,7 +26,7 @@
   }
  },
  "design": "62edc7e3e5e4",
- "last_post": "2026-12-28T22:07+05:00",
+ "last_post": "2026-12-28T22:23+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -68,7 +68,7 @@
   },
   "kubaga-soqqi": {
    "since": "2026-12-28T22:21:59+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "qitay-joldas": {
