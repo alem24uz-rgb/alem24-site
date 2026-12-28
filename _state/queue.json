@@ -1,0 +1,42 @@
+{
+ "last_post": null,
+ "pulls": {
+  "1": "before launch",
+  "2": "before launch",
+  "3": "before launch",
+  "4": "before launch"
+ },
+ "seeded": "0c389379a6cee81b4239fc9b4e4df9c22655aac3",
+ "stories": {
+  "kashmir-qar": {
+   "since": "2026-12-28T20:54:28+05:00",
+   "state": "waiting",
+   "tries": 0
+  },
+  "kongo-ebola": {
+   "since": "2026-12-28T20:54:26+05:00",
+   "state": "page",
+   "tries": 0
+  },
+  "qitay-joldas": {
+   "since": "2026-12-28T20:54:29+05:00",
+   "state": "page",
+   "tries": 0
+  },
+  "serbiya-saylaw": {
+   "since": "2026-12-28T20:54:25+05:00",
+   "state": "waiting",
+   "tries": 0
+  },
+  "shaxmat-abdusattorov": {
+   "since": "2026-12-28T20:54:30+05:00",
+   "state": "site only",
+   "tries": 0
+  },
+  "tramp-chip-nizami": {
+   "since": "2026-12-28T20:54:27+05:00",
+   "state": "page",
+   "tries": 0
+  }
+ }
+}
