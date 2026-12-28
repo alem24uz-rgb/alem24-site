@@ -37,6 +37,19 @@ class Live:
     def tell(self, text, **a):
         try: return bot('sendMessage', chat_id=self.owner(), text=text, **a)
         except RuntimeError as x: print('A private message was not sent:', x)
+    def try_(self, method, **a):
+        try: return bot(method, **a) or True
+        except RuntimeError as x: print('Not done:', x)
+    def say(self, who, text): return self.try_('sendMessage', chat_id=who, text=text, link_preview_options='{"is_disabled":true}')
+    def carry(self, m, who): return self.try_('copyMessage', chat_id=who, from_chat_id=m['chat']['id'], message_id=m['message_id'])
+    def letter(self, m, head, mark):
+        """One letter from a reader to the approver. The mark is always the last line, so his reply finds the way back."""
+        me = self.owner(); t = m.get('text')
+        if t: return all([self.try_('sendMessage', chat_id=me, text=f'{head}\n\n{t[i:i+3500]}\n\n{mark}') for i in range(0, len(t), 3500)])
+        c = {'from_chat_id': m['chat']['id'], 'message_id': m['message_id'], 'chat_id': me}
+        if any(m.get(k) for k in ('photo', 'video', 'voice', 'audio', 'document', 'animation')): return self.try_('copyMessage', caption=f'{head}\n\n{(m.get("caption") or "")[:850]}'.strip() + f'\n\n{mark}', **c)
+        return self.try_('copyMessage', **c) and self.try_('sendMessage', chat_id=me, text=f'{head}\n\n{mark}')
+    def about(self, long, short): return self.try_('setMyDescription', description=long[:512]) and self.try_('setMyShortDescription', short_description=short[:120])
     def answer(self, c, say):
         for f in (lambda: bot('answerCallbackQuery', callback_query_id=c['id']), lambda: bot('editMessageReplyMarkup', chat_id=c['message']['chat']['id'], message_id=c['message']['message_id'])):
             try: f()
@@ -88,6 +101,7 @@ class Rehearsal(Live):
     def page_ok(self, slug, title): return os.path.exists(f'{PUB.root}/{slug}/index.html')
     def send(self, img, text, chat=None): self.sent += 1; print('  would post:', os.path.basename(img), os.path.getsize(img), 'bytes,', len(text), 'letters'); return 0
     def updates(self, *a, **k): return []
+    def about(self, *a): return False
     def preview(self, img, post, parts, buttons): print('  would show the approver:', os.path.getsize(img), 'bytes,', len(post), 'letters,', len(parts), 'parts,', len(buttons), 'buttons')
 if cfg['live'] is not True:
     if os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch' or cfg.get('rehearsal') is not True: print('Switched off. Nothing to do.'); sys.exit(0)

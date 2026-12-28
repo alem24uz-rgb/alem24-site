@@ -53,7 +53,7 @@ class Publisher:
             n = str(pr['number'])
             if n in self.st['pulls']: continue
             self.take(n, pr)
-        if self.cfg.get('bot'): self.taps()
+        if self.cfg.get('bot'): self.introduce(); self.taps()
         self.finish()
         if self.cfg.get('bot'): self.offer(); self.listen()
         return self.alerts
@@ -114,12 +114,36 @@ class Publisher:
         while self.io.now() < end and any(a.get('sha') and n not in self.st['pulls'] for n, a in self.st.get('asked', {}).items()):
             if self.taps(wait=25): self.finish()
 
+    # ---- letters from readers: they go only to the approver, privately. Nothing about them is saved, printed or published. ----
+    HELLO = ('Assalawma áleykum! Bul – ÁLEM 24 redakciyasınıń botı.\n\nUsı jerge jańalıq, foto, video yamasa sorawıńızdı jazıp jiberiń. Jańalıq bolsa, qay jerde hám qashan bolǵanın da jazıń.\n\n'
+             'Xabarıńız redakciyaǵa bir neshe minutta jetedi. Atıńızdı ruqsatıńızsız járiyalamaymız.\n\nKanalımız: @alem24_uz')
+    THANKS = 'Raxmet! Xabarıńız redakciyaǵa jetti. Kerek bolsa, usı jerde juwap beremiz.'
+    def mail(self, m):
+        """A reader writes to the bot: the approver gets it with a mark (#u and a number) in the last line. He replies to it: the reader gets the answer."""
+        if (m.get('chat') or {}).get('type') != 'private' or (m.get('from') or {}).get('is_bot'): return
+        if self.io.is_owner(m):
+            r = m.get('reply_to_message') or {}; k = re.search(r'#u(\d+)$', r.get('text') or r.get('caption') or '')
+            if k and (r.get('from') or {}).get('is_bot'): self.io.tell('✅ Your answer was sent.' if self.io.carry(m, k[1]) else '⚠️ Your answer was not sent. Maybe this person has blocked the bot.')
+            return
+        who = str(m['chat']['id']); self.letters = getattr(self, 'letters', {}); seen = self.letters[who] = self.letters.get(who, 0) + 1
+        if m.get('text', '').startswith('/start'):
+            if seen <= 3: self.io.say(who, self.HELLO)
+            return
+        if seen > 10 or sum(self.letters.values()) > 100: return      # one person cannot flood him
+        f = m['from']; name = ' '.join(x for x in (f.get('first_name'), f.get('last_name')) if x)[:60] + (f' (@{f["username"]})' if f.get('username') else '')
+        if self.io.letter(m, f'✉️ {name}', f'#u{who}') and not any(a == who for a in getattr(self, 'thanked', [])): self.thanked = getattr(self, 'thanked', []) + [who]; self.io.say(who, self.THANKS)
+    def introduce(self):
+        """The text that people see in the bot before they press Start. Sent to Telegram only when it changed."""
+        v = hashlib.sha256(self.HELLO.encode()).hexdigest()[:12]
+        if self.st.get('hello') != v and self.io.about(self.HELLO, 'ÁLEM 24 redakciyası. Jańalıq hám sorawlarıńızdı usı jerge jiberiń.'): self.st['hello'] = v; self.save('The bot has a new greeting')
+
     def taps(self, wait=0):
         """Read the button presses. A press counts only from the approver, for exactly the version that he was shown, and only once."""
         ups = self.io.updates(self.offset, wait); yes = False
         for u in ups:
             c = u.get('callback_query') or {}; k = re.fullmatch(r'([yn]):(\d+):([0-9a-f]{40})', c.get('data') or '')
             if (u.get('message') or {}).get('text') == '/start' and self.io.is_owner(u['message']): self.io.tell('Ready. New stories will come here with two buttons: Approve and Reject.')
+            if u.get('message'): self.mail(u['message'])
             if k and self.io.is_owner(c):
                 what, n, sha = k.groups()
                 if n in self.st['pulls']: say = 'You already decided about this draft.'
