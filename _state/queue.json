@@ -29,6 +29,7 @@
  "last_post": "2026-12-28T22:07+05:00",
  "pulls": {
   "1": "before launch",
+  "10": "kubaga-soqqi",
   "2": "before launch",
   "3": "before launch",
   "4": "before launch",
@@ -63,6 +64,11 @@
    "message": 13,
    "since": "2026-12-28T20:59:39+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "kubaga-soqqi": {
+   "since": "2026-12-28T22:21:59+05:00",
+   "state": "page",
    "tries": 0
   },
   "qitay-joldas": {
