@@ -52,6 +52,7 @@
   "14": "kuba-aqsh-qatnas",
   "15": "kubaga-soqqi",
   "16": "no story",
+  "18": "ormuz-minalar",
   "19": "kosmos-nasosi",
   "2": "before launch",
   "3": "before launch",
@@ -118,6 +119,11 @@
    "message": 15,
    "since": "2026-12-28T22:21:59+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "ormuz-minalar": {
+   "since": "2026-12-29T00:32:34+05:00",
+   "state": "page",
    "tries": 0
   },
   "qitay-joldas": {
