@@ -44,8 +44,9 @@
  "seeded": "0c389379a6cee81b4239fc9b4e4df9c22655aac3",
  "stories": {
   "artemis-raketa": {
+   "message": 17,
    "since": "2026-12-28T22:23:29+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "hasina-shegarada": {
