@@ -48,7 +48,7 @@
  },
  "design": "e8366b9a2d3f",
  "hello": "42ae91a8827a",
- "last_post": "2026-12-29T01:39+05:00",
+ "last_post": "2026-12-29T01:40+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -170,7 +170,7 @@
   },
   "sudan-efiopiya": {
    "since": "2026-12-29T01:39:45+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "tramp-chip-nizami": {
