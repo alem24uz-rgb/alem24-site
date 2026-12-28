@@ -19,6 +19,7 @@ def ph(x, eager=False, lic=False):
 def card(x, summ=False, t='h3'):
     return f'<article class="st{"" if x.get("photo") else " nop"}">{ph(x)}<div>{h(x, t)}{p(x) if summ or not x.get("photo") else ""}{tm(x)}</div></article>'
 JOIN = f'<p class="join">Jańalıqlardı Telegramda da oqıń: <a href="{TG}">t.me/alem24_uz</a></p>'
+TGBOX = f'<aside class="tgb"><p>Jańalıqlardı Telegramda da oqıń</p><a href="{TG}">Kanalǵa qosılıw</a></aside>'
 FOOT = f'''<footer><div class="w"><p class="fl">ÁLEM 24</p><ul><li><a href="/biz-haqqimizda/">Biz haqqımızda</a></li><li><a href="{TG}">Telegram</a></li><li><a href="mailto:alem24.uz@gmail.com">alem24.uz@gmail.com</a></li></ul>
 </div></footer>'''
 def page(path, title, desc, body, today, cur=None, home=False, img='/img/alem24.jpg', kind='website', extra=''):
@@ -57,7 +58,7 @@ def build(root, today):
     for x in X:
         more = sorted((y for y in X if y is not x), key=lambda y: y['section'] != x['section'])[:3]; link = SITE + url(x)
         share = 'https://t.me/share/url?url=' + U.quote(link, safe='') + '&text=' + U.quote(x['title'])
-        b = f'<main id="main"><article class="story"><p class="s"><a href="/{SECTIONS[x["section"]][0]}/">{x["section"]}</a></p><h1>{e(x["title"])}</h1><p class="sum">{e(x["summary"])}</p><time datetime="{iso(x)}">{when(x)}, Tashkent waqtı</time>{ph(x, True, True)}<div class="txt">' + ''.join(f'<p>{e(q)}</p>' for q in x['body']) + '</div><section class="src"><h2>Derekler</h2><ul>' + ''.join(f'<li><a href="{e(s["link"])}">{e(s["name"])}</a></li>' for s in x['sources']) + f'</ul></section><div class="act"><a href="{e(share)}">Telegramda bólisiw</a><button type="button" id="copy" hidden>Siltemeni kóshiriw</button></div></article><section class="w more"><h2>Basqa jańalıqlar</h2><div class="row">' + ''.join(card(y) for y in more) + f'</div>{JOIN}</section></main>'
+        b = f'<main id="main"><article class="story"><p class="s"><a href="/{SECTIONS[x["section"]][0]}/">{x["section"]}</a></p><h1>{e(x["title"])}</h1><p class="sum">{e(x["summary"])}</p><time datetime="{iso(x)}">{when(x)}, Tashkent waqtı</time>{ph(x, True, True)}<div class="txt">' + ''.join(f'<p>{e(q)}</p>' for q in x['body']) + f'</div>{TGBOX}<section class="src"><h2>Derekler</h2><ul>' + ''.join(f'<li><a href="{e(s["link"])}">{e(s["name"])}</a></li>' for s in x['sources']) + f'</ul></section><div class="act"><a href="{e(share)}">Telegramda bólisiw</a><button type="button" id="copy" hidden>Siltemeni kóshiriw</button></div></article><section class="w more"><h2>Basqa jańalıqlar</h2><div class="row">' + ''.join(card(y) for y in more) + '</div></section></main>'
         out[url(x)] = page(url(x), x['title'], x['summary'], b, today, img=x['card'], kind='article', extra=f'<meta property="article:published_time" content="{iso(x)}">')
     for path, text in out.items():
         os.makedirs(root + path, exist_ok=True); open(root + path + 'index.html', 'w', encoding='utf-8').write(text)
