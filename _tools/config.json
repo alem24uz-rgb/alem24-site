@@ -1,0 +1,26 @@
+{
+ "live": false,
+ "approver": "alem24uz-rgb",
+ "drafts": "alem24uz-rgb/alem24",
+ "channel": "@alem24_uz",
+ "open_hour": 8,
+ "close_hour": 22,
+ "first_count": 5,
+ "first_gap": 90,
+ "gap": 60,
+ "page_tries": 4,
+ "seed": {
+  "commit": "0c389379a6cee81b4239fc9b4e4df9c22655aac3",
+  "post": [
+   "serbiya-saylaw",
+   "kongo-ebola",
+   "tramp-chip-nizami",
+   "kashmir-qar",
+   "qitay-joldas"
+  ],
+  "site_only": [
+   "shaxmat-abdusattorov"
+  ],
+  "pulls_before": 4
+ }
+}
