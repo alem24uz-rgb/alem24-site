@@ -13,7 +13,7 @@
    "sha": "b12048844a3358f2516928c5d8850cbc716355bf"
   }
  },
- "last_post": "2026-12-28T20:54+05:00",
+ "last_post": "2026-12-28T21:08+05:00",
  "pulls": {
   "1": "before launch",
   "2": "before launch",
@@ -56,7 +56,7 @@
   "serbiya-saylaw": {
    "edited": true,
    "since": "2026-12-28T20:54:25+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "shaxmat-abdusattorov": {
