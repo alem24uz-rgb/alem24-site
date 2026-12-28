@@ -8,7 +8,8 @@ A story that is found in "sending" later is never sent again; it stops and waits
 This repository is public: never print story text, drafts or secrets.
 """
 import hashlib, html, json, os, re, tempfile, datetime as D
-from story import parse, problems, telegram
+from story import card as kr_card, parse, post, problems
+import cyr
 import pages
 import pictures
 TZ = D.timezone(D.timedelta(hours=5))
@@ -41,7 +42,7 @@ class Publisher:
 
     def refresh(self):
         """When the page builder itself was changed, build all pages again."""
-        v = hashlib.sha256(open(pages.__file__, 'rb').read()).hexdigest()[:12]
+        v = hashlib.sha256(open(pages.__file__, 'rb').read() + open(cyr.__file__, 'rb').read()).hexdigest()[:12]
         if self.st['stories'] and self.st.get('design') != v: pages.build(self.root, self.io.now().strftime('%Y-%m-%d')); pages.refresh(self.root); self.st['design'] = v; self.save('Publish all pages again')
 
     def run(self):
@@ -58,7 +59,7 @@ class Publisher:
         if self.cfg.get('bot'): self.offer(); self.listen()
         return self.alerts
     def finish(self): 
-        self.missing_pictures(); self.check_pages()
+        self.missing_pictures(); self.check_pages(); self.old_posts()
         while self.post_next() and not self.cfg['gap']: pass      # gap 0: everything that is approved goes out now, one after another
 
     # ---- Approve and Reject buttons in the bot ----
@@ -83,9 +84,9 @@ class Publisher:
                 continue
             with tempfile.TemporaryDirectory() as d:
                 img = d + '/p.jpg'
-                try: pictures.save_photo(data, img) if data else pictures.save_card(self.root, m['title'], m['section'], img)
+                try: pictures.save_photo(data, img) if data else pictures.save_card(self.root, *kr_card(m), img)
                 except Exception as x: self.alert(f'draft {n}: the photo cannot be used ({type(x).__name__})'); asked[n] = {'sha': sha}; self.save(f'Draft {n} has a problem'); continue
-                try: self.io.preview(img, telegram(slug, m), self.full(n, slug, m), [('✅ Approve', f'y:{n}:{sha}'), ('❌ Reject', f'n:{n}:{sha}')])
+                try: self.io.preview(img, post(slug, m), self.full(n, slug, m), [('✅ Approve', f'y:{n}:{sha}'), ('❌ Reject', f'n:{n}:{sha}')])
                 except NotStarted: print('The approver has not pressed Start in the bot yet.'); break
                 except Exception as x:       # try again in the next run, three times at most
                     k = a.get('tries', 0) + 1; print(f'Draft {n} could not be sent ({type(x).__name__}), try {k}')
@@ -200,7 +201,7 @@ class Publisher:
             if data: pictures.save_photo(data, photo)
             else:
                 if os.path.exists(photo): os.remove(photo)
-                pictures.save_card(self.root, m['title'], m['section'], card)
+                pictures.save_card(self.root, m['title'], m['section'], card); pictures.save_card(self.root, *kr_card(m), card[:-4] + '-kr.jpg')
         except ValueError as x: return self.stop(n, str(x))
         except Exception as x: return self.stop(n, f'the photo could not be loaded ({type(x).__name__})')
         text = re.sub(r'(?m)^status:.*$', 'status: "approved"', text, count=1)
@@ -216,17 +217,31 @@ class Publisher:
         """Stories that were on the site before this program existed get their own copy of the photo."""
         new = False; os.makedirs(self.root + '/img', exist_ok=True)
         if not os.path.exists(self.root + '/img/alem24.jpg'): pictures.save_card(self.root, 'Dúnya jańalıqları qaraqalpaq tilinde', 't.me/alem24_uz', self.root + '/img/alem24.jpg'); new = True
+        if not os.path.exists(self.root + '/img/alem24-kr.jpg'): pictures.save_card(self.root, cyr.cyr('Dúnya jańalıqları qaraqalpaq tilinde'), 't.me/alem24_uz', self.root + '/img/alem24-kr.jpg'); new = True
         for f in sorted(os.listdir(self.root + '/_stories')) if os.path.isdir(self.root + '/_stories') else []:
             slug = f[:-3]; photo, card = f'{self.root}/img/{slug}.jpg', f'{self.root}/img/{slug}-card.jpg'
-            if os.path.exists(photo) or os.path.exists(card): continue
+            if os.path.exists(photo) or os.path.exists(card) and os.path.exists(card[:-4] + '-kr.jpg'): continue
             m = parse(open(f'{self.root}/_stories/{f}', encoding='utf-8').read()); os.makedirs(self.root + '/img', exist_ok=True)
             try:
                 if m.get('image_url'): pictures.save_photo(self.io.download(m['image_url']), photo)
-                else: pictures.save_card(self.root, m['title'], m['section'], card)
+                else: pictures.save_card(self.root, m['title'], m['section'], card); pictures.save_card(self.root, *kr_card(m), card[:-4] + '-kr.jpg')
                 new = True
             except Exception as x:
                 if slug in self.st['stories'] and self.st['stories'][slug]['state'] in ('page', 'queued'): self.st['stories'][slug]['state'] = 'photo failed'; self.alert(f'{slug}: the photo could not be loaded'); self.save(f'{slug}: photo failed')
         if new: pages.build(self.root, self.io.now().strftime('%Y-%m-%d')); self.save('Publish pictures')
+
+    def old_posts(self):
+        """Alimbek asked on 29 Dec 2026 to change the posts that were already in the channel to Cyrillic letters too. Each one is changed once; nothing is posted anew."""
+        if not self.cfg.get('change_old_posts'): return
+        changed = 0
+        for slug, r in sorted(self.st['stories'].items()):
+            if r['state'] != 'posted' or r.get('cyr') or not r.get('message') or r.get('cyr_tries', 0) >= 3: continue
+            m = parse(open(f'{self.root}/_stories/{slug}.md', encoding='utf-8').read()); img = None if os.path.exists(f'{self.root}/img/{slug}.jpg') else f'{self.root}/img/{slug}-card-kr.jpg'
+            try: self.io.change(r['message'], img, post(slug, m)); r['cyr'] = True; changed += 1
+            except Exception as x:
+                r['cyr_tries'] = r.get('cyr_tries', 0) + 1; print(f'{slug}: the old post was not changed ({x})')
+                if r['cyr_tries'] == 3: self.alert(f'{slug}: the old post in the channel could not be changed to Cyrillic')
+        if changed or any('cyr_tries' in r for r in self.st['stories'].values() if not r.get('cyr')): self.save(f'{changed} old posts have Cyrillic letters now')
 
     def check_pages(self):
         for slug, r in self.st['stories'].items():
@@ -246,9 +261,9 @@ class Publisher:
         if not self.cfg['open_hour'] <= now.hour < self.cfg['close_hour']: return
         if self.st['last_post'] and now - D.datetime.fromisoformat(self.st['last_post']) < D.timedelta(minutes=gap): return
         slug = q[0][1]; r = self.st['stories'][slug]; m = parse(open(f'{self.root}/_stories/{slug}.md', encoding='utf-8').read())
-        img = f'{self.root}/img/{slug}.jpg'; img = img if os.path.exists(img) else f'{self.root}/img/{slug}-card.jpg'
+        img = f'{self.root}/img/{slug}.jpg'; img = img if os.path.exists(img) else f'{self.root}/img/{slug}-card-kr.jpg'
         r['state'] = 'sending'; self.st['last_post'] = now.isoformat(timespec='minutes'); self.save(f'{slug}: sending')
-        try: r['message'] = self.io.send(img, telegram(slug, m)); r['state'] = 'posted'
+        try: r['message'] = self.io.send(img, post(slug, m)); r['state'] = 'posted'; r['cyr'] = True
         except Refused as x: r['state'] = 'refused'; self.alert(f'{slug}: Telegram refused the post ({x})')
         except Exception as x: r['state'] = 'uncertain'; self.alert(f'{slug}: no clear answer from Telegram ({type(x).__name__}). Look at the channel. It will not be posted again.')
         self.save(f'{slug}: {r["state"]}'); return r['state'] == 'posted'

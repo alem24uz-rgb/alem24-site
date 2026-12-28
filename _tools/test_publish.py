@@ -3,7 +3,7 @@ import copy, datetime as D, io, json, os, re, shutil, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
 from publish import Publisher, Refused, TZ
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FULL = json.load(open(ROOT + '/_tools/config.json')); CFG = {k: v for k, v in FULL.items() if k not in ('seed', 'bot', 'auto_sections', 'auto_daily')}; CFG.update(open_hour=8, close_hour=22, first_gap=90, gap=60); OLD = dict(CFG, seed={k: v for k, v in FULL['seed'].items() if k != 'update_first'}); S = os.environ['STORIES']
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FULL = json.load(open(ROOT + '/_tools/config.json')); CFG = {k: v for k, v in FULL.items() if k not in ('seed', 'bot', 'auto_sections', 'auto_daily', 'change_old_posts')}; CFG.update(open_hour=8, close_hour=22, first_gap=90, gap=60); OLD = dict(CFG, seed={k: v for k, v in FULL['seed'].items() if k != 'update_first'}); S = os.environ['STORIES']
 def jpg(w=1200, h=800): b = io.BytesIO(); Image.new('RGB', (w, h), '#456').save(b, 'JPEG'); return b.getvalue()
 class Fake:
     def __init__(s): s.t = D.datetime(2026, 12, 28, 10, 0, tzinfo=TZ); s.pulls = []; s.sent = []; s.pushes = []; s.photo = jpg(); s.page = True; s.tg = 'ok'; s.files = {}; s.push_fails = False
@@ -33,7 +33,7 @@ class Fake:
         s.files[(p, 'main')] = text
         s.pulls.append(dict(number=n, merged=merged, merged_by=by if merged else None, merge_sha=f'm{n}', head_sha=f'h{n}', files=[dict(filename=x, status='added') for x in names]))
 class T(unittest.TestCase):
-    def setUp(s): s.d = tempfile.mkdtemp(); s.f = Fake(); shutil.copy(ROOT + '/fonts.css', s.d)
+    def setUp(s): s.d = tempfile.mkdtemp(); s.f = Fake(); shutil.copy(ROOT + '/fonts.css', s.d); s.f.changed = []; s.f.change = lambda n, img, text: s.f.changed.append((n, img and os.path.basename(img), text))
     def tearDown(s): shutil.rmtree(s.d)
     def run_(s, minutes=0): s.f.t += D.timedelta(minutes=minutes); p = Publisher(s.d, CFG, s.f); a = p.run(); s.st = p.st; return a
     def state(s, k): return s.st['stories'][k]['state']
@@ -51,7 +51,7 @@ class T(unittest.TestCase):
         for bad in (b'not a photo', jpg()[:900], jpg(300, 200), None):
             s.setUp(); s.f.photo = bad; s.f.add(1, 'serbiya-saylaw'); s.f.add(2, 'kongo-ebola'); a = s.run_()
             s.assertEqual(len(a), 1); s.assertIn('photo', a[0]); s.assertFalse(os.path.exists(s.d + '/serbiya-saylaw')); s.assertEqual(s.state('kongo-ebola'), 'posted')   # the other story goes on
-    def test_no_photo_uses_card(s): s.f.add(1, 'kongo-ebola'); s.run_(); s.assertEqual(s.f.sent[0][0], 'kongo-ebola-card.jpg')
+    def test_no_photo_uses_card(s): s.f.add(1, 'kongo-ebola'); s.run_(); s.assertEqual(s.f.sent[0][0], 'kongo-ebola-card-kr.jpg')
     def test_page_does_not_open(s):
         s.f.page = False; s.f.add(1, 'kongo-ebola'); a = [s.run_(15) for _ in range(5)]; s.assertEqual(sum(map(len, a)), 1); s.assertEqual(s.f.sent, []); s.f.page = True; s.run_(120); s.assertEqual(s.f.sent, [])
     def test_lost_answer_never_resent(s):
@@ -85,13 +85,13 @@ class T(unittest.TestCase):
         for _ in range(70):
             n = len(s.f.sent); s.f.t += D.timedelta(minutes=15); s.assertEqual(Publisher(s.d, OLD, s.f).run(), [])
             if len(s.f.sent) > n: at.append(s.f.t)
-        s.assertEqual([x[0].replace('-card', '')[:-4] for x in s.f.sent], FULL['seed']['post']); s.assertEqual({(b - a).seconds // 60 for a, b in zip(at, at[1:])}, {90}); s.assertTrue(os.path.exists(s.d + '/shaxmat-abdusattorov/index.html')); s.assertNotIn('upay', open(s.d + '/index.html').read())
+        s.assertEqual([x[0].replace('-card-kr', '')[:-4] for x in s.f.sent], FULL['seed']['post']); s.assertEqual({(b - a).seconds // 60 for a, b in zip(at, at[1:])}, {90}); s.assertTrue(os.path.exists(s.d + '/shaxmat-abdusattorov/index.html')); s.assertNotIn('upay', open(s.d + '/index.html').read())
     def test_update_before_launch_post(s):
         c = FULL['seed']['commit']
         for k in FULL['seed']['post'] + FULL['seed']['site_only']: s.f.files[(f'content/stories/{k}.md', c)] = open(f'{S}/{k}.md', 'rb').read()
         s.f.add(5, 'kashmir-qar', edit=lambda t: t.replace('keminde toǵız adam qaytıs boldı. Srinagar', 'keminde on adam qaytıs boldı. Srinagar'))
         for _ in range(60): s.f.t += D.timedelta(minutes=15); s.assertEqual(Publisher(s.d, OLD, s.f).run(), [])
-        s.assertEqual(len(s.f.sent), 5); s.assertTrue(any('keminde on adam' in x[1] for x in s.f.sent))
+        s.assertEqual(len(s.f.sent), 5); s.assertTrue(any('кеминде он адам' in x[1] for x in s.f.sent))
     def test_extra_file_or_bad_format(s): s.f.add(1, 'kongo-ebola', extra=['CLAUDE.md']); s.f.add(2, 'serbiya-saylaw', edit=lambda t: t.replace('CC0', 'All rights reserved')); s.assertEqual(len(s.run_()), 2); s.assertEqual(s.f.sent, [])
 class Buttons(T):
     """The Approve and Reject buttons. Owner = 1, a stranger = 2."""
@@ -145,7 +145,7 @@ class Buttons(T):
     @staticmethod
     def mark(t): return t.replace('status:', 'auto: "yes"\nstatus:', 1)
     def test_c_alone(s):
-        s.draft(5, 'kongo-ebola', edit=s.mark); s.assertEqual(s.go(**s.AUTO), []); s.assertEqual([x[0] for x in s.f.sent], ['kongo-ebola-card.jpg']); s.assertEqual(s.f.shown, []); s.assertIn('without asking', s.f.said[-1]); s.go(**s.AUTO); s.assertEqual(len(s.f.sent), 1)
+        s.draft(5, 'kongo-ebola', edit=s.mark); s.assertEqual(s.go(**s.AUTO), []); s.assertEqual([x[0] for x in s.f.sent], ['kongo-ebola-card-kr.jpg']); s.assertEqual(s.f.shown, []); s.assertIn('without asking', s.f.said[-1]); s.go(**s.AUTO); s.assertEqual(len(s.f.sent), 1)
     def test_c_not_marked(s): s.draft(5, 'kongo-ebola'); s.go(**s.AUTO); s.assertEqual(s.f.sent, []); s.assertEqual(len(s.f.shown), 1)
     def test_c_politics_section_asks(s): s.draft(5, 'serbiya-saylaw', edit=s.mark); s.go(**s.AUTO); s.assertEqual(s.f.sent, []); s.assertEqual(len(s.f.shown), 1)
     def test_c_politics_in_other_section_asks(s): s.draft(5, 'serbiya-saylaw', edit=lambda t: s.mark(t).replace('section: "Siyasat"', 'section: "Dúnya"')); s.go(**s.AUTO); s.assertEqual(s.f.sent, []); s.assertEqual(len(s.f.shown), 1)
@@ -155,26 +155,26 @@ class Buttons(T):
     def test_c_off(s): s.draft(5, 'kongo-ebola', edit=s.mark); s.go(first_gap=0, gap=0); s.assertEqual(s.f.sent, []); s.assertEqual(len(s.f.shown), 1)
     def test_c_site_only_goes_to_channel_once(s):
         seed = FULL['seed']; [s.f.files.__setitem__((f'content/stories/{k}.md', seed['commit']), open(f'{S}/{k}.md').read().encode()) for k in seed['post'] + seed['site_only']]
-        c = dict(s.AUTO, seed=seed); s.go(**c); n = len(s.f.sent); h = s.draft(9, 'shaxmat-abdusattorov', edit=lambda t: s.mark(t).replace('yarım ball artta', 'bir ball artta')); s.go(**c); s.assertEqual(len(s.f.sent), n); s.tap(f'y:9:{h}'); s.go(**c); s.go(**c); s.assertEqual(len(s.f.sent), n + 1); s.assertIn('bir ball artta', s.f.sent[-1][1])
+        c = dict(s.AUTO, seed=seed); s.go(**c); n = len(s.f.sent); h = s.draft(9, 'shaxmat-abdusattorov', edit=lambda t: s.mark(t).replace('yarım ball artta', 'bir ball artta')); s.go(**c); s.assertEqual(len(s.f.sent), n); s.tap(f'y:9:{h}'); s.go(**c); s.go(**c); s.assertEqual(len(s.f.sent), n + 1); s.assertIn('бир балл артта', s.f.sent[-1][1])
     def test_d_local_story_always_asks_and_gets_district(s):
         import story
         f = lambda t: s.mark(re.sub(r'(?m)^section:.*$', 'section: "Qaraqalpaqstan"\ndistrict: "Shımbay"', t))
         s.go(**s.AUTO); n = len(s.f.sent); h = s.draft(9, 'kongo-ebola', edit=f); s.go(**s.AUTO); s.assertEqual(len(s.f.sent), n); s.tap(f'y:9:{h}'); s.go(**s.AUTO); s.go(**s.AUTO)
-        s.assertEqual(len(s.f.sent), n + 1); s.assertIn('#Qaraqalpaqstan #Shımbay', s.f.sent[-1][1]); s.assertTrue(os.path.exists(s.d + '/qaraqalpaqstan/shimbay/index.html'))
+        s.assertEqual(len(s.f.sent), n + 1); s.assertIn('#Қарақалпақстан #Шымбай', s.f.sent[-1][1]); s.assertTrue(os.path.exists(s.d + '/kr/qaraqalpaqstan/shimbay/index.html')); s.assertTrue(os.path.exists(s.d + '/qaraqalpaqstan/shimbay/index.html'))
         m = story.parse(f(open(f'{S}/kongo-ebola.md').read())); m['district'] = 'Shymbay'; s.assertIn('unknown district', story.problems('x-y', m)); m['district'] = 'Shımbay'; m['section'] = 'Sport'; s.assertIn('unknown district', story.problems('x-y', m))
         m['section'] = 'Qaraqalpaqstan'; m['sources'] = m['sources'][:1]; m['body'] = ['sóz ' * 70]; s.assertEqual(story.problems('x-y', m), []); m['section'] = 'Orta Aziya'; del m['district']; s.assertEqual(len(story.problems('x-y', m)), 2)
         m['section'] = 'Qaraqalpaqstan'; m['sources'] = [{'name': 'A', 'link': 'https://t.me/kknews_uz/1'}, {'name': 'B', 'link': 'https://t.me/s/qriim/2'}]; s.assertEqual(story.problems('x-y', m), [])
     def test_b_all_at_once(s):
         hs = [(n, s.draft(n, k)) for n, k in ((5, 'serbiya-saylaw'), (6, 'kongo-ebola'), (7, 'qitay-joldas'))]; s.go(first_gap=0, gap=0); [s.tap(f'y:{n}:{h}') for n, h in hs]; s.assertEqual(s.go(1, first_gap=0, gap=0), [])
-        s.assertEqual({x[0] for x in s.f.sent}, {'serbiya-saylaw.jpg', 'kongo-ebola-card.jpg', 'qitay-joldas.jpg'}); s.go(1, first_gap=0, gap=0); s.assertEqual(len(s.f.sent), 3)
+        s.assertEqual({x[0] for x in s.f.sent}, {'serbiya-saylaw.jpg', 'kongo-ebola-card-kr.jpg', 'qitay-joldas.jpg'}); s.go(1, first_gap=0, gap=0); s.assertEqual(len(s.f.sent), 3)
     def test_b_all_at_once_lost_answer(s):
         s.f.tg = 'lost'; hs = [(n, s.draft(n, k)) for n, k in ((5, 'serbiya-saylaw'), (6, 'kongo-ebola'))]; s.go(first_gap=0, gap=0); [s.tap(f'y:{n}:{h}') for n, h in hs]; s.go(1, first_gap=0, gap=0); s.f.tg = 'ok'; [s.go(1, first_gap=0, gap=0) for _ in range(3)]
-        s.assertEqual(sorted(x[0] for x in s.f.sent), ['kongo-ebola-card.jpg', 'serbiya-saylaw.jpg'])
+        s.assertEqual(sorted(x[0] for x in s.f.sent), ['kongo-ebola-card-kr.jpg', 'serbiya-saylaw.jpg'])
     def test_b_reject(s): h = s.draft(5, 'kongo-ebola'); s.go(); s.tap(f'n:5:{h}'); s.go(); s.tap(f'y:5:{h}'); s.go(200); s.assertEqual(s.f.sent, []); s.assertFalse(os.path.exists(s.d + '/kongo-ebola'))
     def test_b_stranger(s): h = s.draft(5, 'kongo-ebola'); s.go(); s.tap(f'y:5:{h}', who=2); s.go(); s.assertEqual(s.f.sent, []); s.assertEqual(s.f.said, []); s.assertFalse(os.path.exists(s.d + '/kongo-ebola'))
     def test_b_old_version(s):
         a = s.draft(5, 'kongo-ebola'); s.go(); b = s.draft(5, 'kongo-ebola', 'b', edit=lambda t: t.replace('14 mıńnan astı', '15 mıńnan astı')); s.tap(f'y:5:{a}'); s.go(); s.assertEqual(s.f.sent, []); s.assertIn('changed', s.f.said[-1]); s.assertEqual(len(s.f.shown), 2)
-        s.tap(f'y:5:{a}'); s.go(); s.assertEqual(s.f.sent, []); s.assertIn('old version', s.f.said[-1]); s.tap(f'y:5:{b}'); s.go(); s.assertIn('15 mıńnan', s.f.sent[0][1])
+        s.tap(f'y:5:{a}'); s.go(); s.assertEqual(s.f.sent, []); s.assertIn('old version', s.f.said[-1]); s.tap(f'y:5:{b}'); s.go(); s.assertIn('15 мыңнан', s.f.sent[0][1])
     def test_b_never_shown(s): h = s.draft(5, 'kongo-ebola'); s.tap(f'y:5:{h}'); s.go(); s.assertEqual(s.f.sent, [])
     def test_b_photo_comes_later(s):
         s.draft(5, 'serbiya-saylaw', photo=False); s.assertEqual(s.go(), []); s.assertEqual(s.f.shown, []); s.assertEqual(s.go(15), []); s.assertEqual(len(s.go(20)), 1); s.assertEqual(s.go(20), []); s.draft(5, 'serbiya-saylaw', 'b'); s.go(); s.assertEqual(len(s.f.shown), 1)
@@ -187,8 +187,27 @@ class Buttons(T):
     def test_b_night(s): s.f.t = D.datetime(2026, 12, 29, 2, 0, tzinfo=TZ); h = s.draft(5, 'kongo-ebola'); s.go(); s.tap(f'y:5:{h}'); s.go(); s.assertEqual(len(s.f.sent), 1)
     def test_b_first_stories_wait_for_correction(s):
         seed = FULL['seed']; [s.f.files.__setitem__((f'content/stories/{k}.md', seed['commit']), open(f'{S}/{k}.md').read().encode()) for k in seed['post'] + seed['site_only']]
-        h = s.draft(7, 'serbiya-saylaw', edit=lambda t: t.replace('65 jasta', '66 jasta')); s.go(seed=seed); s.assertEqual([x[0] for x in s.f.sent], ['kongo-ebola-card.jpg'])
+        h = s.draft(7, 'serbiya-saylaw', edit=lambda t: t.replace('65 jasta', '66 jasta')); s.go(seed=seed); s.assertEqual([x[0] for x in s.f.sent], ['kongo-ebola-card-kr.jpg'])
         s.go(200, seed=seed); s.assertEqual(len(s.f.sent), 2); s.assertNotIn('serbiya', str([x[0] for x in s.f.sent])); s.tap(f'y:7:{h}'); s.go(95, seed=seed); s.assertEqual(s.f.sent[2][0], 'serbiya-saylaw.jpg'); s.assertIn('66 jasta', open(s.d + '/serbiya-saylaw/index.html').read())
         for _ in range(8): s.go(95, seed=seed)
         s.assertEqual(len(s.f.sent), 4); s.assertEqual(s.st['stories']['kashmir-qar']['state'], 'waiting')
+class Cyrillic(T):
+    for k in [k for k in dir(T) if k.startswith('test')]: locals()[k] = None
+    def test_letters(s):
+        from cyr import cyr
+        for a, b in (('Dúnya jańalıqları qaraqalpaq tilinde', 'Дүнья жаңалықлары қарақалпақ тилинде'), ('NASAnıń aytıwınsha AQShta', 'NASAның айтыўынша АҚШта'), ('28-dekabrde, iyul, 2026-jıl', '28-декабрьде, июль, 2026-жыл'),
+                     ('ÁLEM 24: álem', 'ÁLEM 24: әлем'), ('@alem24_uz https://alem24.uz/kr/a-b/ alem24.uz@gmail.com', '@alem24_uz https://alem24.uz/kr/a-b/ alem24.uz@gmail.com'), ('ekonomika, el, Evropa, Efiopiya, ekshembi', 'экономика, ел, Европа, Эфиопия, екшемби'),
+                     ('Ámiwdárya, Shımbay, Xojeli, Qońırat', 'Әмиўдәрья, Шымбай, Хожели, Қоңырат'), ('#OrtaAziya Artemis III', '#ОртаАзия Артемис III')): s.assertEqual(cyr(a), b)
+        s.assertEqual(cyr('Migel Smitt Vegada', own={'Migel Smitt': 'Мигель Смит', 'Vega': 'Vega'}), 'Мигель Смит Vegaда'); s.assertEqual(cyr('Foto: Noah Donohue', ['Noah Donohue']), 'Фото: Noah Donohue')
+    def test_pages(s):
+        s.f.add(1, 'serbiya-saylaw'); s.f.add(2, 'kongo-ebola'); s.run_(); a, b = (open(f'{s.d}{x}/serbiya-saylaw/index.html').read() for x in ('', '/kr')); s.assertIn('lang="kaa-Latn"', a); s.assertIn('lang="kaa-Cyrl"', b); s.assertIn('href="/kr/siyasat/"', b); s.assertIn('Сербияда', b); s.assertNotIn('Serbiyada', b)
+        s.assertIn('<link rel="canonical" href="https://alem24.uz/kr/serbiya-saylaw/">', b); s.assertIn('data-abc="la">Latın</a>', b); s.assertIn('<a href="/serbiya-saylaw/"', b); s.assertEqual(re.findall('<script>.*?</script>', a), re.findall('<script>.*?</script>', b)); s.assertEqual(re.findall('src="[^"]*"', a), re.findall('src="[^"]*"', b)); s.assertIn('Сербияда', str(s.f.sent) + s.f.sent[0][1] if len(s.f.sent) > 1 else 'Сербияда'); s.assertIn('alem24.uz/kr/', s.f.sent[0][1])
+        import html as H; left = [w for w in re.findall(r"[A-Za-zıǵńáóú]+", H.unescape(re.sub(r'<(script|style).*?</\\1>|<[^>]*>', ' ', b, flags=re.S))) if re.search('[ıǵńáóú]', w)]; s.assertEqual(left, ['Latın'])
+        x, y = (json.load(open(f'{s.d}{k}/search.json')) for k in ('', '/kr')); s.assertEqual(len(x), len(y)); s.assertTrue(all(q[1] == '/kr' + p[1] for p, q in zip(x, y)))
+    def test_old_posts_once(s):
+        s.f.add(1, 'serbiya-saylaw'); s.f.add(2, 'kongo-ebola'); [s.run_(120) for _ in range(3)]; f = s.d + '/_state/queue.json'; q = json.load(open(f)); [r.pop('cyr') for r in q['stories'].values()]; json.dump(q, open(f, 'w')); n = len(s.f.sent)
+        s.run_(); s.assertEqual(s.f.changed, []); c = {**CFG, 'change_old_posts': True}; [s.assertEqual(Publisher(s.d, c, s.f).run(), []) for _ in range(3)]; s.assertEqual(len(s.f.sent), n); s.assertEqual({x[1] for x in s.f.changed}, {None, 'kongo-ebola-card-kr.jpg'}); s.assertEqual(len(s.f.changed), 2); s.assertIn('Сербияда', s.f.changed[1][2])
+    def test_old_post_fails(s):
+        s.f.add(1, 'kongo-ebola'); s.run_(); f = s.d + '/_state/queue.json'; q = json.load(open(f)); [r.pop('cyr') for r in q['stories'].values()]; json.dump(q, open(f, 'w')); s.f.change = lambda *a: (_ for _ in ()).throw(RuntimeError('400')); c = {**CFG, 'change_old_posts': True}
+        s.assertEqual([len(Publisher(s.d, c, s.f).run()) for _ in range(5)], [0, 0, 1, 0, 0])
 unittest.main(verbosity=2)

@@ -1,5 +1,6 @@
 """Story format rules, and the exact Telegram text. The same file is in both repositories."""
 import re, html, yaml
+import cyr
 SECTIONS = {'Qaraqalpaqstan': ('qaraqalpaqstan', '📍', 'Qaraqalpaqstan'), 'Orta Aziya': ('orta-aziya', '🗺', 'OrtaAziya'),
             'Dúnya': ('dunya', '🌍', 'Dúnya'), 'Siyasat': ('siyasat', '🏛', 'Siyasat'), 'Ekonomika': ('ekonomika', '📈', 'Ekonomika'),
             'Sport': ('sport', '🏆', 'Sport'), 'Densawlıq': ('densawliq', '🩺', 'Densawlıq'),
@@ -51,9 +52,15 @@ def problems(slug, m):
         if not FREE.match(s('image_license')): out.append('photo licence is not on the free list')
     if re.search(r'[<>]|https?://', s('title') + s('telegram_text')): out.append('link or code in the title or Telegram text')
     if 'ÚLGI' in s('title') + s('summary') + ' '.join(m['body']): out.append('this is a sample')
+    if m.get('cyr') is not None and not (isinstance(m['cyr'], dict) and all(isinstance(v, str) for v in m['cyr'].values())): out.append('the field cyr must be a list of word: word')
     if len(telegram(slug, m, plain=True)) > 1000: out.append('Telegram post is too long')
     return out
 
+def opening(m):
+    """The text under the title. When it only begins by saying the title again, the summary (also approved) is used instead."""
+    t, title, words = str(m.get('telegram_text') or ''), str(m.get('title') or ''), lambda x: set(re.findall(r'\w+', x.lower()))
+    same = lambda x: (lambda f: words(title) <= f and len(f) <= len(words(title)) + 3)(words(re.split(r'(?<=[.!?])\s', x)[0]))
+    return str(m['summary']) if title and m.get('summary') and same(t) and not same(str(m['summary'])) else t
 def telegram(slug, m, plain=False):
     _, emoji, tag = SECTIONS.get(m.get('section'), ('', '', ''))
     e = (lambda x: x) if plain else (lambda x: html.escape(str(x), quote=False))
@@ -64,4 +71,11 @@ def telegram(slug, m, plain=False):
     title = m.get('title') if plain else f'<b>{e(m.get("title"))}</b>'
     if m.get('district'): tag += f' #{m["district"]}'
     photo = f'Foto: {e(str(m["image_caption"]).rstrip(". "))} ({e(m.get("image_author"))}, {e(m.get("image_license"))})\n' if m.get('image_url') else ''
-    return f'{emoji} #{tag}\n\n{title}\n\n{e(m.get("telegram_text"))}\n\n{photo}Derek: {e(", ".join(names[:2]))}\nTolıq oqıw: https://alem24.uz/{slug}/\n\n@alem24_uz'
+    return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n{photo}Derek: {e(", ".join(names[:2]))}\nTolıq oqıw: https://alem24.uz/{slug}/\n\n@alem24_uz'
+
+def post(slug, m):
+    """The post as the channel gets it: Cyrillic letters, with a link to the Cyrillic page (Alimbek, 29 Dec 2026)."""
+    return cyr.page(telegram(slug, m).replace(f'https://alem24.uz/{slug}/', f'https://alem24.uz/kr/{slug}/'), cyr.names(m), m.get('cyr')).replace('&quot;', '"')
+def card(m):
+    """The words on the blue picture, in Cyrillic: title and section."""
+    return tuple(cyr.cyr(m[k], cyr.names(m), m.get('cyr')) for k in ('title', 'section'))

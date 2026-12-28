@@ -76,10 +76,18 @@ class Live:
         for _ in range(8):
             try:
                 t = get(f'https://alem24.uz/{slug}/').decode()
-                if html.escape(title) in t and f'https://alem24.uz/{slug}/' in t: return True
+                if html.escape(title) in t and f'https://alem24.uz/{slug}/' in t and f'https://alem24.uz/kr/{slug}/' in get(f'https://alem24.uz/kr/{slug}/').decode(): return True
             except Exception: pass
             time.sleep(30)
         return False
+    def change(self, message, img, text):
+        """Change a post of the channel. With img the picture is changed too."""
+        time.sleep(3.2)      # Telegram allows about 20 changes a minute
+        if not img: return bot('editMessageCaption', chat_id=cfg['channel'], message_id=message, caption=text, parse_mode='HTML')
+        b = uuid.uuid4().hex; f = {'chat_id': cfg['channel'], 'message_id': message, 'media': json.dumps({'type': 'photo', 'media': 'attach://p', 'caption': text, 'parse_mode': 'HTML'}, ensure_ascii=False)}
+        body = b''.join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in f.items()) + f'--{b}\r\nContent-Disposition: form-data; name="p"; filename="p.jpg"\r\nContent-Type: image/jpeg\r\n\r\n'.encode() + open(img, 'rb').read() + f'\r\n--{b}--\r\n'.encode()
+        try: get(f'https://api.telegram.org/bot{os.environ["TELEGRAM_BOT_TOKEN"]}/editMessageMedia', {'Content-Type': f'multipart/form-data; boundary={b}'}, body, 60)
+        except Exception as x: raise RuntimeError(f'Telegram editMessageMedia: {getattr(x, "code", "no connection")}') from None      # never show the address: it holds the token
     def send(self, img, text, chat=None):
         b = uuid.uuid4().hex; f = {'chat_id': chat or cfg['channel'], 'caption': text, 'parse_mode': 'HTML'}
         body = b''.join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in f.items())
@@ -101,6 +109,7 @@ class Rehearsal(Live):
     def page_ok(self, slug, title): return os.path.exists(f'{PUB.root}/{slug}/index.html')
     def send(self, img, text, chat=None): self.sent += 1; print('  would post:', os.path.basename(img), os.path.getsize(img), 'bytes,', len(text), 'letters'); return 0
     def updates(self, *a, **k): return []
+    def change(self, *a): print('  would change post', a[0])
     def about(self, *a): return False
     def preview(self, img, post, parts, buttons): print('  would show the approver:', os.path.getsize(img), 'bytes,', len(post), 'letters,', len(parts), 'parts,', len(buttons), 'buttons')
 if cfg['live'] is not True:
