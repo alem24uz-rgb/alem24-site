@@ -185,8 +185,9 @@
    "tries": 0
   },
   "vega-joldaslar": {
+   "message": 26,
    "since": "2026-12-29T01:51:39+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   }
  }
