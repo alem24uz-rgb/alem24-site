@@ -45,7 +45,7 @@
  "stories": {
   "artemis-raketa": {
    "since": "2026-12-28T22:23:29+05:00",
-   "state": "page",
+   "state": "queued",
    "tries": 0
   },
   "hasina-shegarada": {
