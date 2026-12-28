@@ -28,7 +28,7 @@
  "stories": {
   "hizbulla-askeriy-basshisi": {
    "since": "2026-12-28T20:58:32+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "kashmir-qar": {
