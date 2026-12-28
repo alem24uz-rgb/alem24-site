@@ -185,7 +185,7 @@ class Publisher:
         self.st['pulls'][n] = slug
         # An edited story that is already known goes on the website again, but never to Telegram again.
         if not old: self.st['stories'][slug] = {'state': 'page', 'tries': 0, 'since': self.io.now().isoformat(timespec='seconds')}
-        else: self.st['stories'][slug] = dict(old, edited=True, state='page' if old['state'] == 'waiting' else old['state'])   # waiting: held back until this correction was approved
+        else: self.st['stories'][slug] = dict(old, edited=True, state='page' if old['state'] in ('waiting', 'site only') else old['state'])   # these two were never in the channel: a new version that he approves goes there, once
         self.save(f'Publish {slug}')
 
     def missing_pictures(self):
