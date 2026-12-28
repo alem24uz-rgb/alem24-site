@@ -29,5 +29,12 @@
  },
  "bot": true,
  "writer": "visitaral-uz",
- "listen_seconds": 40
+ "listen_seconds": 40,
+ "auto_sections": [
+  "Dúnya",
+  "Ekonomika",
+  "Sport",
+  "Ilim hám texnologiya"
+ ],
+ "auto_daily": 20
 }

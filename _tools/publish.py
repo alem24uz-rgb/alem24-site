@@ -1,5 +1,7 @@
 """ÁLEM 24 publisher. A story goes on the website, then in the Telegram queue, only after the approver says yes:
 he presses Approve under the story in the bot (only the creator of the channel is heard), or merges it on GitHub. Each story is posted once.
+On 28 Dec 2026 he allowed one exception: new stories that are not about politics go out without his yes, if the independent checker marked them
+auto: "yes" (see may_go_alone). Everything else, and everything uncertain, still waits for him.
 
 Order that makes a double post impossible: the state "sending" is saved and pushed BEFORE Telegram is called.
 A story that is found in "sending" later is never sent again; it stops and waits for a person.
@@ -57,7 +59,7 @@ class Publisher:
     # ---- Approve and Reject buttons in the bot ----
     def offer(self):
         """Send every new or changed draft to the approver, privately. Nothing is published here."""
-        asked = self.st.setdefault('asked', {})
+        asked = self.st.setdefault('asked', {}); went = False
         for pr in self.io.open_pulls():
             n, sha = str(pr['number']), pr['head_sha']; a = asked.get(n, {})
             if n in self.st['pulls'] or a.get('sha') == sha: continue
@@ -68,18 +70,33 @@ class Publisher:
                 if a.get('bad') != sha: asked[n] = {'bad': sha, 'since': now.isoformat(timespec='seconds')}; self.save(f'Draft {n} is not ready')
                 elif not a.get('told') and now - D.datetime.fromisoformat(a['since']) > D.timedelta(minutes=30): a['told'] = True; self.alert(f'draft {n}: {x}'); self.save(f'Draft {n} has a problem')
                 continue
+            if self.may_go_alone(slug, m):
+                before = len(self.alerts); self.accept(n, pr['files'], sha)
+                if len(self.alerts) == before:
+                    went = True; self.st.setdefault('alone', {})[n] = self.io.now().strftime('%Y-%m-%d'); self.save(f'Draft {n} went out without asking')
+                    self.io.tell(f'🟢 Published without asking you: {m["title"]}\nhttps://alem24.uz/{slug}/')
+                continue
             with tempfile.TemporaryDirectory() as d:
                 img = d + '/p.jpg'
                 try: pictures.save_photo(data, img) if data else pictures.save_card(self.root, m['title'], m['section'], img)
                 except Exception as x: self.alert(f'draft {n}: the photo cannot be used ({type(x).__name__})'); asked[n] = {'sha': sha}; self.save(f'Draft {n} has a problem'); continue
                 try: self.io.preview(img, telegram(slug, m), self.full(n, slug, m), [('✅ Approve', f'y:{n}:{sha}'), ('❌ Reject', f'n:{n}:{sha}')])
-                except NotStarted: print('The approver has not pressed Start in the bot yet.'); return
+                except NotStarted: print('The approver has not pressed Start in the bot yet.'); break
                 except Exception as x:       # try again in the next run, three times at most
                     k = a.get('tries', 0) + 1; print(f'Draft {n} could not be sent ({type(x).__name__}), try {k}')
                     asked[n] = {'tries': k}
                     if k >= 3: asked[n] = {'sha': sha}; self.alert(f'draft {n} could not be sent to you in the bot. Please open it on GitHub.')
                     self.save(f'Draft {n} was not sent'); continue
             asked[n] = {'sha': sha}; self.save(f'Draft {n} was sent to the approver')
+        if went: self.finish()
+
+    POLITICS = re.compile(r'prezident|ministr|saylaw|parlament|áskeriy|(?<!\w)urıs|(?<!\w)Siyasat', re.I)
+    def may_go_alone(self, slug, m):
+        """Only a NEW story, in an allowed section, marked by the checker, without politics in its main lines, and within the daily limit."""
+        c = self.cfg; today = self.io.now().strftime('%Y-%m-%d')
+        return (m.get('section') in c.get('auto_sections', []) and str(m.get('auto', '')).strip().lower() == 'yes' and slug not in self.st['stories']
+                and not self.POLITICS.search(' '.join(str(m.get(k, '')) for k in ('title', 'summary', 'telegram_text')))
+                and sum(d == today for d in self.st.get('alone', {}).values()) < c.get('auto_daily', 0))
 
     def full(self, n, slug, m):
         e = lambda x: html.escape(str(x), quote=False)
