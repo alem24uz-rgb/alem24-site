@@ -26,7 +26,8 @@
   "5": "hizbulla-askeriy-basshisi",
   "6": "kuba-karikom-daldal",
   "7": "serbiya-saylaw",
-  "8": "kashmir-qar"
+  "8": "kashmir-qar",
+  "9": "shaxmat-abdusattorov"
  },
  "seeded": "0c389379a6cee81b4239fc9b4e4df9c22655aac3",
  "stories": {
@@ -69,8 +70,9 @@
    "tries": 0
   },
   "shaxmat-abdusattorov": {
+   "edited": true,
    "since": "2026-12-28T20:54:30+05:00",
-   "state": "site only",
+   "state": "page",
    "tries": 0
   },
   "tramp-chip-nizami": {
