@@ -1,0 +1,41 @@
+name: Post in Janibek's group
+on:      # our own timer (alem24-timer) starts it every half hour from 8:00 to 22:00 in Nókis
+  workflow_dispatch:
+    inputs:
+      do:
+        description: post sends the next story to the group. login lets the program in (Alimbek scans a code)
+        type: choice
+        options: [post, login]
+        default: post
+permissions:
+  contents: write
+concurrency:
+  group: group
+  cancel-in-progress: false
+jobs:
+  group:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TG_API_ID: ${{ secrets.TG_API_ID }}
+      TG_API_HASH: ${{ secrets.TG_API_HASH }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |      # exactly these versions, checked by their fingerprints: this program holds the key of an account
+          pip install --quiet pyyaml pillow
+          pip install --quiet --no-deps --require-hashes -r _tools/group.txt
+      - if: inputs.do == 'post'
+        run: python _tools/group.py post
+        env:
+          TG_SESSION: ${{ secrets.TG_SESSION }}
+          GITHUB_TOKEN: ${{ github.token }}
+      - if: inputs.do == 'login'
+        run: python _tools/group.py login
+        env:
+          TG_PASSWORD: ${{ secrets.TG_PASSWORD }}
