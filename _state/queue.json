@@ -281,6 +281,7 @@
   "38": "fico-moskva",
   "39": "qitay-bajlari",
   "4": "before launch",
+  "40": "kredit-karta",
   "5": "hizbulla-askeriy-basshisi",
   "6": "kuba-karikom-daldal",
   "7": "serbiya-saylaw",
@@ -386,6 +387,11 @@
    "message": 19,
    "since": "2026-12-29T00:31:22+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "kredit-karta": {
+   "since": "2026-12-29T14:59:07+05:00",
+   "state": "page",
    "tries": 0
   },
   "kuba-aqsh-qatnas": {
