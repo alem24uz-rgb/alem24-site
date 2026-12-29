@@ -1,0 +1,59 @@
+name: Make the evening video
+on:      # our own timer (alem24-timer) starts it at 19:50 in Nókis; it is posted at 21:00
+  workflow_dispatch:
+    inputs:
+      how:
+        description: only-me sends it only to Alimbek. post puts it out at 21:00
+        type: choice
+        options: [only-me, post]
+        default: only-me
+permissions:
+  contents: write
+concurrency:
+  group: evening
+  cancel-in-progress: false
+jobs:
+  evening:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      HF_HOME: ${{ github.workspace }}/../hf
+      HOW: ${{ inputs.how }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/../hf
+          key: voice-1
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --quiet pyyaml pillow soundfile
+          pip install --quiet torch==2.16.0 torchaudio==2.11.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet omnivoice==0.2.1 transformers==5.27.1
+      - run: |      # his voice lies in the private repository, never here
+          curl -sSf -H "Authorization: Bearer $DRAFTS_READ_TOKEN" -H "Accept: application/vnd.github.raw+json" -o "$RUNNER_TEMP/ref.wav" "https://api.github.com/repos/alem24uz-rgb/alem24/contents/voice/ref.wav?ref=voice"
+          python _tools/video/evening.py make work evening.mp4 "$RUNNER_TEMP/ref.wav"
+          rm -f "$RUNNER_TEMP/ref.wav" /tmp/ref.wav
+        env:
+          DRAFTS_READ_TOKEN: ${{ secrets.DRAFTS_READ_TOKEN }}
+      - if: env.HOW != 'post'
+        run: python _tools/video/evening.py show work evening.mp4
+      - if: env.HOW == 'post'
+        run: |
+          s=$(( $(TZ=Asia/Tashkent date -d 21:00 +%s) - $(date +%s) )); if [ $s -gt 0 ]; then sleep $s; fi
+          git pull -q origin main
+          python _tools/video/evening.py post work evening.mp4
+        env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+      - if: failure()
+        run: python _tools/video/evening.py failed - -
