@@ -55,5 +55,8 @@
  "facebook_page": "1617632244756449",
  "youtube": true,
  "youtube_daily": 8,
- "reels": true, "evening": true
+ "reels": true, "evening": true,
+ "group": true,
+ "group_from": "2026-12-30",
+ "group_until": "2027-01-04"
 }
