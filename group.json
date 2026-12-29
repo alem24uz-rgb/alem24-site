@@ -16,8 +16,9 @@
    "message": 235933
   },
   "hynix-yad": {
-   "state": "sending",
-   "at": "2026-12-29 20:01"
+   "state": "done",
+   "at": "2026-12-29 20:01",
+   "message": 235986
   }
  },
  "last": 1798556471
