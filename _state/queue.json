@@ -477,8 +477,10 @@
    "tries": 0
   },
   "gaza-qurbanlar": {
+   "cyr": true,
+   "message": 49,
    "since": "2026-12-29T20:21:08+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "hasina-shegarada": {
