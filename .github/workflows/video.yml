@@ -6,9 +6,9 @@ on:      # our own timer (alem24-timer) starts it eight times a day, 7:41 to 21:
         description: The address of the story, for example jana-jil-suwiq. Empty means the computer chooses and posts it
         required: false
       youtube:
-        description: Where to post it (reels = only Instagram, Facebook and Threads)
+        description: Where to post it (reels = only Instagram, Facebook and Threads. youtube = only YouTube, public)
         type: choice
-        options: ["no", unlisted, public, reels]
+        options: ["no", unlisted, public, reels, youtube]
         default: "no"
 permissions:
   contents: write
@@ -50,6 +50,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - if: env.HOW == 'youtube'      # first ask YouTube if the key works, and look that the video is not there yet
+        run: |
+          pip install --quiet pyyaml pillow
+          python _tools/video/youtube.py check "$SLUG"
+        env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/../hf
@@ -74,12 +82,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - id: yt
-        if: env.HOW == 'unlisted' || env.HOW == 'public'
-        run: python _tools/video/youtube.py "$SLUG" "$SLUG.mp4" "$HOW"
+        if: env.HOW == 'unlisted' || env.HOW == 'public' || env.HOW == 'youtube'
+        run: python _tools/video/youtube.py "$SLUG" "$SLUG.mp4" "${HOW/youtube/public}"
         env:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-      - if: env.HOW == 'public'
+      - if: env.HOW == 'public' || (env.HOW == 'youtube' && steps.yt.outputs.link != '')
         run: python _tools/video/choose.py done "$SLUG" "$LINK"
         env:
           LINK: ${{ steps.yt.outputs.link }}
