@@ -40,9 +40,9 @@
  "auto_daily": 20,
  "roundup": true,
  "change_old_posts": true,
- "instagram": false,
+ "instagram": true,
  "instagram_since": "2026-12-29T07:00:00+05:00",
- "instagram_daily": 10,
+ "instagram_daily": 50,
  "instagram_account": "17841480411703663",
  "facebook_page": "1617632244756449"
 }
