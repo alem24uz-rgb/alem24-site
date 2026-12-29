@@ -109,8 +109,10 @@
    "tries": 0
   },
   "astana-olimpiada": {
+   "cyr": true,
+   "message": 28,
    "since": "2026-12-29T07:30:33+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "benzin-importi": {
