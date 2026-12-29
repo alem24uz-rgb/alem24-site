@@ -515,7 +515,7 @@
   },
   "elektr-talap-2050": {
    "since": "2026-12-29T21:01:38+05:00",
-   "state": "page",
+   "state": "queued",
    "tries": 0
   },
   "fico-moskva": {
