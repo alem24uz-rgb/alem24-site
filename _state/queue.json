@@ -347,8 +347,10 @@
    "tries": 0
   },
   "qirgiz-elektr": {
+   "cyr": true,
+   "message": 36,
    "since": "2026-12-29T11:34:41+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "qitay-joldas": {
