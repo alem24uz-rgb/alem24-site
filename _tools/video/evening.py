@@ -1,5 +1,6 @@
-"""The evening video "Kún juwmaǵı" (Alimbek, 29 Dec 2026): eight stories of the day in his own voice, every day at 21:00, by itself.
-python3 evening.py plan WORK - | voice WORK REF.wav PART OF | make WORK OUT.mp4 | show WORK OUT.mp4 | post WORK OUT.mp4
+"""The evening video "Kún juwmaǵı" (Alimbek, 29 Dec 2026): eight stories of the day, every day at 21:00, by itself.
+The script goes to him in the bot. If he sends it back as a voice message before 20:50, his real voice is in the video. If not, a copy of his voice made by a computer.
+python3 evening.py plan WORK - | ask WORK HOW | voice WORK REF.wav PART OF | his WORK HOW | make WORK OUT.mp4 | show WORK OUT.mp4 | post WORK OUT.mp4
 Karakalpakstan first, then Uzbekistan, then the world. Three stories in full, five as one line. Only stories that were approved and are in the channel.
 His voice (REF.wav) comes from the private repository and is used only for ÁLEM 24. It must never be put into this public repository."""
 import datetime as D, html, json, os, re, subprocess, sys, time
@@ -36,7 +37,7 @@ def script(full, quick, t):
 def say(x):
     x = spoken.spoken(x)
     for a, b in JOIN: x = re.sub(a, b, x)
-    return x
+    return x[:1].upper() + x[1:]
 def plan(w):
     """Which stories, and what is said. Six computers speak at the same time, so the list is made once."""
     t = now(); os.makedirs(w, exist_ok=True)
@@ -44,6 +45,35 @@ def plan(w):
     if len(full + quick) < LEAST: raise SystemExit('Too few stories for the evening video')
     json.dump({'day': t.strftime('%Y-%m-%d'), 'full': len(full), 'slugs': [m['slug'] for m in full + quick]}, open(w + '/evening.json', 'w'))
     L = [say(x) for _, xs in script(full, quick, t) for x in xs] + [BRAND, say(END)]; json.dump(L, open(w + '/lines.json', 'w'), ensure_ascii=False, indent=1); print(*L, sep='\n')
+LAST = (20, 50)      # his voice message must be here by then
+def ask(w, how):
+    """The script goes to him. He may read it aloud and send it back as one voice message."""
+    from show import bot, owner
+    f = w + '/evening.json'; j = json.load(open(f)); cfg = json.load(open(ROOT + '/_tools/config.json')); A = [film.load(s) for s in j['slugs']]; S = script(A[:j['full']], A[j['full']:], D.datetime.strptime(j['day'], '%Y-%m-%d'))
+    if how == 'post' and (cfg.get('live') is not True or cfg.get('evening') is not True): return
+    text = '\n\n'.join(['Álem 24.'] + ['\n'.join(xs) for _, xs in S] + [END.replace('Álem jigirma tórt', 'Álem 24')]); until = '20:50' if how == 'post' else (now() + D.timedelta(minutes=25)).strftime('%H:%M')
+    bot('sendMessage', {'chat_id': owner(), 'text': ('🎙 The script for tonight' if how == 'post' else '🎙 A test script, only for you') + f'. Read all of it aloud and send it here as one voice message before {until}. Read every line, in this order, with a short stop between the lines.\nIf you send nothing, the computer voice reads it.'})
+    bot('sendMessage', {'chat_id': owner(), 'text': text}); j['asked'] = int(time.time()); json.dump(j, open(f, 'w')); print('the script was sent')
+def his(w, how):
+    """Waits for his voice message and cuts it into sentences. The copied voice stays where it is if nothing good comes."""
+    import base64, his as cutter, urllib.request
+    from show import T, bot, owner
+    f = w + '/evening.json'; j = json.load(open(f)); L = json.load(open(w + '/lines.json')); n = len(L) - 2; order = [n, *range(n), n + 1]; tried = None
+    if not j.get('asked'): return
+    end = now().replace(hour=LAST[0], minute=LAST[1], second=0).timestamp() if how == 'post' else j['asked'] + 25 * 60; tell = lambda t: bot('sendMessage', {'chat_id': owner(), 'text': t})
+    while True:
+        q = json.loads(base64.b64decode(choose.api('contents/_state/queue.json?ref=main')['content'])).get('voice') or {}
+        if q.get('at', 0) >= j['asked'] and q['id'] != tried:
+            tried = q['id']
+            try:
+                g = bot('getFile', {'file_id': tried}); open('/tmp/voice.in', 'wb').write(urllib.request.urlopen(f'https://api.telegram.org/file/bot{T}/{g["file_path"]}', timeout=120).read()); os.makedirs('/tmp/hisown', exist_ok=True); bad = cutter.split('/tmp/voice.in', [L[i] for i in order], '/tmp/hisown')
+            except (Exception, SystemExit) as x: bad = f'a problem with the file ({type(x).__name__})'      # never show the address: it holds the token
+            if not bad:
+                for k, i in enumerate(order): os.replace(f'/tmp/hisown/s{k}.wav', f'{w}/s{i}.wav')
+                j['his'] = True; json.dump(j, open(f, 'w')); tell('✅ Your voice is good. The video will have your real voice.'); print('his real voice'); return
+            print('not used:', bad); tell(f'⚠️ I could not use this voice message: {bad}.' + (' Please read all of it once more and send it.' if time.time() < end - 120 else ' The computer voice will read it.'))
+        if time.time() > end: print('the copied voice'); return
+        time.sleep(20)
 def make(w, out):
     p = lambda f: f'{w}/{f}'; j = json.load(open(p('evening.json'))); t = D.datetime.strptime(j['day'], '%Y-%m-%d'); all_ = [film.load(s) for s in j['slugs']]; full, quick = all_[:j['full']], all_[j['full']:]; S = script(full, quick, t); L = [x for _, xs in S for x in xs]
     if len(json.load(open(p('lines.json')))) != len(L) + 2: raise SystemExit('A story was changed meanwhile')
@@ -54,18 +84,18 @@ def make(w, out):
         N, cues = film.scene(m, xs, [p(f's{k + i}.wav') for i in range(len(xs))], w, f'n{j}-', j == 0); V += [(p(f'n{j}-a{i}.wav'), at + a + .05, 1.2) for i, (a, _) in enumerate(cues)]; k += len(xs); at += N / film.FPS; files.append(f'n{j}-m.mp4')
     open(p('l.txt'), 'w').write(''.join(f'file {f}\n' for f in files + ['o.mp4'])); run('-f', 'concat', '-i', p('l.txt'), '-c', 'copy', p('v.mp4')); E = at + no / film.FPS
     md = 'serious' if any(film.mood(m) == 'serious' for m in full + quick[-1:]) else 'calm'; film.sound(w, V + [(p('ve.wav'), at + .35, 1.3)], A, at, E, md, out); print(f'{E:.0f} seconds, {md} music, {os.path.getsize(out) / 1e6:.0f} MB')
-def texts(day, S):
+def texts(day, S, real=False):
     """What stands under the video: Telegram with links, the other places in Cyrillic."""
     import reels
-    d = f'{int(day[8:])}-{MONTH[int(day[5:7]) - 1]}'; head = f'{NAME}: {d}'; T = [cyr.cyr(m['title'], cyr.names(m), m.get('cyr')) for m in S]; tail = 'https://alem24.uz/kr/'; note = cyr.cyr(reels.NOTE)
+    d = f'{int(day[8:])}-{MONTH[int(day[5:7]) - 1]}'; head = f'{NAME}: {d}'; T = [cyr.cyr(m['title'], cyr.names(m), m.get('cyr')) for m in S]; tail = 'https://alem24.uz/kr/'; note = '' if real else cyr.cyr(reels.NOTE)
     tg = f'🎬 <b>{head}</b>\n\n' + '\n'.join(f'• <a href="https://alem24.uz/{m["slug"]}/">{html.escape(m["title"], quote=False)}</a>' for m in S) + '\n\n@alem24_uz'
     long = f'{cyr.cyr(head)}\n\n' + '\n'.join('• ' + x for x in T) + '\n\n{}\n\n' + note + '\n\n#қарақалпақша #жаңалықлар #alem24'; th = cyr.cyr(head) + '\n'
     for x in T:
         if len(th) + len(x) + 3 + len(note) + len(tail) + 6 <= 490: th += '\n• ' + x
-    return tg, {'instagram': long.format('Толығырақ: alem24.uz'), 'facebook': long.format('Толығырақ: ' + tail), 'threads': f'{th}\n\n{note}\n\n{tail}'}, cyr.cyr(head), long.format('Толық оқыў: ' + tail)
+    clean = lambda t: re.sub(r'\n{3,}', '\n\n', t); return tg, {'instagram': clean(long.format('Толығырақ: alem24.uz')), 'facebook': clean(long.format('Толығырақ: ' + tail)), 'threads': clean(f'{th}\n\n{note}\n\n{tail}')}, cyr.cyr(head), clean(long.format('Толық оқыў: ' + tail))
 def post(w, out, only_me):
     import reels, youtube
-    j = json.load(open(w + '/evening.json')); S = [film.load(s) for s in j['slugs']]; tg, text, title, about_ = texts(j['day'], S); cfg = json.load(open(ROOT + '/_tools/config.json')); T = {'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'parse_mode': 'HTML'}
+    j = json.load(open(w + '/evening.json')); S = [film.load(s) for s in j['slugs']]; real = j.get('his') is True; tg, text, title, about_ = texts(j['day'], S, real); cfg = json.load(open(ROOT + '/_tools/config.json')); T = {'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'parse_mode': 'HTML'}
     from show import bot, owner
     if only_me: bot('sendVideo', T | {'chat_id': owner(), 'caption': '👀 Only for you, it is not posted anywhere.\n\n' + tg}, out); print('sent to the approver'); return
     if any(m.get('status') != 'approved' for m in S) or cfg.get('live') is not True or cfg.get('evening') is not True or j['day'] != now().strftime('%Y-%m-%d'): print('The evening video is switched off, or a story was taken back'); return
@@ -74,7 +104,7 @@ def post(w, out, only_me):
     v[k] = {'state': 'sending', 'day': j['day']}; choose.save(v, sha, f'{k}: sending'); said = []; tell = lambda x: (print(x), said.append(x))      # saved BEFORE it is posted
     r = bot('sendVideo', T | {'chat_id': cfg['channel'], 'caption': tg}, out); v, sha = choose.read(); v[k].update(state='done', message=r['message_id']); choose.save(v, sha, f'{k}: done'); tell(f'Telegram: https://t.me/alem24_uz/{r["message_id"]}')
     if cfg.get('youtube') is True:
-        try: i, _ = youtube.send(youtube.fields(title + ' | ÁLEM 24', about_ + '\n\n' + youtube.VOICE, ['қарақалпақша', 'жаңалықлар']), out, 'public'); tell(f'YouTube: https://youtube.com/watch?v={i}')
+        try: i, _ = youtube.send(youtube.fields(title + ' | ÁLEM 24', about_ + ('' if real else '\n\n' + youtube.VOICE), ['қарақалпақша', 'жаңалықлар'], not real), out, 'public'); tell(f'YouTube: https://youtube.com/watch?v={i}')
         except SystemExit as x: tell(f'⚠️ {x}. Tell Claude, please.')
     if cfg.get('reels') is True:
         run('-i', out, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-movflags', '+faststart', w + '/reel.mp4'); reels.go(k, w + '/reel.mp4', reels.Net(), tell, text)
@@ -84,6 +114,8 @@ def post(w, out, only_me):
 if __name__ == '__main__':
     do, w, out = sys.argv[1:4]
     if do == 'plan': plan(w)
+    elif do == 'ask': ask(w, out)
+    elif do == 'his': his(w, out)
     elif do == 'voice':
         import voice
         part, of = int(sys.argv[4]), int(sys.argv[5]); L = json.load(open(w + '/lines.json')); voice.speak(L, w, out, SAID, 20, (7, 42, 99), True, range(part, len(L), of))
