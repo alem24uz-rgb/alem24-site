@@ -70,8 +70,10 @@ def go(slug, file, io, tell, text=None):
     for net in ('instagram', 'facebook', 'threads'):
         v, sha = choose.read(); x = v.setdefault(slug, {}); name = NETS[net]
         if cfg.get('reels') is not True or cfg.get(net) is not True or x.get(net): continue
-        try: made = make(io, net, file, text[net] if text else words(slug, m, net), x)
-        except Exception as e: tell(f'{name}: not posted ({e})' if isinstance(e, (No, RuntimeError)) else f'{name}: not posted ({type(e).__name__})'); continue
+        for turn in (1, 2, 3):      # nothing is public yet, so a refused file may be tried again
+            try: made = make(io, net, file, text[net] if text else words(slug, m, net), x); break
+            except Exception as e: made = None; bad = e; print(f'{name}, try {turn}: {e if isinstance(e, (No, RuntimeError)) else type(e).__name__}'); time.sleep(20)
+        if made is None: e = bad; tell(f'{name}: not posted ({e})' if isinstance(e, (No, RuntimeError)) else f'{name}: not posted ({type(e).__name__})'); continue
         v, sha = choose.read(); r = v.setdefault(slug, {}).setdefault(net, {'state': 'sending'}); choose.save(v, sha, f'{slug}: {net} sending')
         try: i = publish(io, net, made); r.update(state='posted', id=i); tell(f'{name}: posted')
         except No as e: r['state'] = 'refused'; tell(f'{name}: refused ({e})')
