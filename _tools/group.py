@@ -64,7 +64,9 @@ async def login():
             except asyncio.TimeoutError: await q.recreate()
             except SessionPasswordNeededError:
                 if not os.environ.get('TG_PASSWORD'): bot('sendMessage', {'chat_id': me, 'text': '🔒 Your account has a second password. Tell Claude: "second password".'}); return
-                await c.sign_in(password=os.environ['TG_PASSWORD']); ok = True; break
+                try: await c.sign_in(password=os.environ['TG_PASSWORD'].strip('\r\n'))
+                except Exception as x: bot('sendMessage', {'chat_id': me, 'text': '⚠️ Telegram did not take the second password (' + type(x).__name__ + '). Tell Claude, please.'}); return
+                ok = True; break
         if m: bot('deleteMessage', {'chat_id': me, 'message_id': m}); m = None
         if not ok: bot('sendMessage', {'chat_id': me, 'text': '⌛ The time is over, nobody scanned the code. Tell Claude to start it again.'}); return
         if (await c.get_me()).id != me: await c.log_out(); bot('sendMessage', {'chat_id': me, 'text': '⚠️ That was another account, so I logged out again.'}); return
