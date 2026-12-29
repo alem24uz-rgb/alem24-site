@@ -34,8 +34,10 @@ def split(file, lines, out, words=None):
     if len(b) < 20: return 'I could not hear words in it'
     P = [plain(t) for t in lines]; M = match(''.join(P), b); k = 0; got = []
     for t in P: m = M[k:k + len(t)]; got.append(m); k += len(t)
-    bad = [i for i, m in enumerate(got) if np.mean(m >= 0) < (.62 if len(m) > 22 else .4)]      # his own sentences reach 0.75 and more, other sentences 0.60 and less
-    if bad: return 'I did not hear ' + ', '.join(f'line {i + 1}' for i in bad[:4])
+    each = [float(np.mean(m >= 0)) for m in got]; all_ = float(np.mean(M >= 0)); print('heard:', ' '.join(f'{v:.2f}' for v in each), '| all', f'{all_:.2f}', flush=True)
+    bad = [i for i, v in enumerate(each) if v < .33]      # a line that is not there reaches 0.12; a line read in his own way 0.5
+    if bad: return 'I did not hear ' + ', '.join('"' + lines[i][:40] + '..."' for i in bad[:3])
+    if all_ < .68: return 'the words are not the same as in the script'      # the right script reaches 0.85, a wrong one 0.55
     r = loud(x); q = r < np.percentile(r, 95) * .06; cuts = [0.]
     for m, n in zip(got, got[1:]):      # between two sentences: the longest silence near the place where the text changes
         a, z = at[m[m >= 0][-1]], at[n[n >= 0][0]]; lo, hi = int(max(0, min(a, z) - .5) * 100), int((max(a, z) + .5) * 100); best = (0, (a + z) / 2); s = None

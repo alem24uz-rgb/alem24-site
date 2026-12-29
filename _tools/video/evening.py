@@ -51,7 +51,7 @@ def ask(w, how):
     from show import bot, owner
     f = w + '/evening.json'; j = json.load(open(f)); cfg = json.load(open(ROOT + '/_tools/config.json')); A = [film.load(s) for s in j['slugs']]; S = script(A[:j['full']], A[j['full']:], D.datetime.strptime(j['day'], '%Y-%m-%d'))
     if how == 'post' and (cfg.get('live') is not True or cfg.get('evening') is not True): return
-    text = '\n\n'.join(['Álem 24.'] + ['\n'.join(xs) for _, xs in S] + [END.replace('Álem jigirma tórt', 'Álem 24')]); until = '20:50' if how == 'post' else (now() + D.timedelta(minutes=25)).strftime('%H:%M')
+    text = '\n\n'.join(['Álem 24.'] + [re.sub(r'\b(\d+)[–-](\d+) gradus\b(?!\w)', r'\1 gradustan \2 gradusqa shekem', '\n'.join(xs)) for _, xs in S] + [END.replace('Álem jigirma tórt', 'Álem 24')]); until = '20:50' if how == 'post' else (now() + D.timedelta(minutes=25)).strftime('%H:%M')
     bot('sendMessage', {'chat_id': owner(), 'text': ('🎙 The script for tonight' if how == 'post' else '🎙 A test script, only for you') + f'. Read all of it aloud and send it here as one voice message before {until}. Read every line, in this order, with a short stop between the lines.\nIf you send nothing, the computer voice reads it.'})
     bot('sendMessage', {'chat_id': owner(), 'text': text}); j['asked'] = int(time.time()); json.dump(j, open(f, 'w')); print('the script was sent')
 def his(w, how):
