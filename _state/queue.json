@@ -207,6 +207,10 @@
    "state": "posted",
    "tries": 0
   },
+  "kredit-karta": {
+   "state": "new",
+   "tries": 0
+  },
   "kuba-keneste": {
    "day": "2026-12-29",
    "id": "17918151510565623",
