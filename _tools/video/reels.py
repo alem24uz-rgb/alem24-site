@@ -1,0 +1,59 @@
+"""Puts a finished short video on Instagram (Reels), the Facebook page (Reels) and Threads, once each: python3 reels.py SLUG FILE.mp4
+Each one is saved in videos.json as "sending" BEFORE it is posted. A problem on one never stops the others. What happened goes to reels.txt for the message to Alimbek."""
+import json, os, subprocess, sys, time, urllib.error, urllib.request
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
+import choose, cyr, film, social
+from social import Meta, No, NETS, TH, call
+cfg = json.load(open(film.ROOT + '/_tools/config.json')); NOTE = 'Videonıń dawısı kompyuter járdeminde jasalǵan.'      # Meta wants to know when a voice is made by a computer, and has no box for it here
+class Net(Meta):
+    ig = cfg.get('instagram_account'); page = cfg.get('facebook_page'); st = None
+    def state(self):
+        if self.st is None: self.st = json.load(open(film.ROOT + '/_state/queue.json'))
+        return self.st
+def push(url, file, token):
+    """Sends the file itself. The key goes in a header; the address holds no key."""
+    d = open(file, 'rb').read()
+    try: q = json.loads(urllib.request.urlopen(urllib.request.Request(url, d, {'Authorization': 'OAuth ' + token, 'offset': '0', 'file_size': str(len(d)), 'Content-Type': 'application/octet-stream'}), timeout=300).read())
+    except urllib.error.HTTPError as x: raise RuntimeError(f'the file was not taken, error {x.code}') from None
+    except Exception: raise RuntimeError('the file was not sent') from None
+    if not q.get('success'): raise RuntimeError('the file was not taken')
+def wait(ask, field, what, n=60):
+    for _ in range(n):
+        s = ask()[field]
+        if s == 'FINISHED': return
+        if s in ('ERROR', 'EXPIRED'): raise RuntimeError(what + ' could not read the video')
+        time.sleep(6)
+    raise RuntimeError(what + ' is slow')
+def make(io, net, file, text, seen):
+    """Everything before the last step. Nothing is public yet."""
+    if net == 'instagram':
+        q = call(f'{io.ig}/media', {'media_type': 'REELS', 'upload_type': 'resumable', 'caption': text, 'thumb_offset': 4000}); push(q['uri'], file, os.environ['META_PAGE_TOKEN'])
+        wait(lambda: call(f'{q["id"]}?fields=status_code'), 'status_code', 'Instagram'); return q['id']
+    if net == 'facebook':
+        t = call(f'{io.page}?fields=access_token')['access_token']; q = call(f'{io.page}/video_reels', {'upload_phase': 'start'}, t); push(q['upload_url'], file, t); return q['video_id'], t, text
+    t = io.th_key(); url = call(f'{seen["instagram"]["id"]}?fields=media_url')['media_url'] if seen.get('instagram', {}).get('id') else None      # Threads takes only an address: the video that is already on Instagram
+    if not url: raise RuntimeError('there is no address of the video')
+    n = call('me/threads', {'media_type': 'VIDEO', 'video_url': url, 'text': text}, t, TH)['id']; wait(lambda: call(f'{n}?fields=status', None, t, TH), 'status', 'Threads'); return n
+def publish(io, net, made):
+    if net == 'instagram': return io.ig_publish(made)
+    if net == 'threads': t = io.th_key(); return call('me/threads_publish', {'creation_id': made}, t, TH)['id']
+    v, t, text = made; call(f'{io.page}/video_reels', {'upload_phase': 'finish', 'video_id': v, 'video_state': 'PUBLISHED', 'description': text}, t); return v
+def words(slug, m, net):
+    if net == 'threads':
+        t = social.short(slug, m); long = t.rsplit('\n\n', 1); long = f'{long[0]}\n\n{cyr.cyr(NOTE)}\n\n{long[1]}'; return long if len(long) <= 495 else t.rsplit('\n\n', 1)[0].split('\n\n')[0] + f'\n\n{cyr.cyr(NOTE)}\n\n' + t.rsplit('\n\n', 1)[1]
+    a, b = social.caption(slug, m, net).rsplit('\n\n', 1); return f'{a}\n\n{cyr.cyr(NOTE)}\n\n{b}'
+def go(slug, file, io, tell):
+    m = film.load(slug)
+    for net in ('instagram', 'facebook', 'threads'):
+        v, sha = choose.read(); x = v.setdefault(slug, {}); name = NETS[net]
+        if cfg.get('reels') is not True or cfg.get(net) is not True or x.get(net): continue
+        try: made = make(io, net, file, words(slug, m, net), x)
+        except Exception as e: tell(f'{name}: not posted ({e})' if isinstance(e, (No, RuntimeError)) else f'{name}: not posted ({type(e).__name__})'); continue
+        v, sha = choose.read(); r = v.setdefault(slug, {}).setdefault(net, {'state': 'sending'}); choose.save(v, sha, f'{slug}: {net} sending')
+        try: i = publish(io, net, made); r.update(state='posted', id=i); tell(f'{name}: posted')
+        except No as e: r['state'] = 'refused'; tell(f'{name}: refused ({e})')
+        except Exception: r['state'] = 'uncertain'; tell(f'{name}: no clear answer. Please look there. It will not be posted again')
+        v, sha = choose.read(); v[slug][net] = r; choose.save(v, sha, f'{slug}: {net} {r["state"]}')
+if __name__ == '__main__':
+    slug, f = sys.argv[1:]; subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', f, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-movflags', '+faststart', 'reel.mp4'], check=True); out = open('reels.txt', 'a')
+    go(slug, 'reel.mp4', Net(), lambda t: (print(t), out.write(t + '\n'), out.flush()))
