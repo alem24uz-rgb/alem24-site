@@ -59,7 +59,13 @@
   }
  },
  "design": "0cfb84778251",
- "facebook": {},
+ "facebook": {
+  "finlyandiya-raketa": {
+   "day": "2026-12-29",
+   "state": "sending",
+   "tries": 0
+  }
+ },
  "hello": "42ae91a8827a",
  "instagram": {
   "astana-olimpiada": {
