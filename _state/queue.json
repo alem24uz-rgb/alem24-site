@@ -195,8 +195,10 @@
    "tries": 0
   },
   "jana-jil-suwiq": {
+   "cyr": true,
+   "message": 31,
    "since": "2026-12-29T09:03:49+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "kashmir-qar": {
