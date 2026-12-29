@@ -429,8 +429,10 @@
    "tries": 0
   },
   "hynix-yad": {
+   "cyr": true,
+   "message": 45,
    "since": "2026-12-29T17:26:40+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "iran-soylesiw": {
