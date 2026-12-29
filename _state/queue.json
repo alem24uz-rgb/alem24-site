@@ -462,6 +462,7 @@
   "52": "sauran-stanciya",
   "53": "moxa-soqqi",
   "54": "duman-muzlaq",
+  "55": "elektr-talap-2050",
   "6": "kuba-karikom-daldal",
   "7": "serbiya-saylaw",
   "8": "kashmir-qar",
@@ -506,6 +507,11 @@
   },
   "duman-muzlaq": {
    "since": "2026-12-29T21:01:30+05:00",
+   "state": "page",
+   "tries": 0
+  },
+  "elektr-talap-2050": {
+   "since": "2026-12-29T21:01:38+05:00",
    "state": "page",
    "tries": 0
   },
