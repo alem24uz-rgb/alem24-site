@@ -136,6 +136,8 @@ class Publisher:
         if self.io.is_owner(m):
             r = m.get('reply_to_message') or {}; k = re.search(r'#u(\d+)$', r.get('text') or r.get('caption') or '')
             if k and (r.get('from') or {}).get('is_bot'): self.io.tell('✅ Your answer was sent.' if self.io.carry(m, k[1]) else '⚠️ Your answer was not sent. Maybe this person has blocked the bot.')
+            v = m.get('voice') or m.get('audio')
+            if v and not k: self.st['voice'] = {'id': v['file_id'], 'at': m['date']}; self.save('A voice message for the evening video'); self.io.tell('🎙 I got your voice message.')      # evening.py takes it from here
             return
         who = str(m['chat']['id']); self.letters = getattr(self, 'letters', {}); seen = self.letters[who] = self.letters.get(who, 0) + 1
         if m.get('text', '').startswith('/start'):

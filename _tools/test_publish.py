@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
 import pages, roundup
 from publish import Publisher, Refused, TZ
-import social
+import social, cyr
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FULL = json.load(open(ROOT + '/_tools/config.json')); CFG = {k: v for k, v in FULL.items() if k not in ('seed', 'bot', 'auto_sections', 'auto_daily', 'change_old_posts', 'roundup')}; CFG.update(open_hour=8, close_hour=22, first_gap=90, gap=60); OLD = dict(CFG, seed={k: v for k, v in FULL['seed'].items() if k != 'update_first'}); S = os.environ['STORIES']
 def jpg(w=1200, h=800): b = io.BytesIO(); Image.new('RGB', (w, h), '#456').save(b, 'JPEG'); return b.getvalue()
 class Fake:
@@ -128,6 +128,9 @@ class Buttons(T):
         b = {'from': {'is_bot': True}}
         s.write(who=1, text='Raxmet', reply_to_message={**b, 'text': '✉️ A\n\n#u9 x\n\n#u77'}); s.write(who=1, text='hello'); s.write(who=1, text='x', reply_to_message={'from': {'is_bot': False}, 'text': '#u5'}); s.write(who=2, text='x', reply_to_message={**b, 'text': '#u5'}); s.go()
         s.assertEqual(s.f.carried, ['77']); s.assertEqual(len(s.f.letters), 1)
+    def test_m_his_voice(s):
+        s.write(who=2, voice={'file_id': 'R'}, date=5); s.go(); s.assertNotIn('"voice"', open(s.d + '/_state/queue.json').read())
+        s.write(who=1, voice={'file_id': 'V'}, date=7); s.go(); s.assertEqual(json.load(open(s.d + '/_state/queue.json')).get('voice'), {'id': 'V', 'at': 7})
     def test_m_flood_and_groups(s): [s.write(text='x') for _ in range(40)]; s.write(who=-5, kind='group', text='x'); s.write(who=3, text='y'); s.go(); s.assertEqual(len(s.f.letters), 11)
     def test_m_live_letter(s):
         import types; src = open(os.path.dirname(os.path.abspath(__file__)) + '/run.py').read(); calls = []; ns = {'__file__': ROOT + '/_tools/run.py', '__name__': 'x'}
@@ -161,6 +164,12 @@ class Buttons(T):
     def test_c_site_only_goes_to_channel_once(s):
         seed = FULL['seed']; [s.f.files.__setitem__((f'content/stories/{k}.md', seed['commit']), open(f'{S}/{k}.md').read().encode()) for k in seed['post'] + seed['site_only']]
         c = dict(s.AUTO, seed=seed); s.go(**c); n = len(s.f.sent); h = s.draft(9, 'shaxmat-abdusattorov', edit=lambda t: s.mark(t).replace('yarım ball artta', 'bir ball artta')); s.go(**c); s.assertEqual(len(s.f.sent), n); s.tap(f'y:9:{h}'); s.go(**c); s.go(**c); s.assertEqual(len(s.f.sent), n + 1); s.assertIn('бир балл артта', s.f.sent[-1][1])
+    def test_d_official_local_goes_alone(s):
+        import story
+        A = dict(s.AUTO, auto_sections=[*s.AUTO['auto_sections'], 'Qaraqalpaqstan']); G = 'https://gov.uz/qr/karakalpakstan/news/view/1'
+        def f(link, more='', by='Suw xojalıǵı ministrligi'): return lambda t: s.mark(re.sub(r'(?m)^section:.*$', 'section: "Qaraqalpaqstan"', re.sub(r'(?m)^summary:.*$', f'summary: "Nókiste jańa jol ashıldı. {by} xabarladı. {more}"', re.sub(r'https://www\.npr[^"]*', link, t)))).replace('qaytıs', 'x').replace('juqtır', 'x').replace('juqqan', 'x').replace('esellik', 'x').replace('emlew', 'x').replace('epidem', 'x').replace('jaralan', 'x').replace('vakcina', 'x')
+        for n, e_, alone in ((5, f(G), 1), (6, f('https://kknews.uz/kk/1'), 0), (7, f('https://gov.uz.evil.com/1'), 0), (8, f(G, 'Avariya boldı.'), 0), (9, f(G, 'Prezident keldi.'), 0)):
+            s.setUp(); s.draft(n, 'kongo-ebola', edit=e_); s.go(**A); s.assertEqual((len(s.f.sent), len(s.f.shown)), (alone, 1 - alone), n)
     def test_d_local_story_always_asks_and_gets_district(s):
         import story
         f = lambda t: s.mark(re.sub(r'(?m)^section:.*$', 'section: "Qaraqalpaqstan"\ndistrict: "Shımbay"', t))
@@ -198,6 +207,10 @@ class Buttons(T):
         s.assertEqual(len(s.f.sent), 4); s.assertEqual(s.st['stories']['kashmir-qar']['state'], 'waiting')
 class Cyrillic(T):
     for k in [k for k in dir(T) if k.startswith('test')]: locals()[k] = None
+    def test_source_names_stay_latin(s):
+        c = lambda n: cyr.cyr(n, cyr.names({'sources': [{'name': n}]})); s.assertEqual(c('Associated Press (NPR)'), 'Associated Press (NPR)'); s.assertEqual(c('Reuters (ThePrint)'), 'Reuters (ThePrint)'); s.assertEqual(c('The Tribune (PTI)'), 'The Tribune (PTI)'); s.assertEqual(c('NASA (shıǵıwdıń baslanıwı)'), 'NASA (шығыўдың басланыўы)')
+    def test_ebola_in_two_sections(s):
+        s.f.add(1, 'kongo-ebola'); s.run_(); r = lambda f: open(s.d + f, encoding='utf-8').read(); [s.assertIn('/kongo-ebola/"', r(f'/{k}/index.html').split('<main')[1]) for k in ('dunya', 'densawliq')]; s.assertIn('<a href="/densawliq/">Densawlıq</a>', r('/kongo-ebola/index.html').split('<h1')[0].split('<main')[1])
     def test_letters(s):
         from cyr import cyr
         for a, b in (('Dúnya jańalıqları qaraqalpaq tilinde', 'Дүнья жаңалықлары қарақалпақ тилинде'), ('NASAnıń aytıwınsha AQShta', 'NASAның айтыўынша АҚШта'), ('28-dekabrde, iyul, 2026-jıl', '28-декабрьде, июль, 2026-жыл'),
@@ -281,11 +294,11 @@ class Instagram(T):
     ON = {'instagram': True, 'instagram_since': '2000', 'instagram_daily': 2}
     def setUp(s):
         super().setUp(); s.f.ig, s.f.up, s.f.left, s.f.bad = [], True, None, None; s.old = social.picture; social.picture = lambda root, slug, m, path: open(path, 'w').close()
-        s.f.online = lambda img: s.f.up; s.f.key = lambda: s.f.left; s.f.fb = []; s.f.make = lambda net, url, text: (url, text)
+        s.f.online = lambda img: s.f.up; s.f.key = lambda: s.f.left; s.f.th_renew = lambda: None; s.f.fb, s.f.th = [], []; s.f.make = lambda net, url, text: (url, text)
         def go(net, x):
             assert s.f.pushes[-1].endswith(social.NETS[net] + ' sending'), 'state must be saved before posting'
             if s.f.bad: raise s.f.bad
-            (s.f.ig if net == 'instagram' else s.f.fb).append(x); return 'id1'
+            {'instagram': s.f.ig, 'facebook': s.f.fb, 'threads': s.f.th}[net].append(x); return 'id1'
         s.f.publish = go
     def tearDown(s): social.picture = s.old; super().tearDown()
     def go(s, **k): p = Publisher(s.d, {**CFG, **s.ON, **k}, s.f); a = p.run(); s.st = p.st; return a
@@ -299,6 +312,20 @@ class Instagram(T):
     def test_i_gives_up(s): s.f.up = False; s.f.add(1, 'serbiya-saylaw'); a = [x for _ in range(8) for x in s.go()]; s.assertEqual(len(a), 1); s.assertEqual(s.f.ig, []); s.assertEqual(len(s.f.sent), 1)
     def test_i_facebook(s):
         s.f.add(1, 'serbiya-saylaw'); k = dict(facebook=True, facebook_since='2000'); [s.go(**k) for _ in range(3)]; s.assertEqual((len(s.f.ig), len(s.f.fb)), (1, 1)); s.assertIn('https://alem24.uz/kr/serbiya-saylaw/', s.f.fb[0][1]); s.assertNotIn('https', s.f.ig[0][1])
+    def test_i_threads(s):
+        s.f.add(1, 'serbiya-saylaw'); [s.go(threads=True, threads_since='2000') for _ in range(3)]; s.assertEqual(len(s.f.th), 1); x = s.f.th[0][1]; s.assertLessEqual(len(x), 500); s.assertTrue(x.endswith('https://alem24.uz/kr/serbiya-saylaw/')); s.assertIn('Сербия', x)
+        from story import parse; m = parse(open(f'{S}/serbiya-saylaw.md').read()); m['telegram_text'] = 'Uzın gáp boldı. ' * 60; s.assertLessEqual(len(social.short('serbiya-saylaw', m)), 500)
+    def test_i_threads_key(s):
+        class K(social.Meta):
+            st = {}
+            def state(k): return k.st
+        k = K(); old, env, calls = social.call, dict(os.environ), []; os.environ['THREADS_TOKEN'] = 'THfirst'
+        def fake(path, post=None, token=None, api=''): calls.append((path.split('?')[0], token)); return {'username': 'a', 'access_token': 'THsecond', 'expires_in': 5184000}
+        social.call = fake
+        try:
+            s.assertGreaterEqual(k.th_renew(), 59); s.assertNotIn('THfirst', str(k.st)); s.assertEqual(k.th_key(), 'THfirst'); k.th_renew(); s.assertEqual(len(calls), 2)
+            k.st['threads_key']['at'] -= 8 * 86400; k.th_renew(); s.assertEqual(k.th_key(), 'THsecond'); s.assertNotIn('THsecond', str(k.st)); os.environ['THREADS_TOKEN'] = 'THnew'; s.assertEqual(k.th_key(), 'THnew')
+        finally: social.call = old; os.environ.clear(); os.environ.update(env)
     def test_i_one_fails_other_goes(s):
         old = s.f.make; s.f.make = lambda net, u, t: old(net, u, t) if net == 'facebook' else (_ for _ in ()).throw(social.No('x')); s.f.add(1, 'serbiya-saylaw'); s.go(facebook=True, facebook_since='2000'); s.assertEqual((len(s.f.ig), len(s.f.fb)), (0, 1))
     def test_i_daily(s): [s.f.add(i, k) for i, k in enumerate(('serbiya-saylaw', 'kongo-ebola', 'qitay-joldas'), 1)]; [s.go(gap=0, first_gap=0) for _ in range(3)]; s.assertEqual(len(s.f.ig), 2)
