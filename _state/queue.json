@@ -61,7 +61,12 @@
  "design": "76b579a5f177",
  "facebook": {},
  "hello": "42ae91a8827a",
- "instagram": {},
+ "instagram": {
+  "finlyandiya-raketa": {
+   "state": "new",
+   "tries": 0
+  }
+ },
  "key_day": "2026-12-29",
  "last_post": "2026-12-29T07:32+05:00",
  "pulls": {
