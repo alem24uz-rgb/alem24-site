@@ -28,5 +28,10 @@ def upload(slug, file, privacy):
     r = ask('start', 'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status&notifySubscribers=false', json.dumps(body(slug, m, privacy)).encode(), T | {'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': str(len(data))})
     v = json.loads(ask('upload', r.headers['Location'], data, T | {'Content-Type': 'video/mp4'}, 'PUT').read()); return v['id'], v['status']['privacyStatus']
 if __name__ == '__main__':
-    slug, f, how = sys.argv[1:]; i, p = upload(slug, f, how); print(f'on YouTube, {p}: https://youtube.com/shorts/{i}')
+    slug, f, how = sys.argv[1:]
+    try: i, p = upload(slug, f, how)
+    except SystemExit as x:
+        if how != 'public': raise
+        print(x); open('reels.txt', 'a').write(f'⚠️ YouTube: not posted ({str(x).removeprefix("YouTube, ")}). Tell Claude, please.\n'); sys.exit()      # the other places still get the video
+    print(f'on YouTube, {p}: https://youtube.com/shorts/{i}')
     if os.environ.get('GITHUB_OUTPUT'): open(os.environ['GITHUB_OUTPUT'], 'a').write(f'link=https://youtube.com/shorts/{i}\nprivacy={p}\n')
