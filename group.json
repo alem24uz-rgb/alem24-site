@@ -24,7 +24,11 @@
    "state": "done",
    "at": "2026-12-29 20:31",
    "message": 236042
+  },
+  "sauran-stanciya": {
+   "state": "sending",
+   "at": "2026-12-29 21:01"
   }
  },
- "last": 1798558290
+ "last": 1798560069
 }
