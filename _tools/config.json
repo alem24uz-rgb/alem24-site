@@ -52,5 +52,7 @@
  "threads": true,
  "threads_since": "2026-12-29T07:00:00+05:00",
  "threads_daily": 50,
- "facebook_page": "1617632244756449"
+ "facebook_page": "1617632244756449",
+ "youtube": true,
+ "youtube_daily": 8
 }
