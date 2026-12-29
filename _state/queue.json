@@ -282,6 +282,7 @@
   "39": "qitay-bajlari",
   "4": "before launch",
   "40": "kredit-karta",
+  "41": "pensiya-qagazsiz",
   "5": "hizbulla-askeriy-basshisi",
   "6": "kuba-karikom-daldal",
   "7": "serbiya-saylaw",
@@ -444,6 +445,11 @@
    "message": 20,
    "since": "2026-12-29T00:32:34+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "pensiya-qagazsiz": {
+   "since": "2026-12-29T15:00:34+05:00",
+   "state": "page",
    "tries": 0
   },
   "qirgiz-elektr": {
