@@ -52,6 +52,9 @@ class T(unittest.TestCase):
         for bad in (b'not a photo', jpg()[:900], jpg(300, 200), None):
             s.setUp(); s.f.photo = bad; s.f.add(1, 'serbiya-saylaw'); s.f.add(2, 'kongo-ebola'); a = s.run_()
             s.assertEqual(len(a), 1); s.assertIn('photo', a[0]); s.assertFalse(os.path.exists(s.d + '/serbiya-saylaw')); s.assertEqual(s.state('kongo-ebola'), 'posted')   # the other story goes on
+    def test_no_photo_on_the_site(s):      # no story without a picture on the pages either (29 Dec 2026)
+        s.f.add(1, 'kongo-ebola'); s.run_(); r = lambda f: open(s.d + f, encoding='utf-8').read()
+        s.assertIn('<figure class="ph"><img src="/img/kongo-ebola-card.jpg"', r('/kongo-ebola/index.html')); s.assertIn('src="/img/kongo-ebola-card-kr.jpg"', r('/kr/index.html'))
     def test_no_photo_uses_card(s): s.f.add(1, 'kongo-ebola'); s.run_(); s.assertEqual(s.f.sent[0][0], 'kongo-ebola-card-kr.jpg')
     def test_page_does_not_open(s):
         s.f.page = False; s.f.add(1, 'kongo-ebola'); a = [s.run_(15) for _ in range(5)]; s.assertEqual(sum(map(len, a)), 1); s.assertEqual(s.f.sent, []); s.f.page = True; s.run_(120); s.assertEqual(s.f.sent, [])
@@ -202,7 +205,7 @@ class Cyrillic(T):
         s.assertEqual(cyr('Migel Smitt Vegada', own={'Migel Smitt': 'Мигель Смит', 'Vega': 'Vega'}), 'Мигель Смит Vegaда'); s.assertEqual(cyr('Foto: Noah Donohue', ['Noah Donohue']), 'Фото: Noah Donohue')
     def test_pages(s):
         s.f.add(1, 'serbiya-saylaw'); s.f.add(2, 'kongo-ebola'); s.run_(); a, b = (open(f'{s.d}{x}/serbiya-saylaw/index.html').read() for x in ('', '/kr')); s.assertIn('lang="kaa-Latn"', a); s.assertIn('lang="kaa-Cyrl"', b); s.assertIn('href="/kr/siyasat/"', b); s.assertIn('Сербияда', b); s.assertNotIn('Serbiyada', b)
-        s.assertIn('<link rel="canonical" href="https://alem24.uz/kr/serbiya-saylaw/">', b); s.assertIn('data-abc="la">Latın</a>', b); s.assertIn('<a href="/serbiya-saylaw/"', b); s.assertEqual(re.findall('<script>.*?</script>', a), re.findall('<script>.*?</script>', b)); s.assertEqual(re.findall('src="[^"]*"', a), re.findall('src="[^"]*"', b)); s.assertIn('Сербияда', str(s.f.sent) + s.f.sent[0][1] if len(s.f.sent) > 1 else 'Сербияда'); s.assertIn('alem24.uz/kr/', s.f.sent[0][1])
+        s.assertIn('<link rel="canonical" href="https://alem24.uz/kr/serbiya-saylaw/">', b); s.assertIn('data-abc="la">Latın</a>', b); s.assertIn('<a href="/serbiya-saylaw/"', b); s.assertEqual(re.findall('<script>.*?</script>', a), re.findall('<script>.*?</script>', b)); s.assertEqual(re.findall('src="[^"]*"', a), [q.replace('-card-kr.jpg', '-card.jpg') for q in re.findall('src="[^"]*"', b)]); s.assertIn('Сербияда', str(s.f.sent) + s.f.sent[0][1] if len(s.f.sent) > 1 else 'Сербияда'); s.assertIn('alem24.uz/kr/', s.f.sent[0][1])
         import html as H; left = [w for w in re.findall(r"[A-Za-zıǵńáóú]+", H.unescape(re.sub(r'<(script|style).*?</\\1>|<[^>]*>', ' ', b, flags=re.S))) if re.search('[ıǵńáóú]', w)]; s.assertEqual(left, ['Latın'])
         x, y = (json.load(open(f'{s.d}{k}/search.json')) for k in ('', '/kr')); s.assertEqual(len(x), len(y)); s.assertTrue(all(q[1] == '/kr' + p[1] for p, q in zip(x, y)))
     def test_extras(s):

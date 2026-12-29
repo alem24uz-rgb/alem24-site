@@ -14,13 +14,14 @@ def tm(x): y, m, d = x['date'][:10].split('-'); return f'<time class="ago" datet
 def h(x, t='h3'): return f'<{t}><a href="{url(x)}">{e(x["title"])}</a></{t}>'
 def p(x): return f'<p>{e(x["summary"])}</p>'
 def ph(x, eager=False, lic=False):
-    if not x.get('photo'): return ''
+    if not x.get('photo'):      # no story without a picture: the blue ÁLEM 24 picture with the headline (Alimbek, 29 Dec 2026)
+        return f'<figure class="ph"><img src="{x["card"]}" alt="" width="960" height="640" {"fetchpriority=high" if eager else "loading=lazy"}></figure>' if x.get('drawn') else ''
     who = f'{e(x["image_author"])} / '
     cap = f'{e(x["image_caption"])}. Foto: {who}<a href="{e(x["image_license_link"])}">{e(x["image_license"])}</a>' if lic and x.get("image_license_link") else f'{e(x["image_caption"])}. Foto: {who}{e(x["image_license"])}' if lic else f'Foto: {who}{e(x["image_license"])}'
     return (f'<figure class="ph"><img src="{e(x["photo"])}" alt="{e(x["image_caption"])}" width="960" height="640" style="object-position:{e(x.get("image_position") or "50%")}" '
             f'{"fetchpriority=high" if eager else "loading=lazy"}><figcaption>{cap}</figcaption></figure>')
 def card(x, summ=False, t='h3'):
-    return f'<article class="st{"" if x.get("photo") else " nop"}">{ph(x)}<div>{h(x, t)}{p(x) if summ or not x.get("photo") else ""}{tm(x)}</div></article>'
+    return f'<article class="st{"" if x.get("photo") or x.get("drawn") else " nop"}">{ph(x)}<div>{h(x, t)}{p(x) if summ or not x.get("photo") else ""}{tm(x)}</div></article>'
 BOT = 'https://t.me/alem24_xabar_bot'      # the bot for readers' news
 TIP = f'<aside class="tgb tip"><p>Jańalıǵıńız bar ma? Bizge jazıń</p><a href="{BOT}">Jańalıq jiberiw</a></aside>'
 JOIN = TIP + f'<p class="join">Jańalıqlardı Telegramda da oqıń: <a href="{TG}">t.me/alem24_uz</a></p>'
@@ -79,6 +80,7 @@ def load(root):
         local = f'/img/{x["slug"]}.jpg'
         x['photo'] = local if os.path.exists(root + local) else (x.get('image_url') or '')
         x['card'] = x['photo'] or f'/img/{x["slug"]}-card.jpg'
+        x['drawn'] = not x['photo'] and os.path.exists(root + x['card'])
         x['tags'] = [str(t).strip() for t in x.get('tags') or older.get(x['slug']) or []][:3]
         n = sent.get(x['slug'], {}).get('message'); x['talk'] = n if isinstance(n, int) and n > 26 else None      # comments were switched on after post 26 (29 Dec 2026)
         xs.append(x)
@@ -86,7 +88,7 @@ def load(root):
 def small(root, x):
     """A light copy of the photo for the list of the newest stories."""
     a, b = f'{root}/img/{x["slug"]}.jpg', f'{root}/img/{x["slug"]}-s.jpg'
-    if not os.path.exists(a): return ''
+    if not os.path.exists(a): return f'<a class="sm" href="{url(x)}" tabindex="-1" aria-hidden="true"><img src="/icon.svg" alt="" width="84" height="84" loading="lazy"></a>'
     if not os.path.exists(b) or os.path.getmtime(b) < os.path.getmtime(a):
         from PIL import Image
         im = Image.open(a).convert('RGB'); im.thumbnail((400, 240)); im.save(b, 'JPEG', quality=78, optimize=True, progressive=True)
@@ -99,7 +101,7 @@ def build(root, today):
     if X:
         lead = next((x for x in X[:4] if x['photo']), X[0]); rest = [x for x in X[:20] if x is not lead]
         col = sorted(rest, key=lambda x: bool(x['photo']))[:2] if len(X) < 10 else rest[:4]; left = [x for x in rest if x not in col]
-        b = f'<section id="r" class="w res" hidden aria-label="Izlew nátiyjeleri"><div><p role="status"></p><button type="button">Jabıw</button></div><ul></ul></section><section id="box" class="box" hidden aria-label="Hawa rayı, dollar, namaz waqıtları"><div class="w"></div></section><main id="main" class="few"><div class="front"><article class="lead{"" if lead["photo"] else " nop"}">{ph(lead, True)}{h(lead, "h2")}{p(lead)}</article><section class="latest"><h2>Sońǵı jańalıqlar</h2><ul class="list">' + ''.join(f'<li>{tm(x)}<div>{h(x)}{p(x) if len(X) < 10 else ""}</div>{small(root, x)}</li>' for x in col) + '</ul></section></div><div class="w"><section id="pop" class="pop" hidden><h2>Kóp oqılǵan</h2><ol></ol></section>'
+        b = f'<section id="r" class="w res" hidden aria-label="Izlew nátiyjeleri"><div><p role="status"></p><button type="button">Jabıw</button></div><ul></ul></section><section id="box" class="box" hidden aria-label="Hawa rayı, dollar, namaz waqıtları"><div class="w"></div></section><main id="main" class="few"><div class="front"><article class="lead{"" if lead["photo"] or lead["drawn"] else " nop"}">{ph(lead, True)}{h(lead, "h2")}{p(lead)}</article><section class="latest"><h2>Sońǵı jańalıqlar</h2><ul class="list">' + ''.join(f'<li>{tm(x)}<div>{h(x)}{p(x) if len(X) < 10 else ""}</div>{small(root, x)}</li>' for x in col) + '</ul></section></div><div class="w"><section id="pop" class="pop" hidden><h2>Kóp oqılǵan</h2><ol></ol></section>'
         for i in range(0, len(left), 3): b += '<div class="row">' + ''.join(card(x) for x in left[i:i+3]) + '</div>'
         out['/'] = page('/', 'ÁLEM 24: qaraqalpaq tilindegi dúnya jańalıqları', 'Qaraqalpaqstan, Orta Aziya hám dúnya jańalıqları qaraqalpaq tilinde: siyasat, ekonomika, sport, densawlıq hám ilim.', b + roundup.home(root, X) + JOIN + '<p id="cred" class="cred" hidden></p></div></main>', today, home=True, extra=size(root, '/img/alem24.jpg'))
     EMPTY = '<p class="none">Bul bólimniń dáslepki jańalıqları jaqında shıǵadı.</p>'
