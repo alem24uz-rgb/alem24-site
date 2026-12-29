@@ -853,6 +853,11 @@
    "state": "uncertain",
    "tries": 0
   },
+  "sauran-stanciya": {
+   "day": "2026-12-29",
+   "state": "sending",
+   "tries": 0
+  },
   "sirt-el-anketa": {
    "day": "2026-12-29",
    "id": "18426221872084322",
