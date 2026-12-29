@@ -5,6 +5,11 @@ on:
       slug:
         description: The address of the story, for example jana-jil-suwiq
         required: true
+      youtube:
+        description: Also put it on YouTube
+        type: choice
+        options: ["no", unlisted, public]
+        default: "no"
 permissions:
   contents: read
 concurrency:
@@ -44,6 +49,15 @@ jobs:
           name: ${{ inputs.slug }}
           path: ${{ inputs.slug }}.mp4
           retention-days: 7
+      - id: yt
+        if: inputs.youtube == 'unlisted' || inputs.youtube == 'public'
+        run: python _tools/video/youtube.py "$SLUG" "$SLUG.mp4" "$HOW"
+        env:
+          HOW: ${{ inputs.youtube }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
       - run: python _tools/video/show.py "$SLUG" "$SLUG.mp4"
         env:
+          YT_LINK: ${{ steps.yt.outputs.link }}
+          YT_PRIVACY: ${{ steps.yt.outputs.privacy }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
