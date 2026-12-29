@@ -1,0 +1,89 @@
+"""Instagram: every story that was posted in the channel also goes to Instagram, once (Alimbek, 29 Dec 2026).
+Switched on and off with "instagram" in config.json. A problem here never touches the website or Telegram.
+Like in publish.py, "sending" is saved BEFORE Instagram is called, so a story can never go out twice."""
+import datetime as D, json, os, time, urllib.error, urllib.parse, urllib.request
+import cyr, pictures
+from story import card, parse, telegram, SECTIONS
+API = 'https://graph.facebook.com/v27.0/'
+class No(Exception): "Instagram said no; nothing was posted."
+def call(path, post=None, token=None):
+    """The key goes in a header and never into an address or an error text."""
+    data = urllib.parse.urlencode(post).encode() if post is not None else None
+    try:
+        with urllib.request.urlopen(urllib.request.Request(API + path, data=data, headers={'Authorization': 'Bearer ' + (token or os.environ['META_PAGE_TOKEN'])}), timeout=60) as r: return json.loads(r.read())
+    except urllib.error.HTTPError as x:
+        try: q = json.loads(x.read())['error']; why = f'error {q.get("code")}/{q.get("error_subcode", 0)}'
+        except Exception: why = f'error {x.code}'
+        if x.code < 500: raise No(why) from None
+        raise RuntimeError(why) from None
+    except Exception: raise RuntimeError('no connection') from None
+def caption(slug, m):
+    t = telegram(slug, m, plain=True).split('\n\n', 1)[1].replace(f'https://alem24.uz/{slug}/', 'alem24.uz').replace('\n\n@alem24_uz', '')
+    tag = SECTIONS[m['section']][2]; tags = [tag] + ([m['district']] if m.get('district') else []) + ['qaraqalpaqsha', 'jańalıqlar']
+    return cyr.cyr(t, cyr.names(m), m.get('cyr')) + '\n\n' + ' '.join('#' + x for x in dict.fromkeys(cyr.cyr(x) for x in tags)) + ' #alem24'
+def picture(root, slug, m, path):
+    title, section = card(m); photo = f'{root}/img/{slug}.jpg'; photo = photo if os.path.exists(photo) else None
+    credit = f'{cyr.cyr("Foto")}: {m.get("image_author")} / {m.get("image_license")}' if photo else ''
+    if photo and 'Arxiv' in str(m.get('image_caption')): credit = cyr.cyr('Arxiv foto') + credit[4:]
+    pictures.save_tall(root, title, section, path, photo, m.get('image_position') or '50%', credit)
+def daily(P):
+    """Once a day: does the key still work? He hears about it two weeks before it ends."""
+    today = P.io.now().strftime('%Y-%m-%d')
+    if P.st.get('key_day') == today: return
+    try: left = P.io.key()
+    except No as x: left = -1; print('The key does not work:', x)
+    if left is None: return
+    P.st['key_day'] = today
+    if left < 0: P.alert('Instagram: the key does not work any more. Ask Claude for a new one. The website and Telegram are fine.')
+    elif left <= 14: P.alert(f'Instagram: the key ends in {left} days. Ask Claude to help you make a new one.')
+    P.save('Key for Instagram checked')
+def step(P):
+    c = P.cfg
+    if c.get('instagram') is not True: return
+    box = P.st.setdefault('instagram', {}); now = P.io.now(); today = now.strftime('%Y-%m-%d')
+    for s, r in box.items():
+        if r.get('state') == 'sending': r['state'] = 'uncertain'; P.alert(f'{s}: a run ended while posting on Instagram. Look there. It will not be posted again.'); P.save(f'{s}: Instagram needs a look')
+    for s in sorted((s for s, r in P.st['stories'].items() if r['state'] == 'posted' and r['since'] >= c['instagram_since'] and box.get(s, {}).get('state', 'new') in ('new', 'ready')), key=lambda s: P.st['stories'][s]['since']):
+        if sum(r.get('day') == today for r in box.values()) >= c.get('instagram_daily', 10): return
+        r = box.setdefault(s, {'state': 'new', 'tries': 0}); img = f'/img/{s}-ig.jpg'
+        try:
+            m = parse(open(f'{P.root}/_stories/{s}.md', encoding='utf-8').read())
+            if r['state'] == 'new': picture(P.root, s, m, P.root + img); r['state'] = 'ready'; P.save(f'Publish {s}: picture for Instagram')
+            if not P.io.online(img): raise RuntimeError('the picture is not online yet')
+            made = P.io.ig_make('https://alem24.uz' + img, caption(s, m))
+        except Exception as x:      # nothing was posted yet: safe to try again in the next run
+            r['tries'] += 1; print(f'{s}: not on Instagram yet ({x})')
+            if r['tries'] >= 4: r['state'] = 'failed'; P.alert(f'{s}: it could not be posted on Instagram ({x}). The website and Telegram are fine.')
+            P.save(f'{s}: Instagram later'); continue
+        r['state'] = 'sending'; r['day'] = today; P.save(f'{s}: Instagram sending')
+        try: r['id'] = P.io.ig_publish(made); r['state'] = 'posted'
+        except No as x: r['state'] = 'refused'; P.alert(f'{s}: Instagram refused the post ({x})')
+        except Exception as x: r['state'] = 'uncertain'; P.alert(f'{s}: no clear answer from Instagram ({x}). Look there. It will not be posted again.')
+        P.save(f'{s}: Instagram {r["state"]}')
+class Meta:
+    """The real Instagram; run.py adds this to its Live class."""
+    def online(self, img):
+        for _ in range(10):
+            try:
+                with urllib.request.urlopen('https://alem24.uz' + img, timeout=30) as r:
+                    if r.status == 200: return True
+            except Exception: pass
+            time.sleep(20)
+        return False
+    def ig_make(self, url, text):
+        n = call(f'{self.ig}/media', {'image_url': url, 'caption': text})['id']
+        for _ in range(12):
+            s = call(f'{n}?fields=status_code')['status_code']
+            if s == 'FINISHED': return n
+            if s in ('ERROR', 'EXPIRED'): raise RuntimeError('Instagram could not read the picture')
+            time.sleep(5)
+        raise RuntimeError('Instagram is slow')
+    def ig_publish(self, n): return call(f'{self.ig}/media_publish', {'creation_id': n})['id']
+def check(page):
+    """Looks at the key without showing it: does it work, which page and account, and until when."""
+    t = os.environ['META_PAGE_TOKEN']; q = call(f'{page}?fields=name,instagram_business_account{{username}}'); d = call('debug_token?input_token=' + urllib.parse.quote(t))['data']
+    day = lambda k: D.datetime.fromtimestamp(d[k]).strftime('%Y-%m-%d') if d.get(k) else 'never'
+    print('page:', q.get('name'), '| Instagram:', q.get('instagram_business_account', {}).get('username'), '| valid:', d.get('is_valid'), '| type:', d.get('type'), '| ends:', day('expires_at'), '| data access ends:', day('data_access_expires_at'), '| scopes:', ' '.join(d.get('scopes', [])))
+    ends = [d[k] for k in ('expires_at', 'data_access_expires_at') if d.get(k)]
+    return -1 if not d.get('is_valid') else int((min(ends) - time.time()) // 86400) if ends else 999
+if __name__ == '__main__': check(json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/config.json'))['facebook_page'])

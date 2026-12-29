@@ -13,6 +13,7 @@ import cyr
 import pages
 import pictures
 import roundup      # ROUNDUP
+import social       # INSTAGRAM
 TZ = D.timezone(D.timedelta(hours=5))
 
 class Uncertain(Exception): "Telegram may or may not have the post."
@@ -58,8 +59,13 @@ class Publisher:
         if self.cfg.get('bot'): self.introduce(); self.taps()
         self.finish()
         roundup.step(self)      # ROUNDUP
+        self.instagram()
         if self.cfg.get('bot'): self.offer(); self.listen()
         return self.alerts
+    def instagram(self):
+        """A problem here never stops the website or Telegram."""
+        try: social.daily(self); social.step(self)
+        except Exception as x: print('Instagram:', type(x).__name__, x)
     def finish(self): 
         self.missing_pictures(); self.check_pages(); self.old_posts()
         while self.post_next() and not self.cfg['gap']: pass      # gap 0: everything that is approved goes out now, one after another

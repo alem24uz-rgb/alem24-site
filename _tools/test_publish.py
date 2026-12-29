@@ -4,6 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
 import pages, roundup
 from publish import Publisher, Refused, TZ
+import social
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FULL = json.load(open(ROOT + '/_tools/config.json')); CFG = {k: v for k, v in FULL.items() if k not in ('seed', 'bot', 'auto_sections', 'auto_daily', 'change_old_posts', 'roundup')}; CFG.update(open_hour=8, close_hour=22, first_gap=90, gap=60); OLD = dict(CFG, seed={k: v for k, v in FULL['seed'].items() if k != 'update_first'}); S = os.environ['STORIES']
 def jpg(w=1200, h=800): b = io.BytesIO(); Image.new('RGB', (w, h), '#456').save(b, 'JPEG'); return b.getvalue()
 class Fake:
@@ -276,4 +277,26 @@ class Roundup(T):
         x = lambda slug, sec, title, **k: dict(slug=slug, section=sec, title=title, **k); xs = [x('a', 'Dúnya', 'Kuba AQSh penen qatnaslardı úzdi'), x('b', 'Siyasat', 'AQSh Kubadaǵı obyektlerge soqqı berdi'), x('c', 'Sport', 'Shaxmat jarısı'), x('d', 'Orta Aziya', 'Benzin importı'), x('e', 'Qaraqalpaqstan', 'Jańa jol'), x('f', 'Sport', 'Futbol', tags=['Kubok']), x('g', 'Sport', 'Tennis', tags=['Kubok']), x('h', 'Dúnya', 'Kashmirde qar')]
         n = lambda *a: [y['slug'] for y in roundup.choose(xs, *a)]; s.assertEqual(n(), ['e', 'd', 'a', 'c', 'h']); s.assertEqual(n(['g', 'nope', 'b', 'f'])[:2], ['g', 'b']); s.assertNotIn('f', n(['g'])); s.assertNotIn('a', n(['b']))
         m = roundup.most_read; s.assertEqual(m(b'{"top":["/kr/a/","b"]}'), ['a', 'b']); s.assertEqual(m(b'{"top":[{"slug":"a","n":3},["b",2]]}'), ['a', 'b']); s.assertEqual(m(b'{"top":{"a":1,"b":5}}'), ['b', 'a']); s.assertEqual([m(z) for z in (b'x', b'{}', b'[]', b'{"top":null}')], [[]] * 4)
+class Instagram(T):
+    ON = {'instagram': True, 'instagram_since': '2000', 'instagram_daily': 2}
+    def setUp(s):
+        super().setUp(); s.f.ig, s.f.up, s.f.left, s.f.bad = [], True, None, None; s.old = social.picture; social.picture = lambda root, slug, m, path: open(path, 'w').close()
+        s.f.online = lambda img: s.f.up; s.f.key = lambda: s.f.left; s.f.ig_make = lambda url, text: (url, text)
+        def go(x):
+            assert s.f.pushes[-1].endswith('Instagram sending'), 'state must be saved before posting'
+            if s.f.bad: raise s.f.bad
+            s.f.ig.append(x); return 'id1'
+        s.f.ig_publish = go
+    def tearDown(s): social.picture = s.old; super().tearDown()
+    def go(s, **k): p = Publisher(s.d, {**CFG, **s.ON, **k}, s.f); a = p.run(); s.st = p.st; return a
+    def test_i_once(s):
+        s.f.add(1, 'serbiya-saylaw'); [s.go() for _ in range(4)]; s.assertEqual(len(s.f.ig), 1); url, text = s.f.ig[0]; s.assertEqual(url, 'https://alem24.uz/img/serbiya-saylaw-ig.jpg'); s.assertIn('Сербия', text); s.assertIn('#alem24', text); s.assertNotIn('<', text); s.assertLess(len(text), 2200)
+    def test_i_off(s): s.f.add(1, 'serbiya-saylaw'); s.go(instagram=False); s.go(instagram_since='2999'); s.assertEqual(s.f.ig, [])
+    def test_i_unclear_never_again(s):
+        for bad, state in ((TimeoutError(), 'uncertain'), (social.No('error 9'), 'refused')):
+            s.setUp(); s.f.bad = bad; s.f.add(1, 'serbiya-saylaw'); a = s.go(); s.assertEqual(len(a), 1); s.f.bad = None; s.go(); s.assertEqual(s.f.ig, []); s.assertEqual(s.st['instagram']['serbiya-saylaw']['state'], state); s.assertEqual(s.state('serbiya-saylaw'), 'posted')
+    def test_i_waits_for_picture(s): s.f.up = False; s.f.add(1, 'serbiya-saylaw'); s.go(); s.assertEqual(s.f.ig, []); s.f.up = True; s.go(); s.assertEqual(len(s.f.ig), 1)
+    def test_i_gives_up(s): s.f.up = False; s.f.add(1, 'serbiya-saylaw'); a = [x for _ in range(8) for x in s.go()]; s.assertEqual(len(a), 1); s.assertEqual(s.f.ig, []); s.assertEqual(len(s.f.sent), 1)
+    def test_i_daily(s): [s.f.add(i, k) for i, k in enumerate(('serbiya-saylaw', 'kongo-ebola', 'qitay-joldas'), 1)]; [s.go(gap=0, first_gap=0) for _ in range(3)]; s.assertEqual(len(s.f.ig), 2)
+    def test_i_key(s): s.f.left = 60; s.assertEqual(s.go(), []); s.f.t += D.timedelta(days=1); s.f.left = 9; s.assertEqual(len(s.go()), 1); s.assertEqual(s.go(), [])
 unittest.main(verbosity=2)
