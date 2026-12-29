@@ -293,8 +293,8 @@
    "tries": 0
   },
   "janilgi-shagim": {
-   "state": "new",
-   "tries": 3
+   "state": "failed",
+   "tries": 4
   },
   "kredit-karta": {
    "day": "2026-12-29",
