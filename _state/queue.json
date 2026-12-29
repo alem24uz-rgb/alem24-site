@@ -102,6 +102,11 @@
  },
  "design": "de86e337ab76",
  "facebook": {
+  "arqa-aral": {
+   "day": "2026-12-29",
+   "state": "sending",
+   "tries": 0
+  },
   "astana-olimpiada": {
    "day": "2026-12-29",
    "id": "1617632244756449_122102600607598358",
