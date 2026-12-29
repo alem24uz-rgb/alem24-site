@@ -8,9 +8,9 @@ on:
         description: The address of the story, for example jana-jil-suwiq. Empty means the computer chooses and posts it
         required: false
       youtube:
-        description: Also put it on YouTube
+        description: Where to post it (reels = only Instagram, Facebook and Threads)
         type: choice
-        options: ["no", unlisted, public]
+        options: ["no", unlisted, public, reels]
         default: "no"
 permissions:
   contents: write
@@ -85,6 +85,12 @@ jobs:
         run: python _tools/video/choose.py done "$SLUG" "$LINK"
         env:
           LINK: ${{ steps.yt.outputs.link }}
+          GITHUB_TOKEN: ${{ github.token }}
+      - if: env.HOW == 'public' || env.HOW == 'reels'
+        run: python _tools/video/reels.py "$SLUG" "$SLUG.mp4"
+        env:
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
       - run: python _tools/video/show.py "$SLUG" "$SLUG.mp4"
         env:
