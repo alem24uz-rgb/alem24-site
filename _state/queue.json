@@ -170,7 +170,7 @@
   }
  },
  "key_day": "2026-12-29",
- "last_post": "2026-12-29T09:36+05:00",
+ "last_post": "2026-12-29T11:34+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -311,7 +311,7 @@
   },
   "kuba-keneste": {
    "since": "2026-12-29T11:33:14+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "kubaga-soqqi": {
