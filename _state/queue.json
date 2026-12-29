@@ -245,6 +245,7 @@
   "35": "kuba-keneste",
   "36": "qirgiz-elektr",
   "37": "jana-jil-dem-alis",
+  "38": "fico-moskva",
   "4": "before launch",
   "5": "hizbulla-askeriy-basshisi",
   "6": "kuba-karikom-daldal",
@@ -280,6 +281,11 @@
    "message": 21,
    "since": "2026-12-29T00:32:41+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "fico-moskva": {
+   "since": "2026-12-29T13:26:27+05:00",
+   "state": "page",
    "tries": 0
   },
   "finlyandiya-raketa": {
