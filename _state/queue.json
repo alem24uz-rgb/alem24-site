@@ -481,8 +481,10 @@
    "tries": 0
   },
   "janilgi-shagim": {
+   "cyr": true,
+   "message": 48,
    "since": "2026-12-29T18:03:32+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "kashmir-qar": {
