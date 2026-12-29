@@ -1,16 +1,17 @@
-"""Every story that was posted in the channel also goes to Instagram and to the Facebook page, once each (Alimbek, 29 Dec 2026).
-Switched on and off with "instagram" and "facebook" in config.json. A problem here never touches the website or Telegram.
+"""Every story that was posted in the channel also goes to Instagram, the Facebook page and Threads, once each (Alimbek, 29 Dec 2026).
+Switched on and off with "instagram", "facebook" and "threads" in config.json. A problem here never touches the website or Telegram.
 Like in publish.py, "sending" is saved BEFORE the network is called, so a story can never go out twice."""
-import datetime as D, json, os, time, urllib.error, urllib.parse, urllib.request
+import datetime as D, json, os, subprocess, time, urllib.error, urllib.parse, urllib.request
+import re
 import cyr, pictures
-from story import card, parse, telegram, SECTIONS
-API = 'https://graph.facebook.com/v27.0/'
+from story import card, opening, parse, telegram, SECTIONS
+API, TH = 'https://graph.facebook.com/v27.0/', 'https://graph.threads.net/v1.0/'
 class No(Exception): "The network said no; nothing was posted."
-def call(path, post=None, token=None):
+def call(path, post=None, token=None, api=API):
     """The key goes in a header and never into an address or an error text."""
     data = urllib.parse.urlencode(post).encode() if post is not None else None
     try:
-        with urllib.request.urlopen(urllib.request.Request(API + path, data=data, headers={'Authorization': 'Bearer ' + (token or os.environ['META_PAGE_TOKEN'])}), timeout=60) as r: return json.loads(r.read())
+        with urllib.request.urlopen(urllib.request.Request(api + path, data=data, headers={'Authorization': 'Bearer ' + (token or os.environ['META_PAGE_TOKEN'])}), timeout=60) as r: return json.loads(r.read())
     except urllib.error.HTTPError as x:
         try: q = json.loads(x.read())['error']; why = f'error {q.get("code")}/{q.get("error_subcode", 0)}'
         except Exception: why = f'error {x.code}'
@@ -22,6 +23,14 @@ def caption(slug, m, net='instagram'):
     t = telegram(slug, m, plain=True).split('\n\n', 1)[1].replace(f'https://alem24.uz/{slug}/', f'https://alem24.uz/kr/{slug}/' if net == 'facebook' else 'alem24.uz').replace('\n\n@alem24_uz', '')
     tag = SECTIONS[m['section']][2]; tags = [tag] + ([m['district']] if m.get('district') else []) + ['qaraqalpaqsha', 'jańalıqlar']
     return cyr.cyr(t, cyr.names(m), m.get('cyr')) + '\n\n' + ' '.join('#' + x for x in dict.fromkeys(cyr.cyr(x) for x in tags)) + ' #alem24'
+def short(slug, m):
+    """Threads allows 500 letters. The photographer stands on the picture."""
+    c = lambda t: cyr.cyr(t, cyr.names(m), m.get('cyr')); link = f'https://alem24.uz/kr/{slug}/'; title = c(m['title']); room = 490 - len(title) - len(link)
+    out = ''
+    for x in re.split(r'(?<=[.!?])\s+', c(opening(m))):
+        if len(out) + len(x) + 1 > room: break
+        out = (out + ' ' + x).strip()
+    return '\n\n'.join(x for x in (title, out, link) if x)
 def picture(root, slug, m, path):
     title, section = card(m); photo = f'{root}/img/{slug}.jpg'; photo = photo if os.path.exists(photo) else None
     credit = f'{cyr.cyr("Foto")}: {m.get("image_author")} / {m.get("image_license")}' if photo else ''
@@ -30,6 +39,13 @@ def picture(root, slug, m, path):
 def daily(P):
     """Once a day: does the key still work? He hears about it two weeks before it ends."""
     today = P.io.now().strftime('%Y-%m-%d')
+    if P.st.get('threads_day') != today:
+        try: left = P.io.th_renew()
+        except No as x: left = -1; print('Threads: the key does not work:', x)
+        if left is not None:
+            P.st['threads_day'] = today
+            if left <= 14: P.alert('Threads: the key does not work or ends soon. Ask Claude for a new one. The website and Telegram are fine.')
+            P.save('Key for Threads checked')
     if P.st.get('key_day') == today: return
     try: left = P.io.key()
     except No as x: left = -1; print('The key does not work:', x)
@@ -38,7 +54,7 @@ def daily(P):
     if left < 0: P.alert('Instagram: the key does not work any more. Ask Claude for a new one. The website and Telegram are fine.')
     elif left <= 14: P.alert(f'Instagram: the key ends in {left} days. Ask Claude to help you make a new one.')
     P.save('Key for Instagram checked')
-NETS = {'instagram': 'Instagram', 'facebook': 'Facebook'}      # the name in config.json and queue.json, and the name for people
+NETS = {'instagram': 'Instagram', 'facebook': 'Facebook', 'threads': 'Threads'}      # the name in config.json and queue.json, and the name for people
 def step(P):
     for net in NETS:
         try: one(P, net)
@@ -56,7 +72,7 @@ def one(P, net):
             m = parse(open(f'{P.root}/_stories/{s}.md', encoding='utf-8').read())
             if not os.path.exists(P.root + img): picture(P.root, s, m, P.root + img); P.save(f'Publish {s}: picture for {name}')
             if not P.io.online(img): raise RuntimeError('the picture is not online yet')
-            made = P.io.make(net, 'https://alem24.uz' + img, caption(s, m, net))
+            made = P.io.make(net, 'https://alem24.uz' + img, short(s, m) if net == 'threads' else caption(s, m, net))
         except Exception as x:      # nothing was posted yet: safe to try again in the next run
             r['tries'] += 1; print(f'{s}: not on {name} yet ({x})')
             if r['tries'] >= 4: r['state'] = 'failed'; P.alert(f'{s}: it could not be posted on {name} ({x}). The website and Telegram are fine.')
@@ -78,10 +94,38 @@ class Meta:
         return False
     def make(self, net, url, text):
         if net == 'instagram': return self.ig_make(url, text)
+        if net == 'threads':
+            t = self.th_key(); n = call('me/threads', {'media_type': 'IMAGE', 'image_url': url, 'text': text, 'access_token': t}, t, TH)['id']
+            for _ in range(12):
+                s = call(f'{n}?fields=status', None, t, TH)['status']
+                if s == 'FINISHED': return n
+                if s in ('ERROR', 'EXPIRED'): raise RuntimeError('Threads could not read the picture')
+                time.sleep(5)
+            raise RuntimeError('Threads is slow')
         return {'url': url, 'caption': text}, call(f'{self.page}?fields=access_token')['access_token']      # the page's own key, only in memory
     def publish(self, net, made):
         if net == 'instagram': return self.ig_publish(made)
+        if net == 'threads': t = self.th_key(); return call('me/threads_publish', {'creation_id': made, 'access_token': t}, t, TH)['id']
         q = call(f'{self.page}/photos', made[0], made[1]); return q.get('post_id') or q['id']
+    def lock(self, text, open_=False):
+        """The renewed key for Threads is kept in _state, locked with the first key, which only GitHub's secret box knows."""
+        r = subprocess.run(['openssl', 'enc', '-aes-256-cbc', '-pbkdf2', '-iter', '200000', '-a', '-A', '-pass', 'env:THREADS_TOKEN'] + (['-d'] if open_ else ['-salt']), input=text.encode(), capture_output=True)
+        if r.returncode: raise RuntimeError('the lock did not work')
+        return r.stdout.decode()
+    def th_key(self):
+        k = self.state().get('threads_key'); first = os.environ['THREADS_TOKEN']
+        try: return self.lock(k['data'], True) if k else first
+        except RuntimeError: return first      # he put a new key into the box: the old lock does not fit any more
+    def th_renew(self):
+        """Every week the key gets 60 new days. Returns the days that are left, or None when there is nothing to say."""
+        if not os.environ.get('THREADS_TOKEN'): return None
+        st, now, k = self.state(), time.time(), self.state().get('threads_key')
+        t = self.th_key(); who = call('me?fields=username', None, t, TH)['username']
+        if not k: st['threads_key'] = {'data': self.lock(t), 'at': int(now), 'ends': int(now) + 60 * 86400}; print('Threads:', who)      # a key can be renewed only after a day
+        elif now - k['at'] > 7 * 86400:
+            try: q = call('refresh_access_token?' + urllib.parse.urlencode({'grant_type': 'th_refresh_token', 'access_token': t}), None, t, 'https://graph.threads.net/'); st['threads_key'] = {'data': self.lock(q['access_token']), 'at': int(now), 'ends': int(now) + int(q['expires_in'])}; print('Threads: key renewed')
+            except (No, RuntimeError) as x: print('Threads: not renewed now', x)
+        return int((st['threads_key']['ends'] - now) // 86400)
     def ig_make(self, url, text):
         n = call(f'{self.ig}/media', {'image_url': url, 'caption': text})['id']
         for _ in range(12):

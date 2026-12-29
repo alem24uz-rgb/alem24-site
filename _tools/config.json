@@ -32,6 +32,7 @@
  "listen_seconds": 40,
  "auto_sections": [
   "Orta Aziya",
+  "Qaraqalpaqstan",
   "Dúnya",
   "Ekonomika",
   "Sport",
@@ -47,5 +48,8 @@
  "facebook": true,
  "facebook_since": "2026-12-29T07:00:00+05:00",
  "facebook_daily": 50,
+ "threads": true,
+ "threads_since": "2026-12-29T07:00:00+05:00",
+ "threads_daily": 50,
  "facebook_page": "1617632244756449"
 }

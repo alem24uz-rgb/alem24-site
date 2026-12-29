@@ -13,6 +13,8 @@ FIELDS = ['title', 'summary', 'section', 'date', 'updated', 'image_url', 'image_
           'image_license_link', 'sources', 'telegram_text', 'tags', 'status']
 FREE = re.compile(r'^(CC0( 1\.0)?|CC BY(-SA)? [1-4]\.0|Public domain)$', re.I)
 TIP = re.compile(r'tip:(\d{4}-\d\d-\d\d-[0-9a-f]{8})/([1-3])')      # a photo that a reader sent to the news bot and allowed us to publish
+OFFICIAL = re.compile(r'https://(?:[\w-]+\.)*(?:gov\.uz|stat\.uz|qrstat\.uz|meteo\.uz|fvv\.uz|minenergy\.uz)(?:/|$)|https://t\.me/(?:s/)?QResMinistrlerKenesi(?:/|$)', re.I)      # the state's own sites. Not here: the police channel and news sites
+def official(m): return bool(m.get('sources')) and any(OFFICIAL.match(str(x.get('link'))) for x in m['sources'])
 READER = ('ÁLEM 24 oqırmanı', 'Ruqsat penen')
 RESERVED = {'qupiyaliq', 'dunya', 'siyasat', 'ekonomika', 'sport', 'ilim', 'qaraqalpaqstan', 'orta-aziya', 'densawliq', 'paydali', 'biz-haqqimizda', 'juwmaq', 'img', 'fonts', 'tema', 'keyin-oqiw', 'kr'}
 def tag_slug(t):

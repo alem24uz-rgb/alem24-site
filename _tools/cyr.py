@@ -83,8 +83,8 @@ def joined(k, rest, own):
     return letters(k[-1] + rest)[len(letters(k[-1])):] if rest else ''
 
 def names(m):
-    """What stays Latin in this story: photographers and foreign newsrooms. Karakalpak names of sources are changed like other words."""
-    k = [str(x.get('name', '')).split(' (')[0].strip() for x in m.get('sources') or []] + [str(m.get('image_author') or '').strip()]
+    """What stays Latin in this story: photographers and foreign newsrooms. What stands in brackets too, for example (NPR); Karakalpak words there are changed like other words (Alimbek, 29 Dec 2026)."""
+    k = [y.strip() for x in m.get('sources') or [] for n in [str(x.get('name', ''))] for y in (n, n.split(' (')[0], *re.findall(r'\(([^)]*)\)', n))] + [str(m.get('image_author') or '').strip()]
     return [x for x in k if x and not re.search(r'[áǵıńóúÁǴÍŃÓÚ]|[Qq]araqalpaq', x)]
 
 def cyr(text, keep=(), own=None):

@@ -17,7 +17,7 @@ def ph(x, eager=False, lic=False):
     if not x.get('photo'):      # no story without a picture: the blue ÁLEM 24 picture with the headline (Alimbek, 29 Dec 2026)
         return f'<figure class="ph"><img src="{x["card"]}" alt="" width="960" height="640" {"fetchpriority=high" if eager else "loading=lazy"}></figure>' if x.get('drawn') else ''
     who = f'{e(x["image_author"])} / '
-    cap = f'{e(x["image_caption"])}. Foto: {who}<a href="{e(x["image_license_link"])}">{e(x["image_license"])}</a>' if lic and x.get("image_license_link") else f'{e(x["image_caption"])}. Foto: {who}{e(x["image_license"])}' if lic else f'Foto: {who}{e(x["image_license"])}'
+    cap = f'{e(x["image_caption"])}. Foto: {who}<a href="{e(x["image_license_link"])}">{e(x["image_license"])}</a>' if lic and x.get("image_license_link") else f'{e(x["image_caption"])}. Foto: {who}{e(x["image_license"])}' if lic else f'<span class="cp">{e(x["image_caption"])}. </span>Foto: {who}{e(x["image_license"])}'
     return (f'<figure class="ph"><img src="{e(x["photo"])}" alt="{e(x["image_caption"])}" width="960" height="640" style="object-position:{e(x.get("image_position") or "50%")}" '
             f'{"fetchpriority=high" if eager else "loading=lazy"}><figcaption>{cap}</figcaption></figure>')
 def card(x, summ=False, t='h3'):
@@ -78,6 +78,7 @@ def page(path, title, desc, body, today, cur=None, home=False, img='/img/alem24.
 <header><div class="top"><div class="w"><button type="button" class="mb" aria-expanded="false" aria-controls="menu" aria-label="Menyu" hidden></button><time id="d" datetime="{today}">{d}-{m}<span> {y}-jıl</span></time>{switch(path, False)}<button type="button" class="mode" aria-label="Qarańǵı rejim"></button><a class="tg kp" href="/keyin-oqiw/">Keyin oqıw</a><a class="tg" href="{TG}">Telegram</a><form role="search" action="/"><label class="vh" for="q">Izlew</label><input id="q" name="q" type="search" placeholder="Izlew" autocomplete="off"><button>Izlew</button><span role="status"></span></form></div></div><div class="mast"><div class="w"><{t} class="logo"><a href="/" aria-label="ÁLEM 24, bas bet">ÁLEM&nbsp;<span>24</span></a></{t}><nav aria-label="Bólimler"><ul>{nav}</ul></nav></div></div><div id="menu" class="mn" hidden><div class="w"><nav aria-label="Menyu"><ul>{nav}</ul></nav>{MENU}<ul><li><a href="/keyin-oqiw/">Keyin oqıw</a></li><li><a href="/juwmaq/">Kún juwmaǵı</a></li><li><a href="/biz-haqqimizda/">Biz haqqımızda</a></li><li><a href="{TG}">Telegram</a></li><li><a href="{BOT}">Jańalıq jiberiw</a></li></ul></div></div></header>
 {body}
 {FOOT}<script src="/site.js"></script></body></html>'''
+ALSO = {'kongo-ebola': ['Densawlıq']}      # shown in a second section too (Alimbek, 29 Dec 2026); its own section stays the first one
 def load(root):
     xs = []; read = lambda p: json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
     sent = read(f'{root}/_state/queue.json').get('stories', {}); older = read(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tags.json'))      # tags of the stories that were approved before tags existed
@@ -88,6 +89,7 @@ def load(root):
         x['photo'] = local if os.path.exists(root + local) else (x.get('image_url') or '')
         x['card'] = x['photo'] or f'/img/{x["slug"]}-card.jpg'
         x['drawn'] = not x['photo'] and os.path.exists(root + x['card'])
+        x['also'] = [s for s in ALSO.get(x['slug'], []) if s != x['section']]
         x['tags'] = [str(t).strip() for t in x.get('tags') or older.get(x['slug']) or []][:3]
         n = sent.get(x['slug'], {}).get('message'); x['talk'] = n if isinstance(n, int) and n > 26 else None      # comments were switched on after post 26 (29 Dec 2026)
         xs.append(x)
@@ -115,7 +117,7 @@ def build(root, today):
     def listing(path, name, xs, cur, tags='', back='', desc=None):
         out[path] = page(path, f'{name} | ÁLEM 24', desc or f'«{name}» bóliminiń sońǵı jańalıqları qaraqalpaq tilinde.', strip(X) + f'<main id="main" class="w pg">{back}<h1>{name}</h1>{tags}' + (''.join(card(x, True, 'h2') for x in xs[:60]) or EMPTY) + JOIN + '</main>', today, cur=cur)
     for n, s in SECTIONS.items():
-        xs = [x for x in X if x['section'] == n]; tags = ''
+        xs = [x for x in X if x['section'] == n or n in x['also']]; tags = ''
         if n == 'Qaraqalpaqstan':      # a district gets its button and its page with its first story
             have = [d for d in DISTRICTS if any(x.get('district') == d for x in xs)]
             def bar(cur): return '<nav class="ds" aria-label="Rayonlar"><ul>' + ''.join(f'<li><a href="/{s[0]}/{a}"{" aria-current=page" if d == cur else ""}>{d}</a></li>' for d, a in [('Barlıǵı', '')] + [(d, DISTRICTS[d] + '/') for d in have]) + '</ul></nav>'
@@ -132,7 +134,7 @@ def build(root, today):
         tema = '<p class="tm">Tema: ' + ', '.join(f'<a href="/tema/{tag_slug(t)}/">{e(t)}</a>' for t in tema) + '</p>' if tema else ''
         talk = f'<p class="act"><a href="{TG}/{x["talk"]}">Telegramda pikir qaldırıw</a></p>' if x['talk'] else ''
         sec = SECTIONS[x['section']][0]; dist = f' <a href="/{sec}/{DISTRICTS[x["district"]]}/">{x["district"]}</a>' if x.get('district') else ''
-        b = strip(X, x) + f'<main id="main"><article class="story" data-slug="{x["slug"]}"><p class="s"><a href="/{sec}/">{x["section"]}</a>{dist}</p><h1>{e(x["title"])}</h1><p class="sum">{e(x["summary"])}</p><div class="meta"><time datetime="{iso(x)}">{when(x)}, Tashkent waqtı</time><span>Oqıw waqtı: {mins} minut</span><button type="button" id="keep" hidden>Keyin oqıw</button></div>{ph(x, True, True)}<div class="txt">' + ''.join(f'<p>{e(q)}</p>' for q in x['body']) + f'</div>{tema}{talk}{TGBOX}<section class="src"><h2>Derekler</h2><ul>' + ''.join(f'<li><a href="{e(s["link"])}">{e(s["name"])}</a></li>' for s in x['sources']) + f'</ul></section><div class="act"><b>Bólisiw:</b><a href="{e(share)}">Telegram</a><a href="{e(whats)}">WhatsApp</a><button type="button" id="copy" hidden>Siltemeni kóshiriw</button></div></article><section class="w more"><h2>' + ('Baylanıslı jańalıqlar' if kin else 'Basqa jańalıqlar') + '</h2><div class="row">' + ''.join(card(y) for y in more) + '</div></section></main>'
+        b = strip(X, x) + f'<main id="main"><article class="story" data-slug="{x["slug"]}"><p class="s"><a href="/{sec}/">{x["section"]}</a>{dist}{"".join(f' <a href="/{SECTIONS[s][0]}/">{s}</a>' for s in x["also"])}</p><h1>{e(x["title"])}</h1><p class="sum">{e(x["summary"])}</p><div class="meta"><time datetime="{iso(x)}">{when(x)}, Tashkent waqtı</time><span>Oqıw waqtı: {mins} minut</span><span id="seen" class="seen" hidden></span><button type="button" id="keep" hidden>Keyin oqıw</button></div>{ph(x, True, True)}<div class="txt">' + ''.join(f'<p>{e(q)}</p>' for q in x['body']) + f'</div>{tema}{talk}{TGBOX}<section class="src"><h2>Derekler</h2><ul>' + ''.join(f'<li><a href="{e(s["link"])}">{e(s["name"])}</a></li>' for s in x['sources']) + f'</ul></section><div class="act"><b>Bólisiw:</b><a href="{e(share)}">Telegram</a><a href="{e(whats)}">WhatsApp</a><button type="button" id="copy" hidden>Siltemeni kóshiriw</button></div></article><section class="w more"><h2>' + ('Baylanıslı jańalıqlar' if kin else 'Basqa jańalıqlar') + '</h2><div class="row">' + ''.join(card(y) for y in more) + '</div></section></main>'
         out[url(x)] = page(url(x), x['title'], x['summary'], b, today, img=x['card'], kind='article', extra=f'<meta property="article:published_time" content="{iso(x)}">' + size(root, x['card']))
     old = f'{root}/biz-haqqimizda/index.html'      # the text of this page is written by hand; the rest is made here
     if os.path.exists(old): out['/biz-haqqimizda/'] = page('/biz-haqqimizda/', 'Biz haqqımızda | ÁLEM 24', 'ÁLEM 24 haqqında hám baylanıs maǵlıwmatları.', re.search(r'<main.*?</main>', open(old, encoding='utf-8').read(), re.S)[0], today)

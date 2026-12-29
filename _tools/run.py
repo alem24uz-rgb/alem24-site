@@ -9,6 +9,7 @@ def get(u, headers={}, data=None, t=40):
     with urllib.request.urlopen(urllib.request.Request(u, data=data, headers={'User-Agent': UA, **headers}), timeout=t) as r: return r.read()
 class Live(Meta):
     ig = cfg.get("instagram_account"); page = cfg.get("facebook_page")
+    def state(self): return PUB.st
     def key(self): return check(cfg["facebook_page"]) if os.environ.get("META_PAGE_TOKEN") else None
     def api(self, path): return json.loads(get(f'https://api.github.com/repos/{cfg["drafts"]}/{path}', {'Authorization': 'Bearer ' + os.environ['DRAFTS_READ_TOKEN'], 'Accept': 'application/vnd.github+json'}))
     def now(self): return D.datetime.now(TZ)
@@ -121,6 +122,7 @@ class Rehearsal(Live):
     def change(self, *a): print('  would change post', a[0])
     def about(self, *a): return False
     def key(self): return None
+    def th_renew(self): return None
     def preview(self, img, post, parts, buttons): print('  would show the approver:', os.path.getsize(img), 'bytes,', len(post), 'letters,', len(parts), 'parts,', len(buttons), 'buttons')
 if cfg['live'] is not True:
     if os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch' or cfg.get('rehearsal') is not True: print('Switched off. Nothing to do.'); sys.exit(0)

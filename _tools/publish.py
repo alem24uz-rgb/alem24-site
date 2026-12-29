@@ -8,7 +8,7 @@ A story that is found in "sending" later is never sent again; it stops and waits
 This repository is public: never print story text, drafts or secrets.
 """
 import hashlib, html, json, os, re, tempfile, datetime as D
-from story import card as kr_card, parse, post, problems
+from story import card as kr_card, official, parse, post, problems
 import cyr
 import pages
 import pictures
@@ -105,11 +105,14 @@ class Publisher:
         if went: self.finish()
 
     POLITICS = re.compile(r'prezident|ministr|saylaw|parlament|áskeriy|(?<!\w)urıs|(?<!\w)Siyasat', re.I)
+    LOCAL = re.compile(r'jınayat|qamaq|sud(?!ań|an)|prokur|policiya|militsiya|milisiya|ishki isler|avariya|apat|qaytıs|óldi|óltir|jaralan|jaraqat|marhum|kesellik|juqtır|epidem|emlew|vakcina|zorlıq|urlıq|para (?:al|ber)|korrupc|ayıpl|jumıstan bosat|lawazım|tayınlan|narazılıq|miting|suicid', re.I)
     def may_go_alone(self, slug, m):
         """Only a NEW story, in an allowed section, marked by the checker, without politics in its main lines, and within the daily limit."""
         c = self.cfg; today = self.io.now().strftime('%Y-%m-%d')
+        # Local news: only from the state's own sites, never with a reader's photo (Alimbek, 29 Dec 2026)
+        if m.get('section') == 'Qaraqalpaqstan' and (not official(m) or str(m.get('image_url')).startswith('tip:') or self.LOCAL.search(' '.join([str(m.get(k, '')) for k in ('title', 'summary', 'telegram_text')] + m['body']))): return False
         return (m.get('section') in c.get('auto_sections', []) and str(m.get('auto', '')).strip().lower() == 'yes' and slug not in self.st['stories']
-                and not self.POLITICS.search(' '.join(str(m.get(k, '')) for k in ('title', 'summary', 'telegram_text')))
+                and not self.POLITICS.search(re.sub(r'ministrl(?:ik|ig|er)' if m.get('section') == 'Qaraqalpaqstan' else r'(?!)', '', ' '.join(str(m.get(k, '')) for k in ('title', 'summary', 'telegram_text')), flags=re.I))      # the ministry is often the source of a local story
                 and sum(d == today for d in self.st.get('alone', {}).values()) < c.get('auto_daily', 0))
 
     def full(self, n, slug, m):
