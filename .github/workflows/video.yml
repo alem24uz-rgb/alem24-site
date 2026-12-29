@@ -1,7 +1,5 @@
 name: Make a short video
-on:
-  schedule:      # eight times a day, 7:41 to 21:41 in Nókis
-    - cron: "41 2,4,6,8,10,12,14,16 * * *"
+on:      # our own timer (alem24-timer) starts it eight times a day, 7:41 to 21:41 in Nókis
   workflow_dispatch:
     inputs:
       slug:
