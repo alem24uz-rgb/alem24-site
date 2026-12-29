@@ -342,6 +342,7 @@
   "41": "pensiya-qagazsiz",
   "42": "kuba-dronlar",
   "43": "arqa-aral",
+  "44": "tramp-tayvan",
   "5": "hizbulla-askeriy-basshisi",
   "6": "kuba-karikom-daldal",
   "7": "serbiya-saylaw",
@@ -576,6 +577,11 @@
    "message": 9,
    "since": "2026-12-28T20:54:27+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "tramp-tayvan": {
+   "since": "2026-12-29T17:23:31+05:00",
+   "state": "page",
    "tries": 0
   },
   "ukraina-soqqi": {
