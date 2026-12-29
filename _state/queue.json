@@ -285,6 +285,11 @@
   }
  },
  "threads": {
+  "astana-olimpiada": {
+   "day": "2026-12-29",
+   "state": "sending",
+   "tries": 0
+  },
   "finlyandiya-raketa": {
    "day": "2026-12-29",
    "id": "18097847675202138",
