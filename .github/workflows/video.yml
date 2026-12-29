@@ -1,0 +1,49 @@
+name: Make a short video
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: The address of the story, for example jana-jil-suwiq
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: video
+  cancel-in-progress: false
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SLUG: ${{ inputs.slug }}
+      HF_HOME: ${{ github.workspace }}/../hf
+    steps:
+      - run: '[[ "$SLUG" =~ ^[a-z0-9-]{3,60}$ ]]'
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/../hf
+          key: voice-1
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --quiet pyyaml pillow soundfile
+          pip install --quiet torch==2.16.0 torchaudio==2.11.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet omnivoice==0.2.1 transformers==5.27.1
+      - run: |
+          mkdir -p work && cp _tools/video/brand.wav _tools/video/end.wav work/
+          python _tools/video/film.py text "$SLUG" work
+          python _tools/video/voice.py work/lines.json work
+          python _tools/video/film.py make "$SLUG" work "$SLUG.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.slug }}
+          path: ${{ inputs.slug }}.mp4
+          retention-days: 7
+      - run: python _tools/video/show.py "$SLUG" "$SLUG.mp4"
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
