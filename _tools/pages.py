@@ -29,7 +29,7 @@ TGBOX = f'<aside class="tgb"><p>Jańalıqlardı Telegramda da oqıń</p><a href=
 # The visitor counter of liveinternet.ru (Alimbek registered the site there on 28 Dec 2026). The code is theirs: do not change it.
 # topsayt.uz refused the site on 28 Dec 2026, so its code was taken out. To apply again: 28 Jan 2027.
 COUNTER = '''<!--LiveInternet counter--><a href="https://www.liveinternet.ru/click" target="_blank"><img id="licnt9AE4" width="31" height="31" style="border:0" title="LiveInternet" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAEALAAAAAABAAEAAAIBTAA7" alt=""/></a><script>(function(d,s){d.getElementById("licnt9AE4").src="https://counter.yadro.ru/hit?t44.6;r"+escape(d.referrer)+((typeof(s)=="undefined")?"":";s"+s.width+"*"+s.height+"*"+(s.colorDepth?s.colorDepth:s.pixelDepth))+";u"+escape(d.URL)+";h"+escape(d.title.substring(0,150))+";"+Math.random()})(document,screen)</script><!--/LiveInternet-->'''
-FOOT = f'''<footer><div class="w"><p class="fl">ÁLEM 24</p><ul><li><a href="/juwmaq/">Kún juwmaǵı</a></li><li><a href="/biz-haqqimizda/">Biz haqqımızda</a></li><li><a href="/keyin-oqiw/">Keyin oqıw</a></li><li><a href="{TG}">Telegram</a></li><li><a href="{BOT}">Jańalıq jiberiw</a></li><li><a href="mailto:info@alem24.uz">info@alem24.uz</a></li></ul><p class="cr">© {(D.datetime.now(D.timezone.utc) + D.timedelta(hours=5)).year} ÁLEM 24. Materiallardan paydalanǵanda alem24.uz siltemesi májbúriy.</p>{COUNTER}
+FOOT = f'''<footer><div class="w"><p class="fl">ÁLEM 24</p><ul><li><a href="/juwmaq/">Kún juwmaǵı</a></li><li><a href="/biz-haqqimizda/">Biz haqqımızda</a></li><li><a href="/keyin-oqiw/">Keyin oqıw</a></li><li><a href="{TG}">Telegram</a></li><li><a href="{BOT}">Jańalıq jiberiw</a></li><li><a href="/qupiyaliq/">Qupıyalıq</a></li><li><a href="mailto:info@alem24.uz">info@alem24.uz</a></li></ul><p class="cr">© {(D.datetime.now(D.timezone.utc) + D.timedelta(hours=5)).year} ÁLEM 24. Materiallardan paydalanǵanda alem24.uz siltemesi májbúriy.</p>{COUNTER}
 </div></footer>'''
 # Two alphabets (Alimbek, 29 Dec 2026). Every page is made in Latin letters; its Cyrillic copy stands under /kr/. A new reader gets Cyrillic, and the panel of site.js asks him.
 # The small script sets the dark or light look that the reader chose, before anything is drawn, and sends a reader to the alphabet that he chose. Search robots and people who come from a search result stay where they are.
@@ -59,6 +59,13 @@ def size(root, img):
         from PIL import Image
         with Image.open(root + img) as i: return f'<meta property="og:image:width" content="{i.width}"><meta property="og:image:height" content="{i.height}">'
     except Exception: return ''
+PRIVACY = '<main id="main"><article class="story"><h1>Qupıyalıq</h1><div class="txt">' + ''.join(f'<p>{x}</p>' for x in (      # Meta asks for this page; Alimbek said yes to its content on 29 Dec 2026
+    'ÁLEM 24 saytın oqıw ushın dizimnen ótiw shárt emes.',
+    'Saytqa kiriwler LiveInternet esaplaǵıshı arqalı esaplanadı. Biz hár bir jańalıqtıń neshe ret oqılǵanın da sanaymız.',
+    'Keyin oqıw ushın saqlanǵan jańalıqlar, tańlanǵan álipbe hám qarańǵı rejim tek óz qurılmańızda saqlanadı.',
+    'Telegram bot arqalı jańalıq jiberseńiz, atıńızdı hám telefonıńızdı tek redaktor kóredi. Olar ruqsatıńızsız járiyalanbaydı.',
+    'Instagram hám Facebook ushın islengen baǵdarlamamız tek ÁLEM 24 jańalıqların óz betlerimizge jaylastıradı. Ol oqırmanlar haqqında maǵlıwmat jıynamaydı.',
+    'Sorawıńız bolsa yamasa maǵlıwmatlarıńızdı óshiriwdi qáleseńiz, bizge jazıń: <a href="mailto:info@alem24.uz">info@alem24.uz</a>')) + '</div></article></main>'
 def page(path, title, desc, body, today, cur=None, home=False, img='/img/alem24.jpg', kind='website', extra=''):
     c = SITE + path; d, m, y = int(today[8:10]), MO[int(today[5:7])-1], today[:4]; t = 'h1' if home else 'p'
     nav = NAV(cur)
@@ -129,6 +136,7 @@ def build(root, today):
         out[url(x)] = page(url(x), x['title'], x['summary'], b, today, img=x['card'], kind='article', extra=f'<meta property="article:published_time" content="{iso(x)}">' + size(root, x['card']))
     old = f'{root}/biz-haqqimizda/index.html'      # the text of this page is written by hand; the rest is made here
     if os.path.exists(old): out['/biz-haqqimizda/'] = page('/biz-haqqimizda/', 'Biz haqqımızda | ÁLEM 24', 'ÁLEM 24 haqqında hám baylanıs maǵlıwmatları.', re.search(r'<main.*?</main>', open(old, encoding='utf-8').read(), re.S)[0], today)
+    out['/qupiyaliq/'] = page('/qupiyaliq/', 'Qupıyalıq | ÁLEM 24', 'ÁLEM 24 oqırmanlardıń jeke maǵlıwmatları menen qalay isleydi.', PRIVACY, today)
     roundup.add(root, X, out, today)      # ROUNDUP
     keep = {n for x in X for n in cyr.names(x)}; own = {k: v for x in reversed(X) for k, v in (x.get('cyr') or {}).items()}
     for path, text in out.items():

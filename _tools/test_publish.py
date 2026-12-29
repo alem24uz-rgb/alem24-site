@@ -281,12 +281,12 @@ class Instagram(T):
     ON = {'instagram': True, 'instagram_since': '2000', 'instagram_daily': 2}
     def setUp(s):
         super().setUp(); s.f.ig, s.f.up, s.f.left, s.f.bad = [], True, None, None; s.old = social.picture; social.picture = lambda root, slug, m, path: open(path, 'w').close()
-        s.f.online = lambda img: s.f.up; s.f.key = lambda: s.f.left; s.f.ig_make = lambda url, text: (url, text)
-        def go(x):
-            assert s.f.pushes[-1].endswith('Instagram sending'), 'state must be saved before posting'
+        s.f.online = lambda img: s.f.up; s.f.key = lambda: s.f.left; s.f.fb = []; s.f.make = lambda net, url, text: (url, text)
+        def go(net, x):
+            assert s.f.pushes[-1].endswith(social.NETS[net] + ' sending'), 'state must be saved before posting'
             if s.f.bad: raise s.f.bad
-            s.f.ig.append(x); return 'id1'
-        s.f.ig_publish = go
+            (s.f.ig if net == 'instagram' else s.f.fb).append(x); return 'id1'
+        s.f.publish = go
     def tearDown(s): social.picture = s.old; super().tearDown()
     def go(s, **k): p = Publisher(s.d, {**CFG, **s.ON, **k}, s.f); a = p.run(); s.st = p.st; return a
     def test_i_once(s):
@@ -297,6 +297,10 @@ class Instagram(T):
             s.setUp(); s.f.bad = bad; s.f.add(1, 'serbiya-saylaw'); a = s.go(); s.assertEqual(len(a), 1); s.f.bad = None; s.go(); s.assertEqual(s.f.ig, []); s.assertEqual(s.st['instagram']['serbiya-saylaw']['state'], state); s.assertEqual(s.state('serbiya-saylaw'), 'posted')
     def test_i_waits_for_picture(s): s.f.up = False; s.f.add(1, 'serbiya-saylaw'); s.go(); s.assertEqual(s.f.ig, []); s.f.up = True; s.go(); s.assertEqual(len(s.f.ig), 1)
     def test_i_gives_up(s): s.f.up = False; s.f.add(1, 'serbiya-saylaw'); a = [x for _ in range(8) for x in s.go()]; s.assertEqual(len(a), 1); s.assertEqual(s.f.ig, []); s.assertEqual(len(s.f.sent), 1)
+    def test_i_facebook(s):
+        s.f.add(1, 'serbiya-saylaw'); k = dict(facebook=True, facebook_since='2000'); [s.go(**k) for _ in range(3)]; s.assertEqual((len(s.f.ig), len(s.f.fb)), (1, 1)); s.assertIn('https://alem24.uz/kr/serbiya-saylaw/', s.f.fb[0][1]); s.assertNotIn('https', s.f.ig[0][1])
+    def test_i_one_fails_other_goes(s):
+        old = s.f.make; s.f.make = lambda net, u, t: old(net, u, t) if net == 'facebook' else (_ for _ in ()).throw(social.No('x')); s.f.add(1, 'serbiya-saylaw'); s.go(facebook=True, facebook_since='2000'); s.assertEqual((len(s.f.ig), len(s.f.fb)), (0, 1))
     def test_i_daily(s): [s.f.add(i, k) for i, k in enumerate(('serbiya-saylaw', 'kongo-ebola', 'qitay-joldas'), 1)]; [s.go(gap=0, first_gap=0) for _ in range(3)]; s.assertEqual(len(s.f.ig), 2)
     def test_i_key(s): s.f.left = 60; s.assertEqual(s.go(), []); s.f.t += D.timedelta(days=1); s.f.left = 9; s.assertEqual(len(s.go()), 1); s.assertEqual(s.go(), [])
 unittest.main(verbosity=2)

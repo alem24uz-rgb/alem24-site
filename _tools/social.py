@@ -1,11 +1,11 @@
-"""Instagram: every story that was posted in the channel also goes to Instagram, once (Alimbek, 29 Dec 2026).
-Switched on and off with "instagram" in config.json. A problem here never touches the website or Telegram.
-Like in publish.py, "sending" is saved BEFORE Instagram is called, so a story can never go out twice."""
+"""Every story that was posted in the channel also goes to Instagram and to the Facebook page, once each (Alimbek, 29 Dec 2026).
+Switched on and off with "instagram" and "facebook" in config.json. A problem here never touches the website or Telegram.
+Like in publish.py, "sending" is saved BEFORE the network is called, so a story can never go out twice."""
 import datetime as D, json, os, time, urllib.error, urllib.parse, urllib.request
 import cyr, pictures
 from story import card, parse, telegram, SECTIONS
 API = 'https://graph.facebook.com/v27.0/'
-class No(Exception): "Instagram said no; nothing was posted."
+class No(Exception): "The network said no; nothing was posted."
 def call(path, post=None, token=None):
     """The key goes in a header and never into an address or an error text."""
     data = urllib.parse.urlencode(post).encode() if post is not None else None
@@ -17,8 +17,9 @@ def call(path, post=None, token=None):
         if x.code < 500: raise No(why) from None
         raise RuntimeError(why) from None
     except Exception: raise RuntimeError('no connection') from None
-def caption(slug, m):
-    t = telegram(slug, m, plain=True).split('\n\n', 1)[1].replace(f'https://alem24.uz/{slug}/', 'alem24.uz').replace('\n\n@alem24_uz', '')
+def caption(slug, m, net='instagram'):
+    """On Facebook a link can be pressed, on Instagram it cannot."""
+    t = telegram(slug, m, plain=True).split('\n\n', 1)[1].replace(f'https://alem24.uz/{slug}/', f'https://alem24.uz/kr/{slug}/' if net == 'facebook' else 'alem24.uz').replace('\n\n@alem24_uz', '')
     tag = SECTIONS[m['section']][2]; tags = [tag] + ([m['district']] if m.get('district') else []) + ['qaraqalpaqsha', 'jańalıqlar']
     return cyr.cyr(t, cyr.names(m), m.get('cyr')) + '\n\n' + ' '.join('#' + x for x in dict.fromkeys(cyr.cyr(x) for x in tags)) + ' #alem24'
 def picture(root, slug, m, path):
@@ -37,31 +38,36 @@ def daily(P):
     if left < 0: P.alert('Instagram: the key does not work any more. Ask Claude for a new one. The website and Telegram are fine.')
     elif left <= 14: P.alert(f'Instagram: the key ends in {left} days. Ask Claude to help you make a new one.')
     P.save('Key for Instagram checked')
+NETS = {'instagram': 'Instagram', 'facebook': 'Facebook'}      # the name in config.json and queue.json, and the name for people
 def step(P):
-    c = P.cfg
-    if c.get('instagram') is not True: return
-    box = P.st.setdefault('instagram', {}); now = P.io.now(); today = now.strftime('%Y-%m-%d')
+    for net in NETS:
+        try: one(P, net)
+        except Exception as x: print(f'{NETS[net]}:', type(x).__name__, x)      # a problem on one never stops the other
+def one(P, net):
+    c, name = P.cfg, NETS[net]
+    if c.get(net) is not True: return
+    box = P.st.setdefault(net, {}); now = P.io.now(); today = now.strftime('%Y-%m-%d')
     for s, r in box.items():
-        if r.get('state') == 'sending': r['state'] = 'uncertain'; P.alert(f'{s}: a run ended while posting on Instagram. Look there. It will not be posted again.'); P.save(f'{s}: Instagram needs a look')
-    for s in sorted((s for s, r in P.st['stories'].items() if r['state'] == 'posted' and r['since'] >= c['instagram_since'] and box.get(s, {}).get('state', 'new') in ('new', 'ready')), key=lambda s: P.st['stories'][s]['since']):
-        if sum(r.get('day') == today for r in box.values()) >= c.get('instagram_daily', 10): return
+        if r.get('state') == 'sending': r['state'] = 'uncertain'; P.alert(f'{s}: a run ended while posting on {name}. Look there. It will not be posted again.'); P.save(f'{s}: {name} needs a look')
+    for s in sorted((s for s, r in P.st['stories'].items() if r['state'] == 'posted' and r['since'] >= c[net + '_since'] and box.get(s, {}).get('state', 'new') in ('new', 'ready')), key=lambda s: P.st['stories'][s]['since']):
+        if sum(r.get('day') == today for r in box.values()) >= c.get(net + '_daily', 50): return
         r = box.setdefault(s, {'state': 'new', 'tries': 0}); img = f'/img/{s}-ig.jpg'
         try:
             m = parse(open(f'{P.root}/_stories/{s}.md', encoding='utf-8').read())
-            if r['state'] == 'new': picture(P.root, s, m, P.root + img); r['state'] = 'ready'; P.save(f'Publish {s}: picture for Instagram')
+            if not os.path.exists(P.root + img): picture(P.root, s, m, P.root + img); P.save(f'Publish {s}: picture for {name}')
             if not P.io.online(img): raise RuntimeError('the picture is not online yet')
-            made = P.io.ig_make('https://alem24.uz' + img, caption(s, m))
+            made = P.io.make(net, 'https://alem24.uz' + img, caption(s, m, net))
         except Exception as x:      # nothing was posted yet: safe to try again in the next run
-            r['tries'] += 1; print(f'{s}: not on Instagram yet ({x})')
-            if r['tries'] >= 4: r['state'] = 'failed'; P.alert(f'{s}: it could not be posted on Instagram ({x}). The website and Telegram are fine.')
-            P.save(f'{s}: Instagram later'); continue
-        r['state'] = 'sending'; r['day'] = today; P.save(f'{s}: Instagram sending')
-        try: r['id'] = P.io.ig_publish(made); r['state'] = 'posted'
-        except No as x: r['state'] = 'refused'; P.alert(f'{s}: Instagram refused the post ({x})')
-        except Exception as x: r['state'] = 'uncertain'; P.alert(f'{s}: no clear answer from Instagram ({x}). Look there. It will not be posted again.')
-        P.save(f'{s}: Instagram {r["state"]}')
+            r['tries'] += 1; print(f'{s}: not on {name} yet ({x})')
+            if r['tries'] >= 4: r['state'] = 'failed'; P.alert(f'{s}: it could not be posted on {name} ({x}). The website and Telegram are fine.')
+            P.save(f'{s}: {name} later'); continue
+        r['state'] = 'sending'; r['day'] = today; P.save(f'{s}: {name} sending')
+        try: r['id'] = P.io.publish(net, made); r['state'] = 'posted'
+        except No as x: r['state'] = 'refused'; P.alert(f'{s}: {name} refused the post ({x})')
+        except Exception as x: r['state'] = 'uncertain'; P.alert(f'{s}: no clear answer from {name} ({x}). Look there. It will not be posted again.')
+        P.save(f'{s}: {name} {r["state"]}')
 class Meta:
-    """The real Instagram; run.py adds this to its Live class."""
+    """The real networks; run.py adds this to its Live class."""
     def online(self, img):
         for _ in range(10):
             try:
@@ -70,6 +76,12 @@ class Meta:
             except Exception: pass
             time.sleep(20)
         return False
+    def make(self, net, url, text):
+        if net == 'instagram': return self.ig_make(url, text)
+        return {'url': url, 'caption': text}, call(f'{self.page}?fields=access_token')['access_token']      # the page's own key, only in memory
+    def publish(self, net, made):
+        if net == 'instagram': return self.ig_publish(made)
+        q = call(f'{self.page}/photos', made[0], made[1]); return q.get('post_id') or q['id']
     def ig_make(self, url, text):
         n = call(f'{self.ig}/media', {'image_url': url, 'caption': text})['id']
         for _ in range(12):

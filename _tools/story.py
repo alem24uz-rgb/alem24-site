@@ -14,7 +14,7 @@ FIELDS = ['title', 'summary', 'section', 'date', 'updated', 'image_url', 'image_
 FREE = re.compile(r'^(CC0( 1\.0)?|CC BY(-SA)? [1-4]\.0|Public domain)$', re.I)
 TIP = re.compile(r'tip:(\d{4}-\d\d-\d\d-[0-9a-f]{8})/([1-3])')      # a photo that a reader sent to the news bot and allowed us to publish
 READER = ('ÁLEM 24 oqırmanı', 'Ruqsat penen')
-RESERVED = {'dunya', 'siyasat', 'ekonomika', 'sport', 'ilim', 'qaraqalpaqstan', 'orta-aziya', 'densawliq', 'paydali', 'biz-haqqimizda', 'juwmaq', 'img', 'fonts', 'tema', 'keyin-oqiw', 'kr'}
+RESERVED = {'qupiyaliq', 'dunya', 'siyasat', 'ekonomika', 'sport', 'ilim', 'qaraqalpaqstan', 'orta-aziya', 'densawliq', 'paydali', 'biz-haqqimizda', 'juwmaq', 'img', 'fonts', 'tema', 'keyin-oqiw', 'kr'}
 def tag_slug(t):
     """The web address of a tag: Jaqın Shıǵıs = jaqin-shigis."""
     return re.sub(r'[^a-z0-9]+', '-', t.replace('I', 'i').lower().translate(str.maketrans('áǵıíńóú', 'agiinou'))).strip('-')

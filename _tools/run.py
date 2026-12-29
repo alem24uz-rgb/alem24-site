@@ -8,7 +8,7 @@ UA = 'ALEM24-publisher/1.0 (https://alem24.uz; alem24.uz@gmail.com)'
 def get(u, headers={}, data=None, t=40):
     with urllib.request.urlopen(urllib.request.Request(u, data=data, headers={'User-Agent': UA, **headers}), timeout=t) as r: return r.read()
 class Live(Meta):
-    ig = cfg.get("instagram_account")
+    ig = cfg.get("instagram_account"); page = cfg.get("facebook_page")
     def key(self): return check(cfg["facebook_page"]) if os.environ.get("META_PAGE_TOKEN") else None
     def api(self, path): return json.loads(get(f'https://api.github.com/repos/{cfg["drafts"]}/{path}', {'Authorization': 'Bearer ' + os.environ['DRAFTS_READ_TOKEN'], 'Accept': 'application/vnd.github+json'}))
     def now(self): return D.datetime.now(TZ)
