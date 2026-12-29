@@ -432,6 +432,7 @@
   "5": "hizbulla-askeriy-basshisi",
   "50": "no story",
   "51": "gaza-qurbanlar",
+  "52": "sauran-stanciya",
   "6": "kuba-karikom-daldal",
   "7": "serbiya-saylaw",
   "8": "kashmir-qar",
@@ -656,6 +657,11 @@
    "message": 11,
    "since": "2026-12-28T20:54:29+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "sauran-stanciya": {
+   "since": "2026-12-29T20:24:37+05:00",
+   "state": "page",
    "tries": 0
   },
   "serbiya-saylaw": {
