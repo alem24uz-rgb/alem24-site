@@ -37,9 +37,12 @@
   "Dúnya",
   "Ekonomika",
   "Sport",
-  "Ilim hám texnologiya"
+  "Ilim hám texnologiya",
+  "Siyasat",
+  "Densawlıq",
+  "Paydalı"
  ],
- "auto_daily": 20,
+ "auto_daily": 45,
  "roundup": true,
  "change_old_posts": true,
  "instagram": true,

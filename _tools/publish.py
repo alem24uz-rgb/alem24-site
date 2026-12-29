@@ -1,14 +1,15 @@
 """ÁLEM 24 publisher. A story goes on the website, then in the Telegram queue, only after the approver says yes:
 he presses Approve under the story in the bot (only the creator of the channel is heard), or merges it on GitHub. Each story is posted once.
-On 28 Dec 2026 he allowed one exception: new stories that are not about politics go out without his yes, if the independent checker marked them
-auto: "yes" (see may_go_alone). Everything else, and everything uncertain, still waits for him.
+On 29 Dec 2026 he decided ("the middle way"): new stories that the independent checker marked auto: "yes" go out without his yes, also politics.
+Only news from home (Uzbekistan and Karakalpakstan) about police, courts, crimes, deaths, accidents or accusations, news from readers,
+changes of published stories, and everything that the checker did not mark, still wait for him (see may_go_alone).
 
 Order that makes a double post impossible: the state "sending" is saved and pushed BEFORE Telegram is called.
 A story that is found in "sending" later is never sent again; it stops and waits for a person.
 This repository is public: never print story text, drafts or secrets.
 """
 import hashlib, html, json, os, re, tempfile, datetime as D
-from story import card as kr_card, official, parse, post, problems
+from story import card as kr_card, parse, post, problems
 import cyr
 import pages
 import pictures
@@ -104,15 +105,14 @@ class Publisher:
             asked[n] = {'sha': sha}; self.save(f'Draft {n} was sent to the approver')
         if went: self.finish()
 
-    POLITICS = re.compile(r'prezident|ministr|saylaw|parlament|áskeriy|(?<!\w)urıs|(?<!\w)Siyasat', re.I)
-    LOCAL = re.compile(r'jınayat|qamaq|sud(?!ań|an)|prokur|policiya|militsiya|milisiya|ishki isler|avariya|apat|qaytıs|óldi|óltir|jaralan|jaraqat|marhum|kesellik|juqtır|epidem|emlew|vakcina|zorlıq|urlıq|para (?:al|ber)|korrupc|ayıpl|jumıstan bosat|lawazım|tayınlan|narazılıq|miting|suicid', re.I)
+    HOME = re.compile(r'(?<!\w)(?:Ózbekstan|Qaraqalpaqstan|Nókis|Tashkent|Kegeyli|Moynaq|Qońırat|Xojeli|Shımbay|Beruniy|Tórtkúl|Ellikqala|Ámiwdárya|Taxtakópir|Qaraózek|Qanlıkól|Shomanay|Taqıyatas|Bozataw|Samarqand|Buxara|Xorezm|Úrgench|Andijan|Fergana|Namangan)', re.I)
+    RISKY = re.compile(r'jınayat|qamaq|(?<!\w)sud(?!ań|an)|prokur|policiya|militsiya|milisiya|ishki isler|avariya|(?<!\w)apat|qaytıs|(?<!\w)óldi|óltir|jaralan|jaraqat|marhum|qurban|zorlıq|(?<!\w)urlı|para (?:al|ber)|korrupc|ayıpl|gúdik|jumıstan bosat|narazılıq|miting|suicid', re.I)
     def may_go_alone(self, slug, m):
-        """Only a NEW story, in an allowed section, marked by the checker, without politics in its main lines, and within the daily limit."""
-        c = self.cfg; today = self.io.now().strftime('%Y-%m-%d')
-        # Local news: only from the state's own sites, never with a reader's photo (Alimbek, 29 Dec 2026)
-        if m.get('section') in ('Qaraqalpaqstan', 'Ózbekstan') and (not official(m) or str(m.get('image_url')).startswith('tip:') or self.LOCAL.search(' '.join([str(m.get(k, '')) for k in ('title', 'summary', 'telegram_text')] + m['body']))): return False
-        return (m.get('section') in c.get('auto_sections', []) and str(m.get('auto', '')).strip().lower() == 'yes' and slug not in self.st['stories']
-                and not self.POLITICS.search(re.sub(r'ministrl(?:ik|ig|er)' if m.get('section') in ('Qaraqalpaqstan', 'Ózbekstan') else r'(?!)', '', ' '.join(str(m.get(k, '')) for k in ('title', 'summary', 'telegram_text')), flags=re.I))      # the ministry is often the source of a local story
+        """Only a NEW story, in an allowed section, marked by the checker, and within the daily limit. News from home that can hurt somebody waits for him."""
+        c = self.cfg; today = self.io.now().strftime('%Y-%m-%d'); text = ' '.join([str(m.get(k, '')) for k in ('title', 'summary', 'telegram_text')] + m['body']); lead = ' '.join(str(m.get(k, '')) for k in ('title', 'summary', 'telegram_text'))
+        home = m.get('section') in ('Qaraqalpaqstan', 'Ózbekstan') or self.HOME.search(lead)
+        reader = str(m.get('image_url')).startswith('tip:') or any('t.me/alem24_uz' in str(x.get('link')) for x in m['sources'])      # a reader's word, or the editor's own
+        return (m.get('section') in c.get('auto_sections', []) and str(m.get('auto', '')).strip().lower() == 'yes' and slug not in self.st['stories'] and not reader and not (home and self.RISKY.search(text))
                 and sum(d == today for d in self.st.get('alone', {}).values()) < c.get('auto_daily', 0))
 
     def full(self, n, slug, m):

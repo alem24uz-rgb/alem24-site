@@ -156,7 +156,10 @@ class Buttons(T):
         s.draft(5, 'kongo-ebola', edit=s.mark); s.assertEqual(s.go(**s.AUTO), []); s.assertEqual([x[0] for x in s.f.sent], ['kongo-ebola-card-kr.jpg']); s.assertEqual(s.f.shown, []); s.assertIn('without asking', s.f.said[-1]); s.go(**s.AUTO); s.assertEqual(len(s.f.sent), 1)
     def test_c_not_marked(s): s.draft(5, 'kongo-ebola'); s.go(**s.AUTO); s.assertEqual(s.f.sent, []); s.assertEqual(len(s.f.shown), 1)
     def test_c_politics_section_asks(s): s.draft(5, 'serbiya-saylaw', edit=s.mark); s.go(**s.AUTO); s.assertEqual(s.f.sent, []); s.assertEqual(len(s.f.shown), 1)
-    def test_c_politics_in_other_section_asks(s): s.draft(5, 'serbiya-saylaw', edit=lambda t: s.mark(t).replace('section: "Siyasat"', 'section: "Dúnya"')); s.go(**s.AUTO); s.assertEqual(s.f.sent, []); s.assertEqual(len(s.f.shown), 1)
+    def test_c_politics_goes_alone_when_allowed(s): s.draft(5, 'serbiya-saylaw', edit=s.mark); s.go(**dict(s.AUTO, auto_sections=[*s.AUTO['auto_sections'], 'Siyasat'])); s.assertEqual((len(s.f.sent), len(s.f.shown)), (1, 0))
+    def test_c_risky_news_from_home_asks_in_every_section(s):
+        for more, alone in (('Tashkentte policiya eki adamdı qamaqqa aldı.', 0), ('Tashkentte jańa metro ashıldı.', 1), ('Belgradta policiya eki adamdı qamaqqa aldı.', 1)):
+            s.setUp(); s.draft(5, 'arsenal-kristal-pelas', edit=lambda t: s.mark(re.sub(r'(?m)^summary:.*$', f'summary: "{more}"', t))); s.go(**s.AUTO); s.assertEqual((len(s.f.sent), len(s.f.shown)), (alone, 1 - alone), more)
     def test_c_change_of_old_story_asks(s): s.draft(5, 'kongo-ebola', edit=s.mark); s.go(**s.AUTO); s.draft(6, 'kongo-ebola', edit=lambda t: s.mark(t).replace('14 001', '15 001')); s.go(**s.AUTO); s.assertEqual(len(s.f.sent), 1); s.assertEqual(len(s.f.shown), 1); s.assertNotIn('15 001', open(s.d + '/kongo-ebola/index.html').read())
     def test_c_daily_limit(s): [s.draft(n, k, edit=s.mark) for n, k in ((5, 'kongo-ebola'), (6, 'qitay-joldas'), (7, 'arsenal-kristal-pelas'))]; s.go(**s.AUTO); s.assertEqual(len(s.f.sent), 2); s.assertEqual(len(s.f.shown), 1)
     def test_c_bad_photo(s): s.f.photo = jpg(300, 200); s.draft(5, 'qitay-joldas', edit=s.mark); s.assertEqual(len(s.go(**s.AUTO)), 1); s.assertEqual(s.f.sent, [])
@@ -164,11 +167,11 @@ class Buttons(T):
     def test_c_site_only_goes_to_channel_once(s):
         seed = FULL['seed']; [s.f.files.__setitem__((f'content/stories/{k}.md', seed['commit']), open(f'{S}/{k}.md').read().encode()) for k in seed['post'] + seed['site_only']]
         c = dict(s.AUTO, seed=seed); s.go(**c); n = len(s.f.sent); h = s.draft(9, 'shaxmat-abdusattorov', edit=lambda t: s.mark(t).replace('yarım ball artta', 'bir ball artta')); s.go(**c); s.assertEqual(len(s.f.sent), n); s.tap(f'y:9:{h}'); s.go(**c); s.go(**c); s.assertEqual(len(s.f.sent), n + 1); s.assertIn('бир балл артта', s.f.sent[-1][1])
-    def test_d_official_local_goes_alone(s):
+    def test_d_plain_local_goes_alone(s):
         import story
         A = dict(s.AUTO, auto_sections=[*s.AUTO['auto_sections'], 'Qaraqalpaqstan']); G = 'https://gov.uz/qr/karakalpakstan/news/view/1'
         def f(link, more='', by='Suw xojalıǵı ministrligi'): return lambda t: s.mark(re.sub(r'(?m)^section:.*$', 'section: "Qaraqalpaqstan"', re.sub(r'(?m)^summary:.*$', f'summary: "Nókiste jańa jol ashıldı. {by} xabarladı. {more}"', re.sub(r'https://www\.npr[^"]*', link, t)))).replace('qaytıs', 'x').replace('juqtır', 'x').replace('juqqan', 'x').replace('esellik', 'x').replace('emlew', 'x').replace('epidem', 'x').replace('jaralan', 'x').replace('vakcina', 'x')
-        for n, e_, alone in ((5, f(G), 1), (6, f('https://kknews.uz/kk/1'), 0), (7, f('https://gov.uz.evil.com/1'), 0), (8, f(G, 'Avariya boldı.'), 0), (9, f(G, 'Prezident keldi.'), 0)):
+        for n, e_, alone in ((5, f(G), 1), (6, f('https://kknews.uz/kk/1'), 1), (7, f('https://t.me/alem24_uz'), 0), (8, f(G, 'Avariya boldı.'), 0), (9, f(G, 'Prezident keldi.'), 1)):
             s.setUp(); s.draft(n, 'kongo-ebola', edit=e_); s.go(**A); s.assertEqual((len(s.f.sent), len(s.f.shown)), (alone, 1 - alone), n)
     def test_d_local_story_always_asks_and_gets_district(s):
         import story
