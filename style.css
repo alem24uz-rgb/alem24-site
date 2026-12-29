@@ -82,3 +82,4 @@ nav a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text
 @media(min-width:641px) and (max-width:1200px){.mast nav{max-width:100%}.mast nav ul{overflow-x:auto;scrollbar-width:none}}
 .tip{margin:52px 0 0}.tip+.join{margin-top:0;border-top:0}.latest time.ago{white-space:normal;line-height:1.35}
 .ln{border-bottom:1px solid var(--line);font:14px/1.4 "Libre Franklin",Arial,sans-serif;color:var(--mut)}.ln .w{display:flex;align-items:center;gap:26px;min-height:36px;white-space:nowrap;overflow:hidden}.ln b{color:var(--ink)}@media(max-width:640px){.ln .w{justify-content:space-between;gap:10px}}@media(max-width:350px){.ln{font-size:13px}}
+.seen{display:inline-flex;align-items:center;gap:6px}@media(max-width:640px){.st .cp{display:none}}
