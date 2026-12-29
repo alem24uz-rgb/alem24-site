@@ -379,6 +379,7 @@
   "44": "tramp-tayvan",
   "45": "hynix-yad",
   "46": "texnikum-ariza",
+  "47": "sirt-el-anketa",
   "5": "hizbulla-askeriy-basshisi",
   "6": "kuba-karikom-daldal",
   "7": "serbiya-saylaw",
@@ -606,6 +607,11 @@
    "message": 14,
    "since": "2026-12-28T20:54:30+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "sirt-el-anketa": {
+   "since": "2026-12-29T18:03:25+05:00",
+   "state": "page",
    "tries": 0
   },
   "sudan-efiopiya": {
