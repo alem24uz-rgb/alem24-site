@@ -110,9 +110,9 @@ class Publisher:
         """Only a NEW story, in an allowed section, marked by the checker, without politics in its main lines, and within the daily limit."""
         c = self.cfg; today = self.io.now().strftime('%Y-%m-%d')
         # Local news: only from the state's own sites, never with a reader's photo (Alimbek, 29 Dec 2026)
-        if m.get('section') == 'Qaraqalpaqstan' and (not official(m) or str(m.get('image_url')).startswith('tip:') or self.LOCAL.search(' '.join([str(m.get(k, '')) for k in ('title', 'summary', 'telegram_text')] + m['body']))): return False
+        if m.get('section') in ('Qaraqalpaqstan', 'Ózbekstan') and (not official(m) or str(m.get('image_url')).startswith('tip:') or self.LOCAL.search(' '.join([str(m.get(k, '')) for k in ('title', 'summary', 'telegram_text')] + m['body']))): return False
         return (m.get('section') in c.get('auto_sections', []) and str(m.get('auto', '')).strip().lower() == 'yes' and slug not in self.st['stories']
-                and not self.POLITICS.search(re.sub(r'ministrl(?:ik|ig|er)' if m.get('section') == 'Qaraqalpaqstan' else r'(?!)', '', ' '.join(str(m.get(k, '')) for k in ('title', 'summary', 'telegram_text')), flags=re.I))      # the ministry is often the source of a local story
+                and not self.POLITICS.search(re.sub(r'ministrl(?:ik|ig|er)' if m.get('section') in ('Qaraqalpaqstan', 'Ózbekstan') else r'(?!)', '', ' '.join(str(m.get(k, '')) for k in ('title', 'summary', 'telegram_text')), flags=re.I))      # the ministry is often the source of a local story
                 and sum(d == today for d in self.st.get('alone', {}).values()) < c.get('auto_daily', 0))
 
     def full(self, n, slug, m):
