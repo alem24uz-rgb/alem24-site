@@ -114,6 +114,9 @@
   "facebook": {
    "state": "posted",
    "id": "1654196789813489"
+  },
+  "threads": {
+   "state": "sending"
   }
  }
 }
