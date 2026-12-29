@@ -616,8 +616,10 @@
    "tries": 0
   },
   "sirt-el-anketa": {
+   "cyr": true,
+   "message": 47,
    "since": "2026-12-29T18:03:25+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "sudan-efiopiya": {
