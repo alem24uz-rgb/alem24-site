@@ -464,6 +464,7 @@
   "53": "moxa-soqqi",
   "54": "duman-muzlaq",
   "55": "elektr-talap-2050",
+  "56": "nasiya-qagiydalari",
   "6": "kuba-karikom-daldal",
   "7": "serbiya-saylaw",
   "8": "kashmir-qar",
@@ -670,6 +671,11 @@
    "message": 51,
    "since": "2026-12-29T20:28:34+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "nasiya-qagiydalari": {
+   "since": "2026-12-29T21:01:46+05:00",
+   "state": "page",
    "tries": 0
   },
   "ormuz-minalar": {
