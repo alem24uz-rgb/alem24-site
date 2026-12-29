@@ -390,8 +390,10 @@
    "tries": 0
   },
   "kredit-karta": {
+   "cyr": true,
+   "message": 40,
    "since": "2026-12-29T14:59:07+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "kuba-aqsh-qatnas": {
