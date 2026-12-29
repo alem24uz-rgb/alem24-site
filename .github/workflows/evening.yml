@@ -26,6 +26,10 @@ jobs:
       - run: |
           pip install --quiet pyyaml pillow
           python _tools/video/evening.py plan work -
+          python _tools/video/evening.py ask work "$HOW"
+        env:
+          HOW: ${{ inputs.how }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       - uses: actions/upload-artifact@v4
         with:
           name: plan
@@ -87,13 +91,17 @@ jobs:
         with:
           python-version: "3.12"
       - run: |
-          pip install --quiet pyyaml pillow numpy
+          pip install --quiet pyyaml pillow numpy soundfile faster-whisper
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: '[ "${{ needs.voice.result }}" = success ]'
       - uses: actions/download-artifact@v4
         with:
           path: work
           merge-multiple: true
+      - run: python _tools/video/evening.py his work "$HOW"      # his own voice message, if he sends one
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: python _tools/video/evening.py make work evening.mp4
       - if: env.HOW != 'post'
         run: python _tools/video/evening.py show work evening.mp4
