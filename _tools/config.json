@@ -54,5 +54,6 @@
  "threads_daily": 50,
  "facebook_page": "1617632244756449",
  "youtube": true,
- "youtube_daily": 8
+ "youtube_daily": 8,
+ "reels": true
 }
