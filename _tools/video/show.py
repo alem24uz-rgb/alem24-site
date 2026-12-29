@@ -10,4 +10,6 @@ def bot(method, fields, file=None):
     except Exception as x: raise SystemExit(f'Telegram {method}: {getattr(x, "code", "no connection")}')      # never show the address: it holds the token
 slug, f = sys.argv[1:]; m = film.load(slug)
 who = [x['user']['id'] for x in bot('getChatAdministrators', {'chat_id': cfg['channel']}) if x['status'] == 'creator'][0]
-bot('sendVideo', {'chat_id': who, 'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'caption': f'🎬 Short video: {m["title"]}\n\nThis is only for you. It is not posted anywhere.'}, f); print('sent to the approver')
+link, priv = os.environ.get('YT_LINK'), os.environ.get('YT_PRIVACY')
+note = f'On YouTube: {link}' + ('' if priv == 'public' else '\nOnly people with this link can see it. It is not public.') if link else 'This is only for you. It is not posted anywhere.'
+bot('sendVideo', {'chat_id': who, 'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'caption': f'🎬 Short video: {m["title"]}\n\n{note}'}, f); print('sent to the approver')

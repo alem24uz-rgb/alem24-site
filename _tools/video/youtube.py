@@ -1,0 +1,32 @@
+"""Puts a finished short video on the YouTube channel ÁLEM 24: python3 youtube.py SLUG FILE.mp4 unlisted|public
+Needs YT_CLIENT_SECRET and YT_REFRESH_TOKEN. The answer of the sign-in page and the keys are never printed."""
+import json, os, re, sys, urllib.error, urllib.parse, urllib.request
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
+import film, cyr
+CLIENT = '478804495770-73i79mj4m7tp3qatmbt19388pnne3qhi.apps.googleusercontent.com'      # not a secret
+VOICE = 'Voice: OmniVoice. Built with Higgs Materials licensed from Boson AI USA, Inc., Copyright Boson AI USA, Inc., All Rights Reserved and Meta Llama 3 licensed under the Meta Llama 3 Community License, Copyright Meta Platforms, Inc., All Rights Reserved.'
+def ask(what, url, data=None, head={}, method=None):
+    try: return urllib.request.urlopen(urllib.request.Request(url, data, head, method=method), timeout=600)
+    except urllib.error.HTTPError as x:
+        try: q = json.loads(x.read())['error']; why = q if isinstance(q, str) else ','.join(str(i.get('reason')) for i in q.get('errors', [])) or q.get('status')
+        except Exception: why = ''
+        raise SystemExit(f'YouTube, {what}: error {x.code} {re.sub("[^a-zA-Z_,]", "", str(why))[:80]}') from None
+    except Exception: raise SystemExit(f'YouTube, {what}: no connection') from None
+def body(slug, m, privacy):
+    from story import SECTIONS
+    c = lambda t: cyr.cyr(str(t), cyr.names(m), m.get('cyr')); clean = lambda t: t.replace('<', '').replace('>', ''); title = clean(c(m['title']))
+    tags = list(dict.fromkeys(cyr.cyr(x) for x in [SECTIONS[m['section']][2]] + ([m['district']] if m.get('district') else []) + ['qaraqalpaqsha', 'jańalıqlar']))
+    photo = f'{c(m["image_caption"])}. {m["image_author"]}, {m["image_license"]}' if m.get('image_url') else ''
+    text = '\n\n'.join(x for x in [c(m['summary']), f'{c("Tolıq oqıw")}: https://alem24.uz/kr/{slug}/\nTelegram: https://t.me/alem24_uz', f'{c("Derek")}: ' + ', '.join(x['name'] for x in m['sources']), photo and f'{c("Foto")}: {photo}', VOICE, ' '.join('#' + x for x in tags) + ' #alem24 #Shorts'] if x)
+    return {'snippet': {'title': title[:100], 'description': clean(text), 'tags': tags + ['ÁLEM 24', 'alem24'], 'categoryId': '25'},
+            'status': {'privacyStatus': privacy, 'selfDeclaredMadeForKids': False, 'containsSyntheticMedia': True, 'embeddable': True}}      # the voice is made by a computer: YouTube is told
+def token():
+    f = {'client_id': CLIENT, 'client_secret': os.environ['YT_CLIENT_SECRET'].strip(), 'refresh_token': os.environ['YT_REFRESH_TOKEN'].strip(), 'grant_type': 'refresh_token'}
+    return json.loads(ask('sign-in', 'https://oauth2.googleapis.com/token', urllib.parse.urlencode(f).encode()).read())['access_token']
+def upload(slug, file, privacy):
+    assert privacy in ('unlisted', 'public'); m = film.load(slug); T = {'Authorization': 'Bearer ' + token()}; data = open(file, 'rb').read()
+    r = ask('start', 'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status&notifySubscribers=false', json.dumps(body(slug, m, privacy)).encode(), T | {'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': str(len(data))})
+    v = json.loads(ask('upload', r.headers['Location'], data, T | {'Content-Type': 'video/mp4'}, 'PUT').read()); return v['id'], v['status']['privacyStatus']
+if __name__ == '__main__':
+    slug, f, how = sys.argv[1:]; i, p = upload(slug, f, how); print(f'on YouTube, {p}: https://youtube.com/shorts/{i}')
+    if os.environ.get('GITHUB_OUTPUT'): open(os.environ['GITHUB_OUTPUT'], 'a').write(f'link=https://youtube.com/shorts/{i}\nprivacy={p}\n')
