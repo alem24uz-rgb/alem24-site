@@ -1,0 +1,13 @@
+"""Shows a finished video to Alimbek, only in his private chat with the bot: python3 show.py SLUG FILE.mp4"""
+import json, os, sys, urllib.request, uuid
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
+import film
+T = os.environ['TELEGRAM_BOT_TOKEN']; cfg = json.load(open(film.ROOT + '/_tools/config.json'))
+def bot(method, fields, file=None):
+    b = uuid.uuid4().hex; body = b''.join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in fields.items())
+    if file: body += f'--{b}\r\nContent-Disposition: form-data; name="video"; filename="{os.path.basename(file)}"\r\nContent-Type: video/mp4\r\n\r\n'.encode() + open(file, 'rb').read() + b'\r\n'
+    try: return json.loads(urllib.request.urlopen(urllib.request.Request(f'https://api.telegram.org/bot{T}/{method}', body + f'--{b}--\r\n'.encode(), {'Content-Type': f'multipart/form-data; boundary={b}'}), timeout=180).read())['result']
+    except Exception as x: raise SystemExit(f'Telegram {method}: {getattr(x, "code", "no connection")}')      # never show the address: it holds the token
+slug, f = sys.argv[1:]; m = film.load(slug)
+who = [x['user']['id'] for x in bot('getChatAdministrators', {'chat_id': cfg['channel']}) if x['status'] == 'creator'][0]
+bot('sendVideo', {'chat_id': who, 'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'caption': f'🎬 Short video: {m["title"]}\n\nThis is only for you. It is not posted anywhere.'}, f); print('sent to the approver')
