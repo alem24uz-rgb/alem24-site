@@ -22,7 +22,7 @@
   }
  },
  "jana-jil-dem-alis": {
-  "state": "sending",
+  "state": "done",
   "tries": 1,
   "day": "2026-12-29",
   "facebook": {
@@ -32,7 +32,8 @@
   "threads": {
    "state": "posted",
    "id": "17981803437159591"
-  }
+  },
+  "link": "https://youtube.com/shorts/70rt2n4oQPw"
  },
  "jana-jil-suwiq": {
   "state": "done",
