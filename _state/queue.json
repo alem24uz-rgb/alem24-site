@@ -212,7 +212,7 @@
   }
  },
  "key_day": "2026-12-29",
- "last_post": "2026-12-29T12:36+05:00",
+ "last_post": "2026-12-29T13:27+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -285,7 +285,7 @@
   },
   "fico-moskva": {
    "since": "2026-12-29T13:26:27+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "finlyandiya-raketa": {
