@@ -229,7 +229,8 @@
    "tries": 0
   },
   "kuba-dronlar": {
-   "state": "new",
+   "day": "2026-12-29",
+   "state": "sending",
    "tries": 0
   },
   "kuba-keneste": {
