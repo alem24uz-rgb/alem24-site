@@ -188,8 +188,10 @@
    "tries": 0
   },
   "leverkusen-jay": {
+   "cyr": true,
+   "message": 29,
    "since": "2026-12-29T07:30:40+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "ormuz-minalar": {
