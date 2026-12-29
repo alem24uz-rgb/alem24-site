@@ -380,6 +380,7 @@
   "45": "hynix-yad",
   "46": "texnikum-ariza",
   "47": "sirt-el-anketa",
+  "48": "janilgi-shagim",
   "5": "hizbulla-askeriy-basshisi",
   "6": "kuba-karikom-daldal",
   "7": "serbiya-saylaw",
@@ -477,6 +478,11 @@
    "message": 31,
    "since": "2026-12-29T09:03:49+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "janilgi-shagim": {
+   "since": "2026-12-29T18:03:32+05:00",
+   "state": "page",
    "tries": 0
   },
   "kashmir-qar": {
