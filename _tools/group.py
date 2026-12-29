@@ -1,5 +1,5 @@
 """Posts one channel story every half hour in Janibek's group, from Alimbek's own account (his decision, 29 Dec 2026).
-python3 group.py post | login
+python3 group.py post | login | check
 It does only this: one forward to one group. It reads no chats. Keys: TG_API_ID, TG_API_HASH, TG_SESSION (GitHub secrets that he pasted himself; never print them).
 "stop Janibek": "group": false in config.json. The list of what was sent lives in the branch "videos" (group.json)."""
 import asyncio, base64, datetime as D, io, json, os, sys, time
@@ -28,12 +28,14 @@ def client(session='', listen=False):
     from telethon import TelegramClient
     from telethon.sessions import StringSession
     return TelegramClient(StringSession(session), int(os.environ['TG_API_ID'].strip()), os.environ['TG_API_HASH'].strip(), device_model='ALEM 24 poster', system_version='GitHub', app_version='1.0', receive_updates=listen, flood_sleep_threshold=0, connection_retries=3)
-async def send(message):
+async def send(message=None):
+    """One forward. Without a message it only looks if the login works and if he may write there."""
     c = client(os.environ['TG_SESSION'].strip()); await c.connect()
     try:
         if not await c.is_user_authorized(): raise PermissionError('the login is over')
         g = await c.get_entity(GROUP)
         if g.id != GROUP_ID: raise PermissionError('the name of the group belongs to another group now')
+        if message is None: p = await c.get_permissions(g, 'me'); return 'the login works, he is ' + ('banned there' if p.is_banned else 'in the group') + (', and members may write' if not (g.default_banned_rights and g.default_banned_rights.send_messages) else ', but members may not write')
         r = await c.forward_messages(g, message, '@alem24_uz'); return r.id
     finally: await c.disconnect()
 def post():
@@ -73,4 +75,4 @@ async def login():
         k = bot('sendMessage', {'chat_id': me, 'parse_mode': 'HTML', 'text': '✅ You are in. Tap the key below to copy it, and paste it in the GitHub box TG_SESSION. Give it to nobody: it opens your whole account. This message is deleted in 10 minutes.\n\n<code>' + c.session.save() + '</code>'})['message_id']; print('logged in')
     finally: await c.disconnect()
     time.sleep(600); bot('deleteMessage', {'chat_id': me, 'message_id': k}); print('the key message was deleted')
-if __name__ == '__main__': {'post': post, 'login': lambda: asyncio.run(login())}[sys.argv[1]]()
+if __name__ == '__main__': {'post': post, 'check': lambda: print('Check:', asyncio.run(send())), 'login': lambda: asyncio.run(login())}[sys.argv[1]]()
