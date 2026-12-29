@@ -54,6 +54,19 @@ def ask(w, how):
     text = '\n\n'.join(['Álem 24.'] + [re.sub(r'\b(\d+)[–-](\d+) gradus\b(?!\w)', r'\1 gradustan \2 gradusqa shekem', '\n'.join(xs)) for _, xs in S] + [END.replace('Álem jigirma tórt', 'Álem 24')]); until = '20:50' if how == 'post' else (now() + D.timedelta(minutes=25)).strftime('%H:%M')
     bot('sendMessage', {'chat_id': owner(), 'text': ('🎙 The script for tonight' if how == 'post' else '🎙 A test script, only for you') + f'. Read all of it aloud and send it here as one voice message before {until}. Read every line, in this order, with a short stop between the lines.\nIf you send nothing, the computer voice reads it.'})
     bot('sendMessage', {'chat_id': owner(), 'text': text}); j['asked'] = int(time.time()); json.dump(j, open(f, 'w')); print('the script was sent')
+def kept(w, order, cutter):
+    """No new voice message: a recording that he made earlier the same day, with its own stories, goes before the computer voice (_state/voice.json)."""
+    import urllib.request
+    from show import T, bot, owner
+    f = ROOT + '/_state/voice.json'; j = json.load(open(w + '/evening.json')); k = json.load(open(f)) if os.path.exists(f) else {}
+    if k.get('day') != j['day']: print('the copied voice'); return
+    A = [film.load(s) for s in k['slugs']]; L = [say(x) for _, xs in script(A[:k['full']], A[k['full']:], D.datetime.strptime(k['day'], '%Y-%m-%d')) for x in xs]; n = len(L); L += [BRAND, say(END)]; order = [n, *range(n), n + 1]
+    try:
+        g = bot('getFile', {'file_id': k['id']}); open('/tmp/voice.in', 'wb').write(urllib.request.urlopen(f'https://api.telegram.org/file/bot{T}/{g["file_path"]}', timeout=120).read()); os.makedirs('/tmp/hisown', exist_ok=True); bad = cutter.split('/tmp/voice.in', [L[i] for i in order], '/tmp/hisown')
+    except (Exception, SystemExit) as x: bad = type(x).__name__
+    if bad: print('the copied voice; the earlier recording did not work:', bad); return
+    for q, i in enumerate(order): os.replace(f'/tmp/hisown/s{q}.wav', f'{w}/s{i}.wav')
+    j.update(slugs=k['slugs'], full=k['full'], his=True); json.dump(j, open(w + '/evening.json', 'w')); json.dump(L, open(w + '/lines.json', 'w'), ensure_ascii=False); print('his earlier recording of today')
 def his(w, how):
     """Waits for his voice message and cuts it into sentences. The copied voice stays where it is if nothing good comes."""
     import base64, his as cutter, urllib.request
@@ -72,7 +85,7 @@ def his(w, how):
                 for k, i in enumerate(order): os.replace(f'/tmp/hisown/s{k}.wav', f'{w}/s{i}.wav')
                 j['his'] = True; json.dump(j, open(f, 'w')); tell('✅ Your voice is good. The video will have your real voice.'); print('his real voice'); return
             print('not used:', bad); tell(f'⚠️ I could not use this voice message: {bad}.' + (' Please read all of it once more and send it.' if time.time() < end - 120 else ' The computer voice will read it.'))
-        if time.time() > end: print('the copied voice'); return
+        if time.time() > end: kept(w, order, cutter) if how == 'post' else print('the copied voice'); return
         time.sleep(20)
 def make(w, out):
     p = lambda f: f'{w}/{f}'; j = json.load(open(p('evening.json'))); t = D.datetime.strptime(j['day'], '%Y-%m-%d'); all_ = [film.load(s) for s in j['slugs']]; full, quick = all_[:j['full']], all_[j['full']:]; S = script(full, quick, t); L = [x for _, xs in S for x in xs]
