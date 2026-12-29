@@ -326,6 +326,7 @@
   "40": "kredit-karta",
   "41": "pensiya-qagazsiz",
   "42": "kuba-dronlar",
+  "43": "arqa-aral",
   "5": "hizbulla-askeriy-basshisi",
   "6": "kuba-karikom-daldal",
   "7": "serbiya-saylaw",
@@ -339,6 +340,11 @@
    "message": 24,
    "since": "2026-12-29T01:38:06+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "arqa-aral": {
+   "since": "2026-12-29T15:33:02+05:00",
+   "state": "page",
    "tries": 0
   },
   "artemis-raketa": {
