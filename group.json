@@ -1,8 +1,9 @@
 {
  "sent": {
   "texnikum-ariza": {
-   "state": "sending",
-   "at": "2026-12-29 18:31"
+   "state": "done",
+   "at": "2026-12-29 18:31",
+   "message": 235808
   }
  },
  "last": 1798551071
