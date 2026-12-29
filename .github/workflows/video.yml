@@ -1,26 +1,48 @@
 name: Make a short video
 on:
+  schedule:      # eight times a day, 7:41 to 21:41 in Nókis
+    - cron: "41 2,4,6,8,10,12,14,16 * * *"
   workflow_dispatch:
     inputs:
       slug:
-        description: The address of the story, for example jana-jil-suwiq
-        required: true
+        description: The address of the story, for example jana-jil-suwiq. Empty means the computer chooses and posts it
+        required: false
       youtube:
         description: Also put it on YouTube
         type: choice
         options: ["no", unlisted, public]
         default: "no"
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: video
   cancel-in-progress: false
 jobs:
+  pick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      slug: ${{ inputs.slug || steps.p.outputs.slug }}
+      how: ${{ inputs.slug && inputs.youtube || 'public' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: p
+        if: ${{ !inputs.slug }}
+        run: |
+          pip install --quiet pyyaml pillow
+          python _tools/video/choose.py pick
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
   video:
+    needs: pick
+    if: needs.pick.outputs.slug != ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      SLUG: ${{ inputs.slug }}
+      SLUG: ${{ needs.pick.outputs.slug }}
+      HOW: ${{ needs.pick.outputs.how }}
       HF_HOME: ${{ github.workspace }}/../hf
     steps:
       - run: '[[ "$SLUG" =~ ^[a-z0-9-]{3,60}$ ]]'
@@ -46,18 +68,31 @@ jobs:
           python _tools/video/film.py make "$SLUG" work "$SLUG.mp4"
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.slug }}
-          path: ${{ inputs.slug }}.mp4
+          name: ${{ env.SLUG }}
+          path: ${{ env.SLUG }}.mp4
           retention-days: 7
+      - if: env.HOW == 'public'      # saved BEFORE the upload, so a video can never go out twice
+        run: python _tools/video/choose.py sending "$SLUG"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - id: yt
-        if: inputs.youtube == 'unlisted' || inputs.youtube == 'public'
+        if: env.HOW == 'unlisted' || env.HOW == 'public'
         run: python _tools/video/youtube.py "$SLUG" "$SLUG.mp4" "$HOW"
         env:
-          HOW: ${{ inputs.youtube }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      - if: env.HOW == 'public'
+        run: python _tools/video/choose.py done "$SLUG" "$LINK"
+        env:
+          LINK: ${{ steps.yt.outputs.link }}
+          GITHUB_TOKEN: ${{ github.token }}
       - run: python _tools/video/show.py "$SLUG" "$SLUG.mp4"
         env:
           YT_LINK: ${{ steps.yt.outputs.link }}
           YT_PRIVACY: ${{ steps.yt.outputs.privacy }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      - if: failure()
+        run: python _tools/video/show.py "$SLUG" -
+        env:
+          FAILED: "1"
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
