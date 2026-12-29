@@ -70,5 +70,9 @@
    "state": "posted",
    "id": "18101778149676494"
   }
+ },
+ "kredit-karta": {
+  "state": "making",
+  "tries": 1
  }
 }
