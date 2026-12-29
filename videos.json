@@ -72,8 +72,9 @@
   }
  },
  "kredit-karta": {
-  "state": "sending",
+  "state": "done",
   "tries": 1,
-  "day": "2026-12-29"
+  "day": "2026-12-29",
+  "link": "https://youtube.com/shorts/h9Wbf1oCIKA"
  }
 }
