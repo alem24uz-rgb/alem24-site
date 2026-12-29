@@ -15,6 +15,7 @@ FREE = re.compile(r'^(CC0( 1\.0)?|CC BY(-SA)? [1-4]\.0|Public domain)$', re.I)
 TIP = re.compile(r'tip:(\d{4}-\d\d-\d\d-[0-9a-f]{8})/([1-3])')      # a photo that a reader sent to the news bot and allowed us to publish
 OFFICIAL = re.compile(r'https://(?:[\w-]+\.)*(?:gov\.uz|president\.uz|lex\.uz|cbu\.uz|stat\.uz|qrstat\.uz|meteo\.uz|fvv\.uz|minenergy\.uz)(?:/|$)|https://t\.me/(?:s/)?QResMinistrlerKenesi(?:/|$)', re.I)      # the state's own sites. Not here: the police channel and news sites
 def official(m): return bool(m.get('sources')) and any(OFFICIAL.match(str(x.get('link'))) for x in m['sources'])
+NOMAP = re.compile(r'karta(?:sı|da|$|\b)|(?<![a-z])maps?(?![a-z])|(?<![a-z])karte', re.I)      # Alimbek, 29 Dec 2026: a map of Karakalpakstan is politically sensitive
 READER = ('ÁLEM 24 oqırmanı', 'Ruqsat penen')
 RESERVED = {'ozbekstan', 'qupiyaliq', 'dunya', 'siyasat', 'ekonomika', 'sport', 'ilim', 'qaraqalpaqstan', 'orta-aziya', 'densawliq', 'paydali', 'biz-haqqimizda', 'juwmaq', 'img', 'fonts', 'tema', 'keyin-oqiw', 'kr'}
 def tag_slug(t):
@@ -54,6 +55,7 @@ def problems(slug, m):
         if not s('image_url').startswith('https://'): out.append('photo link is not https')
         for k in ('image_caption', 'image_author', 'image_license_link'):
             if not s(k): out.append(f'{k} is empty')
+        if NOMAP.search(s('image_caption') + ' ' + s('image_url')) and (local or re.search(r'karakalpak|qaraqalpaq|qoraqalpo', s('image_caption') + s('image_url'), re.I)): out.append('no maps of Karakalpakstan or its districts: use a photo that fits the topic, or no picture')
         if not FREE.match(s('image_license')): out.append('photo licence is not on the free list')
     if re.search(r'[<>]|https?://', s('title') + s('telegram_text')): out.append('link or code in the title or Telegram text')
     if 'ÚLGI' in s('title') + s('summary') + ' '.join(m['body']): out.append('this is a sample')
