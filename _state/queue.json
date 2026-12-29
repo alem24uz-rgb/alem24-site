@@ -363,7 +363,8 @@
   },
   "medicina-shtab": {
    "day": "2026-12-29",
-   "state": "sending",
+   "id": "17921830452576822",
+   "state": "posted",
    "tries": 0
   }
  },
