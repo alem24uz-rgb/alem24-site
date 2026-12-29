@@ -227,7 +227,7 @@
   }
  },
  "key_day": "2026-12-29",
- "last_post": "2026-12-29T13:27+05:00",
+ "last_post": "2026-12-29T13:31+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -429,7 +429,7 @@
   },
   "qitay-bajlari": {
    "since": "2026-12-29T13:30:04+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "qitay-joldas": {
