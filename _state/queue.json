@@ -152,7 +152,7 @@
   }
  },
  "key_day": "2026-12-29",
- "last_post": "2026-12-29T09:23+05:00",
+ "last_post": "2026-12-29T09:36+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -241,7 +241,7 @@
   },
   "iran-soylesiw": {
    "since": "2026-12-29T09:34:40+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "jana-jil-suwiq": {
