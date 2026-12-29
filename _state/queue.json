@@ -147,6 +147,7 @@
   "28": "shaxmat-abdusattorov",
   "29": "no story",
   "3": "before launch",
+  "30": "medicina-shtab",
   "31": "jana-jil-suwiq",
   "4": "before launch",
   "5": "hizbulla-askeriy-basshisi",
@@ -262,6 +263,11 @@
    "message": 29,
    "since": "2026-12-29T07:30:40+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "medicina-shtab": {
+   "since": "2026-12-29T09:07:35+05:00",
+   "state": "page",
    "tries": 0
   },
   "ormuz-minalar": {
