@@ -516,8 +516,10 @@
    "tries": 0
   },
   "elektr-talap-2050": {
+   "cyr": true,
+   "message": 54,
    "since": "2026-12-29T21:01:38+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "fico-moskva": {
