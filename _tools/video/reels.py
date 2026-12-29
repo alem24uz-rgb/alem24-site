@@ -17,6 +17,21 @@ def push(url, file, token):
     except urllib.error.HTTPError as x: raise RuntimeError(f'the file was not taken, error {x.code}') from None
     except Exception: raise RuntimeError('the file was not sent') from None
     if not q.get('success'): raise RuntimeError('the file was not taken')
+BOX = 'https://alem24-xabar.alem24-uz.workers.dev/video/'      # our own small program shows the file from the shelf as a video
+def shelf(file=None):
+    """Puts the video on a shelf of the repository for some minutes (a file of the release "video-box") and gives its address. Without a file: the shelf is emptied."""
+    repo, head = os.environ['GITHUB_REPOSITORY'], {'Authorization': 'Bearer ' + os.environ['GITHUB_TOKEN'], 'Accept': 'application/vnd.github+json'}
+    b = choose.api('releases/tags/video-box') or choose.api('releases', {'tag_name': 'video-box', 'target_commitish': 'main', 'name': 'Box for videos', 'body': 'A video lies here for some minutes while Threads takes it.', 'prerelease': True, 'make_latest': 'false'}, 'POST')
+    for a in b.get('assets', []): urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/repos/{repo}/releases/assets/{a["id"]}', None, head, method='DELETE'), timeout=60).close()
+    if not file: return
+    name = f'v{int(time.time())}.mp4'; urllib.request.urlopen(urllib.request.Request(f'https://uploads.github.com/repos/{repo}/releases/{b["id"]}/assets?name={name}', open(file, 'rb').read(), head | {'Content-Type': 'video/mp4'}), timeout=300).close()
+    for _ in range(10):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(BOX + name, headers={'User-Agent': 'ALEM24-publisher/1.0', 'Range': 'bytes=0-99'}), timeout=60) as r:
+                if r.headers.get_content_type() == 'video/mp4' and b'ftyp' in r.read(100): return BOX + name
+        except urllib.error.URLError: pass
+        time.sleep(3)
+    raise RuntimeError('the video has no address')
 def wait(ask, field, what, n=60):
     for _ in range(n):
         s = ask()[field]
@@ -31,8 +46,7 @@ def make(io, net, file, text, seen):
         wait(lambda: call(f'{q["id"]}?fields=status_code'), 'status_code', 'Instagram'); return q['id']
     if net == 'facebook':
         t = call(f'{io.page}?fields=access_token')['access_token']; q = call(f'{io.page}/video_reels', {'upload_phase': 'start'}, t); push(q['upload_url'], file, t); return q['video_id'], t, text
-    t = io.th_key(); url = call(f'{seen["instagram"]["id"]}?fields=media_url')['media_url'] if seen.get('instagram', {}).get('id') else None      # Threads takes only an address: the video that is already on Instagram
-    if not url: raise RuntimeError('there is no address of the video')
+    t = io.th_key(); url = shelf(file)      # Threads takes only an address, and not the address of Instagram
     n = call('me/threads', {'media_type': 'VIDEO', 'video_url': url, 'text': text}, t, TH)['id']; wait(lambda: call(f'{n}?fields=status', None, t, TH), 'status', 'Threads'); return n
 def publish(io, net, made):
     if net == 'instagram': return io.ig_publish(made)
@@ -56,4 +70,7 @@ def go(slug, file, io, tell):
         v, sha = choose.read(); v[slug][net] = r; choose.save(v, sha, f'{slug}: {net} {r["state"]}')
 if __name__ == '__main__':
     slug, f = sys.argv[1:]; subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', f, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-movflags', '+faststart', 'reel.mp4'], check=True); out = open('reels.txt', 'a')
-    go(slug, 'reel.mp4', Net(), lambda t: (print(t), out.write(t + '\n'), out.flush()))
+    say = lambda t: (print(t), out.write(t + '\n'), out.flush())
+    go(slug, 'reel.mp4', Net(), say)
+    try: shelf()
+    except Exception as e: print('the shelf was not emptied:', type(e).__name__)
