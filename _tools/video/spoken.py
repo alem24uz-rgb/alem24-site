@@ -28,6 +28,7 @@ def spoken(t):
     t = re.sub(r'\b([IVX]{1,4})\b(?= [a-zıáǵńóú])', lambda m: order({'I': 1, 'II': 2, 'III': 3, 'IV': 4, 'V': 5, 'VI': 6, 'VII': 7, 'VIII': 8, 'IX': 9, 'X': 10}.get(m[1], 0)) if m[1] in ('II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX') else m[0], t)
     t = re.sub(r'\b(\d{1,2}):(\d\d)\b', lambda m: words(m[1]) + ('' if m[2] == '00' else ' ' + words(m[2])), t)
     t = re.sub(r'\b(\d+)[–-](\d+)-(?=[a-zıáǵńóú])', lambda m: f'{order(m[1])} hám {order(m[2])} ', t)
+    t = re.sub(r'\b(\d+)[–-](\d+) gradus\b(?!\w)', lambda m: f'{words(m[1])} gradustan {words(m[2])} gradusqa shekem', t)      # 10-15 gradus
     t = re.sub(r'\b(\d+)[–-](\d+)\b', lambda m: f'{words(m[1])} {words(m[2])}', t)
     t = re.sub(r'\b(\d+),(\d+)\b', lambda m: part(m[1], m[2]), t)
     t = re.sub(r'\b(\d+)-(?=[a-zıáǵńóú])', lambda m: order(m[1]) + ' ', t)

@@ -44,6 +44,7 @@ def make(io, net, file, text, seen):
     if net == 'instagram':
         q = call(f'{io.ig}/media', {'media_type': 'REELS', 'upload_type': 'resumable', 'caption': text, 'thumb_offset': 4000}); push(q['uri'], file, os.environ['META_PAGE_TOKEN'])
         wait(lambda: call(f'{q["id"]}?fields=status_code'), 'status_code', 'Instagram'); return q['id']
+    if net == 'facebook' and film.dur(file) > 88: return shelf(file), call(f'{io.page}?fields=access_token')['access_token'], text, 'long'      # a Reel on Facebook may last 90 seconds; a longer one goes there as an ordinary video
     if net == 'facebook':
         t = call(f'{io.page}?fields=access_token')['access_token']; q = call(f'{io.page}/video_reels', {'upload_phase': 'start'}, t); push(q['upload_url'], file, t); return q['video_id'], t, text
     t = io.th_key(); url = shelf(file)      # Threads takes only an address, and not the address of Instagram
@@ -51,17 +52,25 @@ def make(io, net, file, text, seen):
 def publish(io, net, made):
     if net == 'instagram': return io.ig_publish(made)
     if net == 'threads': t = io.th_key(); return call('me/threads_publish', {'creation_id': made}, t, TH)['id']
+    if len(made) == 4:
+        v = call(f'{io.page}/videos', {'file_url': made[0], 'description': made[2]}, made[1])['id']
+        for _ in range(40):      # Facebook takes the file from the shelf first; then the shelf may be emptied
+            try:
+                if call(f'{v}?fields=status', None, made[1])['status'].get('video_status') != 'processing' and _ > 2: break
+            except Exception: pass
+            time.sleep(6)
+        return v
     v, t, text = made; call(f'{io.page}/video_reels', {'upload_phase': 'finish', 'video_id': v, 'video_state': 'PUBLISHED', 'description': text}, t); return v
 def words(slug, m, net):
     if net == 'threads':
         t = social.short(slug, m); long = t.rsplit('\n\n', 1); long = f'{long[0]}\n\n{cyr.cyr(NOTE)}\n\n{long[1]}'; return long if len(long) <= 495 else t.rsplit('\n\n', 1)[0].split('\n\n')[0] + f'\n\n{cyr.cyr(NOTE)}\n\n' + t.rsplit('\n\n', 1)[1]
     a, b = social.caption(slug, m, net).rsplit('\n\n', 1); return f'{a}\n\n{cyr.cyr(NOTE)}\n\n{b}'
-def go(slug, file, io, tell):
-    m = film.load(slug)
+def go(slug, file, io, tell, text=None):
+    m = None if text else film.load(slug)
     for net in ('instagram', 'facebook', 'threads'):
         v, sha = choose.read(); x = v.setdefault(slug, {}); name = NETS[net]
         if cfg.get('reels') is not True or cfg.get(net) is not True or x.get(net): continue
-        try: made = make(io, net, file, words(slug, m, net), x)
+        try: made = make(io, net, file, text[net] if text else words(slug, m, net), x)
         except Exception as e: tell(f'{name}: not posted ({e})' if isinstance(e, (No, RuntimeError)) else f'{name}: not posted ({type(e).__name__})'); continue
         v, sha = choose.read(); r = v.setdefault(slug, {}).setdefault(net, {'state': 'sending'}); choose.save(v, sha, f'{slug}: {net} sending')
         try: i = publish(io, net, made); r.update(state='posted', id=i); tell(f'{name}: posted')

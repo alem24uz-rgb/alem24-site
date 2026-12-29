@@ -20,7 +20,7 @@ def save(v, sha, say):      # GitHub refuses the change if somebody else changed
 def best(stories, queue, seen, now, daily):
     """Karakalpakstan and Uzbekistan first, then the newest. Only stories of the last 24 hours that are in the channel and have a photo."""
     day = now.strftime('%Y-%m-%d')
-    if sum(x.get('day') == day and x['state'] in ('sending', 'done') for x in seen.values()) >= daily: return None
+    if sum(x.get('day') == day and x['state'] in ('sending', 'done') for k, x in seen.items() if not k.startswith('evening-')) >= daily: return None
     ok = []
     for m in stories:
         x = seen.get(m['slug'], {}); at = D.datetime.strptime(str(m['date'])[:16], '%Y-%m-%d %H:%M').replace(tzinfo=TZ)

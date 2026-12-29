@@ -12,20 +12,23 @@ def ask(what, url, data=None, head={}, method=None):
         except Exception: why = ''
         raise SystemExit(f'YouTube, {what}: error {x.code} {re.sub("[^a-zA-Z_,]", "", str(why))[:80]}') from None
     except Exception: raise SystemExit(f'YouTube, {what}: no connection') from None
-def body(slug, m, privacy):
+def body(slug, m):
     from story import SECTIONS
     c = lambda t: cyr.cyr(str(t), cyr.names(m), m.get('cyr')); clean = lambda t: t.replace('<', '').replace('>', ''); title = clean(c(m['title']))
     tags = list(dict.fromkeys(cyr.cyr(x) for x in [SECTIONS[m['section']][2]] + ([m['district']] if m.get('district') else []) + ['qaraqalpaqsha', 'jańalıqlar']))
     photo = f'{c(m["image_caption"])}. {m["image_author"]}, {m["image_license"]}' if m.get('image_url') else ''
     text = '\n\n'.join(x for x in [c(m['summary']), f'{c("Tolıq oqıw")}: https://alem24.uz/kr/{slug}/\nTelegram: https://t.me/alem24_uz', f'{c("Derek")}: ' + ', '.join(x['name'] for x in m['sources']), photo and f'{c("Foto")}: {photo}', VOICE, ' '.join('#' + x for x in tags) + ' #alem24 #Shorts'] if x)
-    return {'snippet': {'title': title[:100], 'description': clean(text), 'tags': tags + ['ÁLEM 24', 'alem24'], 'categoryId': '25'},
-            'status': {'privacyStatus': privacy, 'selfDeclaredMadeForKids': False, 'containsSyntheticMedia': True, 'embeddable': True}}      # the voice is made by a computer: YouTube is told
+    return fields(title, clean(text), tags)
+def fields(title, text, tags):
+    return {'snippet': {'title': title[:100], 'description': text, 'tags': tags + ['ÁLEM 24', 'alem24'], 'categoryId': '25'},
+            'status': { 'selfDeclaredMadeForKids': False, 'containsSyntheticMedia': True, 'embeddable': True}}      # the voice is made by a computer: YouTube is told
 def token():
     f = {'client_id': CLIENT, 'client_secret': os.environ['YT_CLIENT_SECRET'].strip(), 'refresh_token': os.environ['YT_REFRESH_TOKEN'].strip(), 'grant_type': 'refresh_token'}
     return json.loads(ask('sign-in', 'https://oauth2.googleapis.com/token', urllib.parse.urlencode(f).encode()).read())['access_token']
-def upload(slug, file, privacy):
-    assert privacy in ('unlisted', 'public'); m = film.load(slug); T = {'Authorization': 'Bearer ' + token()}; data = open(file, 'rb').read()
-    r = ask('start', 'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status&notifySubscribers=false', json.dumps(body(slug, m, privacy)).encode(), T | {'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': str(len(data))})
+def upload(slug, file, privacy): return send(body(slug, film.load(slug)), file, privacy)
+def send(what, file, privacy):
+    assert privacy in ('unlisted', 'public'); what['status']['privacyStatus'] = privacy; T = {'Authorization': 'Bearer ' + token()}; data = open(file, 'rb').read()
+    r = ask('start', 'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status&notifySubscribers=false', json.dumps(what).encode(), T | {'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': str(len(data))})
     v = json.loads(ask('upload', r.headers['Location'], data, T | {'Content-Type': 'video/mp4'}, 'PUT').read()); return v['id'], v['status']['privacyStatus']
 if __name__ == '__main__':
     slug, f, how = sys.argv[1:]

@@ -1,0 +1,87 @@
+"""The evening video "Kún juwmaǵı" (Alimbek, 29 Dec 2026): eight stories of the day in his own voice, every day at 21:00, by itself.
+python3 evening.py make WORK OUT.mp4 REF.wav | show WORK OUT.mp4 | post WORK OUT.mp4
+Karakalpakstan first, then Uzbekistan, then the world. Three stories in full, five as one line. Only stories that were approved and are in the channel.
+His voice (REF.wav) comes from the private repository and is used only for ÁLEM 24. It must never be put into this public repository."""
+import datetime as D, html, json, os, re, subprocess, sys, time
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
+import choose, cyr, film, spoken
+from film import ROOT, TRIM, dur, run
+SAID = 'Arqa aymaqlarda túnde on gradustan on bes gradusqa shekem suwıq boladı. Ayırım jerlerde duman túsip, jollar muzlawı múmkin.'      # what he says in REF.wav
+MONTH = 'yanvar fevral mart aprel may iyun iyul avgust sentyabr oktyabr noyabr dekabr'.split(); FULL, ALL, LEAST = 3, 8, 5
+NAME, BRAND, END, QUICK = 'Kún juwmaǵı', 'Álem jigirma tórt.', 'Qalǵan jańalıqlar Álem jigirma tórt saytında.', 'Endi qısqasha.'
+JOIN = [(r'(\S+) ushırıw maydanshasına', r'\1, ushırıwmaydanshasına')]      # words that belong together: the voice must not stop between them
+now = lambda: D.datetime.now(choose.TZ)
+key = lambda t: 'evening-' + t.strftime('%Y-%m-%d')
+def about(m): return {x[:4] for x in re.findall(r'\b[A-ZÁǴÍŃÓÚ][a-zıáǵńóú]{3,}', m['title'])} - {'Jańa', 'Qara', 'Ózbe', 'Álem'}      # the names in a title: they show when two stories tell the same thing
+def pick(stories, queue, t):
+    """The stories in full and the short ones. First those with a photo, the newest first, and never two about the same place."""
+    ok = [m for m in stories if queue.get(m['slug'], {}).get('state') == 'posted' and m.get('status') == 'approved' and D.timedelta(0) <= t - D.datetime.strptime(str(m['date'])[:16], '%Y-%m-%d %H:%M').replace(tzinfo=choose.TZ) <= D.timedelta(hours=24)]
+    ok.sort(key=lambda m: (bool(m.get('image_url')), str(m['date'])), reverse=True); out, seen, n = [], set(), {}
+    def take(sections, most, each):
+        for m in ok:
+            s = m['section']
+            if most <= 0 or len(out) >= ALL: return
+            if m in out or (s in home if sections == 'world' else s != sections) or about(m) & seen or n.get(s, 0) >= each: continue
+            out.append(m); seen.update(about(m)); n[s] = n.get(s, 0) + 1; most -= 1
+    home = ('Qaraqalpaqstan', 'Ózbekstan')
+    take(home[0], 1, 9); take(home[1], 1, 9); take('world', FULL - len(out), 1); full = out[:]
+    take(home[0], 2, 9); take(home[1], 2, 9)
+    for each in (1, 2, 3): take('world', ALL, each)
+    return full, [m for m in out if m not in full]
+def script(full, quick, t):
+    """What is said, scene by scene: (story, its sentences)."""
+    day = f'{t.day}-{MONTH[t.month - 1]}'; card = {'slug': '-', 'title': NAME, 'section': day, 'date': t.strftime('%Y-%m-%d %H:%M'), 'summary': '', 'sources': []}
+    out = [(card, [f'Assalawma áleykum! Búgin {day}.', 'Kúnniń tiykarǵı jańalıqları.'])] + [(m, spoken.lines(m, 3)) for m in full]
+    return out + [(m, [(QUICK + ' ' if k == 0 else '') + m['title'].rstrip('.') + '.']) for k, m in enumerate(quick)]
+def say(x):
+    x = spoken.spoken(x)
+    for a, b in JOIN: x = re.sub(a, b, x)
+    return x
+def make(w, out, ref):
+    t = now(); os.makedirs(w, exist_ok=True); p = lambda f: f'{w}/{f}'
+    full, quick = pick([film.load(f[:-3]) for f in os.listdir(ROOT + '/_stories') if f.endswith('.md')], json.load(open(ROOT + '/_state/queue.json'))['stories'], t)
+    if len(full + quick) < LEAST: raise SystemExit('Too few stories for the evening video')
+    S = script(full, quick, t); json.dump({'day': t.strftime('%Y-%m-%d'), 'slugs': [m['slug'] for m in full + quick]}, open(p('evening.json'), 'w'))
+    L = [say(x) for _, xs in S for x in xs]; print(*L, sep='\n', flush=True); json.dump(L, open(p('lines.json'), 'w'), ensure_ascii=False, indent=1)
+    if not os.path.exists(p(f's{len(L) + 1}.wav')): import voice; voice.speak(L + [BRAND, say(END)], w, ref, SAID, 20, (7, 42, 99, 5), True)
+    n = len(L); cut = lambda a, b: run('-i', p(a), '-af', TRIM, '-ar', '48000', '-ac', '1', p(b)); cut(f's{n}.wav', 'vb.wav'); cut(f's{n + 1}.wav', 've.wav')
+    subprocess.run([sys.executable, film.HERE + '/music.py'], cwd=w, check=True); ni, no = round(max(2.4, 1.05 + dur(p('vb.wav')) + .2) * film.FPS), round(max(3.4, .35 + dur(p('ve.wav')) + .9) * film.FPS); film.brand(w, ni, no)
+    A = at = ni / film.FPS; k = 0; V = [(p('vb.wav'), 1.0, 1.25)]; files = ['i.mp4']
+    for j, (m, xs) in enumerate(S):
+        N, cues = film.scene(m, xs, [p(f's{k + i}.wav') for i in range(len(xs))], w, f'n{j}-', j == 0); V += [(p(f'n{j}-a{i}.wav'), at + a + .05, 1.2) for i, (a, _) in enumerate(cues)]; k += len(xs); at += N / film.FPS; files.append(f'n{j}-m.mp4')
+    open(p('l.txt'), 'w').write(''.join(f'file {f}\n' for f in files + ['o.mp4'])); run('-f', 'concat', '-i', p('l.txt'), '-c', 'copy', p('v.mp4')); E = at + no / film.FPS
+    md = 'serious' if any(film.mood(m) == 'serious' for m in full + quick[-1:]) else 'calm'; film.sound(w, V + [(p('ve.wav'), at + .35, 1.3)], A, at, E, md, out); print(f'{E:.0f} seconds, {md} music, {os.path.getsize(out) / 1e6:.0f} MB')
+def texts(day, S):
+    """What stands under the video: Telegram with links, the other places in Cyrillic."""
+    import reels
+    d = f'{int(day[8:])}-{MONTH[int(day[5:7]) - 1]}'; head = f'{NAME}: {d}'; T = [cyr.cyr(m['title'], cyr.names(m), m.get('cyr')) for m in S]; tail = 'https://alem24.uz/kr/'; note = cyr.cyr(reels.NOTE)
+    tg = f'🎬 <b>{head}</b>\n\n' + '\n'.join(f'• <a href="https://alem24.uz/{m["slug"]}/">{html.escape(m["title"], quote=False)}</a>' for m in S) + '\n\n@alem24_uz'
+    long = f'{cyr.cyr(head)}\n\n' + '\n'.join('• ' + x for x in T) + '\n\n{}\n\n' + note + '\n\n#қарақалпақша #жаңалықлар #alem24'; th = cyr.cyr(head) + '\n'
+    for x in T:
+        if len(th) + len(x) + 3 + len(note) + len(tail) + 6 <= 490: th += '\n• ' + x
+    return tg, {'instagram': long.format('Толығырақ: alem24.uz'), 'facebook': long.format('Толығырақ: ' + tail), 'threads': f'{th}\n\n{note}\n\n{tail}'}, cyr.cyr(head), long.format('Толық оқыў: ' + tail)
+def post(w, out, only_me):
+    import reels, youtube
+    j = json.load(open(w + '/evening.json')); S = [film.load(s) for s in j['slugs']]; tg, text, title, about_ = texts(j['day'], S); cfg = json.load(open(ROOT + '/_tools/config.json')); T = {'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'parse_mode': 'HTML'}
+    from show import bot, owner
+    if only_me: bot('sendVideo', T | {'chat_id': owner(), 'caption': '👀 Only for you, it is not posted anywhere.\n\n' + tg}, out); print('sent to the approver'); return
+    if any(m.get('status') != 'approved' for m in S) or cfg.get('live') is not True or cfg.get('evening') is not True or j['day'] != now().strftime('%Y-%m-%d'): print('The evening video is switched off, or a story was taken back'); return
+    k = 'evening-' + j['day']; v, sha = choose.read()
+    if k in v: raise SystemExit('The evening video of this day was already sent. It is never sent twice.')
+    v[k] = {'state': 'sending', 'day': j['day']}; choose.save(v, sha, f'{k}: sending'); said = []; tell = lambda x: (print(x), said.append(x))      # saved BEFORE it is posted
+    r = bot('sendVideo', T | {'chat_id': cfg['channel'], 'caption': tg}, out); v, sha = choose.read(); v[k].update(state='done', message=r['message_id']); choose.save(v, sha, f'{k}: done'); tell(f'Telegram: https://t.me/alem24_uz/{r["message_id"]}')
+    if cfg.get('youtube') is True:
+        try: i, _ = youtube.send(youtube.fields(title + ' | ÁLEM 24', about_ + '\n\n' + youtube.VOICE, ['қарақалпақша', 'жаңалықлар']), out, 'public'); tell(f'YouTube: https://youtube.com/watch?v={i}')
+        except SystemExit as x: tell(f'⚠️ {x}. Tell Claude, please.')
+    if cfg.get('reels') is True:
+        run('-i', out, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-movflags', '+faststart', w + '/reel.mp4'); reels.go(k, w + '/reel.mp4', reels.Net(), tell, text)
+        try: reels.shelf()
+        except Exception as e: print('the shelf was not emptied:', type(e).__name__)
+    bot('sendMessage', {'chat_id': owner(), 'text': '🎬 The evening video is out.\n' + '\n'.join(said)})
+if __name__ == '__main__':
+    do, w, out = sys.argv[1:4]
+    if do == 'make': make(w, out, sys.argv[4])
+    elif do in ('show', 'post'): post(w, out, do == 'show')
+    elif do == 'failed':
+        from show import bot, owner
+        bot('sendMessage', {'chat_id': owner(), 'text': '⚠️ The evening video did not work today. Tell Claude, please. The website and the channel are fine.'})

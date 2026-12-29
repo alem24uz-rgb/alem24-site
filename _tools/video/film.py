@@ -27,12 +27,9 @@ e = lambda x: re.sub(r'([^\s-]+-[^\s-]+)', r'<span style="white-space:nowrap">\1
 size = lambda t, *L: next((s for n, s in L if len(t) < n), L[-1][1])
 TRIM = 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse'
 def said(m): return [spoken.spoken(x) for x in spoken.lines(m)]
-def make(slug, w, out):
-    m = load(slug); L = spoken.lines(m); K = len(L); own = m.get('cyr'); keep = cyr.names(m); kr = lambda x: cyr.cyr(x, keep, own); p = lambda f: f'{w}/{f}'
-    subprocess.run([sys.executable, HERE + '/music.py'], cwd=w, check=True)
-    run('-i', p('brand.wav'), '-af', TRIM, '-ar', '48000', '-ac', '1', p('vb.wav')); run('-i', p('end.wav'), '-af', TRIM, '-ar', '48000', '-ac', '1', p('ve.wav'))
-    ni, no = round(max(2.4, 1.05 + dur(p('vb.wav')) + .2) * FPS), round(max(3.4, .35 + dur(p('ve.wav')) + .9) * FPS); A = ni / FPS
-    # ---- pictures
+def scene(m, L, wavs, w, tag='', first_caption=False):
+    """One story: its photo, the title, the captions and the voice files a0.wav, a1.wav ... Gives the number of pictures and the time of each sentence."""
+    slug, K, own, keep = m['slug'], len(L), m.get('cyr'), cyr.names(m); kr = lambda x: cyr.cyr(x, keep, own); p = lambda f: f'{w}/{tag}{f}'
     photo = f'{ROOT}/img/{slug}.jpg' if m.get('image_url') and os.path.exists(f'{ROOT}/img/{slug}.jpg') else None; title, sec = kr(m['title']), kr(m['section']); solid = 'background:#0b2f66;'; foot = '<b>ÁLEM 24</b><s>alem24.uz</s>'
     if photo:
         draw(f'<div class="top"><p>{e(sec)}</p><h1 style="font-size:{size(title, (45, 84), (62, 76), (999, 66))}px">{e(title)}</h1></div>{foot}', p('base.png'), solid)
@@ -40,23 +37,33 @@ def make(slug, w, out):
         im = Image.open(photo).convert('RGB'); r = max(3240 / im.width, 2160 / im.height); im = im.resize((round(im.width * r), round(im.height * r)), Image.LANCZOS)
         px, py = ([float(x) for x in re.findall(r'(\d+(?:\.\d+)?)%', str(m.get('image_position') or ''))] + [50, 50])[:2]; x, y = (im.width - 3240) * px / 100, (im.height - 2160) * py / 100; im.crop((round(x), round(y), round(x) + 3240, round(y) + 2160)).save(p('photo.jpg'), quality=93)
     else: draw(f'<div class="big"><p>{e(sec)}</p><h1 style="font-size:{size(title, (45, 118), (65, 102), (999, 88))}px">{e(title)}</h1></div>{foot}', p('base.png'), solid)
-    caps = [''] + [kr(x) for x in L[1:]]
+    caps = [kr(L[0]) if first_caption else ''] + [kr(x) for x in L[1:]]
     for k, t in enumerate(caps): draw(f'<div class="c{"" if photo else " low"}" style="font-size:{size(t, (95, 58), (150, 50), (999, 43))}px">{e(t)}</div>', p(f'c{k}.png'))
     # ---- the news
     t0, cues = 0, []
-    for k in range(K): run('-i', p(f's{k}.wav'), '-af', TRIM + ',apad=pad_dur=0.4', '-ar', '48000', '-ac', '1', p(f'a{k}.wav')); d = dur(p(f'a{k}.wav')); cues.append((t0, t0 + d)); t0 += d
-    N = round((t0 + .25) * FPS); B = A + N / FPS; E = B + no / FPS; ins = ['-loop', '1', '-framerate', '30', '-i', p('base.png')]; F, last, first = '', '0:v', 1
+    for k in range(K): run('-i', wavs[k], '-af', TRIM + ',apad=pad_dur=0.4', '-ar', '48000', '-ac', '1', p(f'a{k}.wav')); d = dur(p(f'a{k}.wav')); cues.append((t0, t0 + d)); t0 += d
+    N = round((t0 + .25) * FPS); ins = ['-loop', '1', '-framerate', '30', '-i', p('base.png')]; F, last, first = '', '0:v', 1
     if photo:
         ins += ['-i', p('photo.jpg'), '-i', p('credit.png')]; F = f"[1:v]zoompan=z='1+0.09*on/{N}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={N}:s=1080x720:fps=30[p];[0:v][p]overlay=0:540[v0];[v0][2:v]overlay[b];"; last, first = 'b', 3
     for k, (a, b) in enumerate(cues): ins += ['-i', p(f'c{k}.png')]; F += f"[{last}][{k + first}:v]overlay=enable='gte(t,{a:.3f})*lt(t,{b if k < K - 1 else 999:.3f})'[o{k}];"; last = f'o{k}'
     run(*ins, '-filter_complex', F.rstrip(';'), '-map', f'[{last}]', '-frames:v', str(N), '-r', '30', '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', p('m.mp4'))
-    brand(w, ni, no); open(p('l.txt'), 'w').write('file i.mp4\nfile m.mp4\nfile o.mp4\n'); run('-f', 'concat', '-i', p('l.txt'), '-c', 'copy', p('v.mp4'))
-    # ---- the sound
-    md = mood(m); ms = lambda x: int(x * 1000); S = [(p('vb.wav'), 1.0, 1.25)] + [(p(f'a{k}.wav'), A + cues[k][0] + .05, 1.2) for k in range(K)] + [(p('ve.wav'), B + .35, 1.3)]; ins = ['-i', p('v.mp4')]; v = ''
+    return N, cues
+def sound(w, S, A, B, E, md, out):
+    """Voice files with their times and loudness, the ticking intro, the music under the news and the lift at the end."""
+    p = lambda f: f'{w}/{f}'; ms = lambda x: int(x * 1000); ins = ['-i', p('v.mp4')]; v = ''
     for k, (f, at, g) in enumerate(S): ins += ['-i', f]; v += f'[{k + 1}:a]aformat=channel_layouts=stereo,volume={g},adelay={ms(at)}:all=1[x{k}];'
     n = len(S) + 1; v += ''.join(f'[x{k}]' for k in range(len(S))) + f'amix={len(S)}:normalize=0,asplit[voc][key];'; ins += ['-i', p('intro.wav'), '-i', p(md + '.wav'), '-i', p('lift.wav')]; stop = E - A if md == 'serious' else B - A + .4      # sad news: the quiet music goes on to the end, without the happy lift
     v += f"[{n + 1}:a]aloop=-1:size=2e9,atrim=0:{stop:.3f},afade=t=in:d=0.6,afade=t=out:st={stop - .9:.3f}:d=0.9,volume=0.30,adelay={ms(A - .3)}:all=1[bed];[{n}:a]volume=0.75[in];[{n + 2}:a]volume={0 if md == 'serious' else .62},afade=t=out:st=3.4:d=1,adelay={ms(B - .9)}:all=1[li];[bed][li][in]amix=3:normalize=0[mus];[mus][key]sidechaincompress=threshold=0.05:ratio=5:attack=25:release=350[duck];[voc][duck]amix=2:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=9[a]"
-    run(*ins, '-filter_complex', v, '-map', '0:v', '-map', '[a]', '-t', f'{E:.3f}', '-c:v', 'copy', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', p('tmp.mp4')); os.replace(p('tmp.mp4'), out); print(f'{slug}: {E:.1f} seconds, {md} music, {"photo" if photo else "headline"}')
+    run(*ins, '-filter_complex', v, '-map', '0:v', '-map', '[a]', '-t', f'{E:.3f}', '-c:v', 'copy', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', p('tmp.mp4')); os.replace(p('tmp.mp4'), out)
+def make(slug, w, out):
+    m = load(slug); L = spoken.lines(m); K = len(L); p = lambda f: f'{w}/{f}'
+    subprocess.run([sys.executable, HERE + '/music.py'], cwd=w, check=True)
+    run('-i', p('brand.wav'), '-af', TRIM, '-ar', '48000', '-ac', '1', p('vb.wav')); run('-i', p('end.wav'), '-af', TRIM, '-ar', '48000', '-ac', '1', p('ve.wav'))
+    ni, no = round(max(2.4, 1.05 + dur(p('vb.wav')) + .2) * FPS), round(max(3.4, .35 + dur(p('ve.wav')) + .9) * FPS); A = ni / FPS
+    N, cues = scene(m, L, [p(f's{k}.wav') for k in range(K)], w); photo = os.path.exists(p('photo.jpg')); B = A + N / FPS; E = B + no / FPS
+    brand(w, ni, no); open(p('l.txt'), 'w').write('file i.mp4\nfile m.mp4\nfile o.mp4\n'); run('-f', 'concat', '-i', p('l.txt'), '-c', 'copy', p('v.mp4'))
+    md = mood(m); sound(w, [(p('vb.wav'), 1.0, 1.25)] + [(p(f'a{k}.wav'), A + cues[k][0] + .05, 1.2) for k in range(K)] + [(p('ve.wav'), B + .35, 1.3)], A, B, E, md, out)
+    print(f'{slug}: {E:.1f} seconds, {md} music, {"photo" if photo else "headline"}')
 def brand(w, ni, no):
     p = lambda f: f'{w}/{f}'; logo = Image.open(ROOT + '/icon-512.png').convert('RGBA').resize((620, 620), Image.LANCZOS); big = Image.new('RGBA', (660, 660)); ImageDraw.Draw(big).ellipse((0, 0, 659, 659), fill='white'); big.alpha_composite(logo, (20, 20))
     g = Image.new('L', (W // 8, H // 8), 0); ImageDraw.Draw(g).ellipse((12, 70, 122, 180), fill=150); base = Image.composite(Image.new('RGB', (W, H), (28, 88, 170)), Image.new('RGB', (W, H), BG), g.filter(ImageFilter.GaussianBlur(22)).resize((W, H)))
