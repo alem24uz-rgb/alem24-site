@@ -322,6 +322,10 @@
    "state": "posted",
    "tries": 0
   },
+  "sirt-el-anketa": {
+   "state": "new",
+   "tries": 0
+  },
   "texnikum-ariza": {
    "day": "2026-12-29",
    "id": "18370041637247326",
