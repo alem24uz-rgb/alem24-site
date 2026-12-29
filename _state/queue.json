@@ -229,6 +229,7 @@
   "34": "iran-soylesiw",
   "35": "kuba-keneste",
   "36": "qirgiz-elektr",
+  "37": "jana-jil-dem-alis",
   "4": "before launch",
   "5": "hizbulla-askeriy-basshisi",
   "6": "kuba-karikom-daldal",
@@ -292,6 +293,11 @@
    "message": 34,
    "since": "2026-12-29T09:34:40+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "jana-jil-dem-alis": {
+   "since": "2026-12-29T12:35:26+05:00",
+   "state": "page",
    "tries": 0
   },
   "jana-jil-suwiq": {
