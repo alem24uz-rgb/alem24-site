@@ -82,6 +82,7 @@
   "22": "vega-joldaslar",
   "23": "no story",
   "25": "finlyandiya-raketa",
+  "26": "astana-olimpiada",
   "3": "before launch",
   "4": "before launch",
   "5": "hizbulla-askeriy-basshisi",
@@ -104,6 +105,11 @@
    "message": 17,
    "since": "2026-12-28T22:23:29+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "astana-olimpiada": {
+   "since": "2026-12-29T07:30:33+05:00",
+   "state": "page",
    "tries": 0
   },
   "benzin-importi": {
