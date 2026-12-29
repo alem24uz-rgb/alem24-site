@@ -261,6 +261,7 @@
   "36": "qirgiz-elektr",
   "37": "jana-jil-dem-alis",
   "38": "fico-moskva",
+  "39": "qitay-bajlari",
   "4": "before launch",
   "5": "hizbulla-askeriy-basshisi",
   "6": "kuba-karikom-daldal",
@@ -424,6 +425,11 @@
    "message": 36,
    "since": "2026-12-29T11:34:41+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "qitay-bajlari": {
+   "since": "2026-12-29T13:30:04+05:00",
+   "state": "page",
    "tries": 0
   },
   "qitay-joldas": {
