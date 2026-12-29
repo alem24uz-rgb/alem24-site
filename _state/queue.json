@@ -286,6 +286,10 @@
    "state": "posted",
    "tries": 0
   },
+  "elektr-talap-2050": {
+   "state": "new",
+   "tries": 0
+  },
   "fico-moskva": {
    "day": "2026-12-29",
    "id": "18383972593244124",
