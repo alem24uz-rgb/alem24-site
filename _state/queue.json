@@ -83,6 +83,7 @@
   "23": "no story",
   "25": "finlyandiya-raketa",
   "26": "astana-olimpiada",
+  "27": "leverkusen-jay",
   "3": "before launch",
   "4": "before launch",
   "5": "hizbulla-askeriy-basshisi",
@@ -182,6 +183,11 @@
    "message": 15,
    "since": "2026-12-28T22:21:59+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "leverkusen-jay": {
+   "since": "2026-12-29T07:30:40+05:00",
+   "state": "page",
    "tries": 0
   },
   "ormuz-minalar": {
