@@ -3,9 +3,9 @@ on:      # our own timer (alem24-timer) starts it every half hour from 8:00 to 2
   workflow_dispatch:
     inputs:
       do:
-        description: post sends the next story to the group. login lets the program in (Alimbek scans a code)
+        description: post sends the next story to the group. login lets the program in (Alimbek scans a code). check only looks if the login works
         type: choice
-        options: [post, login]
+        options: [post, login, check]
         default: post
 permissions:
   contents: write
@@ -30,8 +30,8 @@ jobs:
       - run: |      # exactly these versions, checked by their fingerprints: this program holds the key of an account
           pip install --quiet pyyaml pillow
           pip install --quiet --no-deps --require-hashes -r _tools/group.txt
-      - if: inputs.do == 'post'
-        run: python _tools/group.py post
+      - if: inputs.do != 'login'
+        run: python _tools/group.py ${{ inputs.do }}
         env:
           TG_SESSION: ${{ secrets.TG_SESSION }}
           GITHUB_TOKEN: ${{ github.token }}
