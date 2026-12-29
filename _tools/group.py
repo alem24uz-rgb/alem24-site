@@ -6,6 +6,7 @@ import asyncio, base64, datetime as D, io, json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path[:0] = [HERE, HERE + '/video']
 import choose
 GROUP, GROUP_ID, FIRST_NEW, FILE = 'Nukus_kvartira_uy_jay_chat', 3893433195, 42, 'contents/group.json'      # messages 1-41 of the channel were posted or scheduled there by hand
+WAITING = ('qirgiz-elektr', 'qitay-bajlari', 'fico-moskva', 'kuba-keneste')      # were scheduled by hand for the evening of 29 Dec and taken back: the program posts them
 now = lambda: D.datetime.now(choose.TZ)
 def read(): f = choose.api(FILE + '?ref=videos'); return (json.loads(base64.b64decode(f['content'])), f['sha']) if f else ({'sent': {}}, None)
 def save(v, sha, say):
@@ -15,7 +16,7 @@ def pick(stories, queue, sent, t):
     ok = []
     for m in stories:
         q = queue.get(m['slug'], {}); at = D.datetime.strptime(str(m['date'])[:16], '%Y-%m-%d %H:%M').replace(tzinfo=choose.TZ)
-        if q.get('state') == 'posted' and m.get('status') == 'approved' and (q.get('message') or 0) >= FIRST_NEW and m['slug'] not in sent and D.timedelta(0) <= t - at <= D.timedelta(hours=24): ok.append((m['section'] in choose.FIRST, at, m['slug']))
+        if q.get('state') == 'posted' and m.get('status') == 'approved' and ((q.get('message') or 0) >= FIRST_NEW or m['slug'] in WAITING) and m['slug'] not in sent and D.timedelta(0) <= t - at <= D.timedelta(hours=24): ok.append((m['section'] in choose.FIRST, at, m['slug']))
     return max(ok)[2] if ok else None
 def allowed(cfg, v, t):
     if cfg.get('live') is not True or cfg.get('group') is not True: return 'it is switched off'
