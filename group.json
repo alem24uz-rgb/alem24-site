@@ -6,8 +6,9 @@
    "message": 235808
   },
   "sirt-el-anketa": {
-   "state": "sending",
-   "at": "2026-12-29 19:01"
+   "state": "done",
+   "at": "2026-12-29 19:01",
+   "message": 235873
   }
  },
  "last": 1798552867
