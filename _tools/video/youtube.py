@@ -31,6 +31,10 @@ def send(what, file, privacy):
     r = ask('start', 'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status&notifySubscribers=false', json.dumps(what).encode(), T | {'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': str(len(data))})
     v = json.loads(ask('upload', r.headers['Location'], data, T | {'Content-Type': 'video/mp4'}, 'PUT').read()); return v['id'], v['status']['privacyStatus']
 if __name__ == '__main__':
+    if sys.argv[1] == 'check':
+        import choose
+        if choose.read()[0].get(sys.argv[2], {}).get('link'): raise SystemExit('This video is on YouTube already')
+        token(); print('YouTube takes our key'); sys.exit()
     slug, f, how = sys.argv[1:]
     try: i, p = upload(slug, f, how)
     except SystemExit as x:
