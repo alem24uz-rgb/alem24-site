@@ -156,6 +156,10 @@
    "state": "posted",
    "tries": 0
   },
+  "fico-moskva": {
+   "state": "new",
+   "tries": 0
+  },
   "finlyandiya-raketa": {
    "day": "2026-12-29",
    "id": "18365363188220387",
