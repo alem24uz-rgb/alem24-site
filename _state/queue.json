@@ -164,6 +164,7 @@
   "3": "before launch",
   "30": "medicina-shtab",
   "31": "jana-jil-suwiq",
+  "33": "ukraina-soqqi",
   "4": "before launch",
   "5": "hizbulla-askeriy-basshisi",
   "6": "kuba-karikom-daldal",
@@ -329,6 +330,11 @@
    "message": 9,
    "since": "2026-12-28T20:54:27+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "ukraina-soqqi": {
+   "since": "2026-12-29T09:21:53+05:00",
+   "state": "page",
    "tries": 0
   },
   "vega-joldaslar": {
