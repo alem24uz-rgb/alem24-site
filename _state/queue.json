@@ -200,6 +200,7 @@
   "32": "no story",
   "33": "ukraina-soqqi",
   "34": "iran-soylesiw",
+  "35": "kuba-keneste",
   "4": "before launch",
   "5": "hizbulla-askeriy-basshisi",
   "6": "kuba-karikom-daldal",
@@ -306,6 +307,11 @@
    "message": 13,
    "since": "2026-12-28T20:59:39+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "kuba-keneste": {
+   "since": "2026-12-29T11:33:14+05:00",
+   "state": "page",
    "tries": 0
   },
   "kubaga-soqqi": {
