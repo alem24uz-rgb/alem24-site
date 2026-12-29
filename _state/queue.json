@@ -428,8 +428,10 @@
    "tries": 0
   },
   "qitay-bajlari": {
+   "cyr": true,
+   "message": 39,
    "since": "2026-12-29T13:30:04+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "qitay-joldas": {
