@@ -180,6 +180,7 @@
   "30": "medicina-shtab",
   "31": "jana-jil-suwiq",
   "33": "ukraina-soqqi",
+  "34": "iran-soylesiw",
   "4": "before launch",
   "5": "hizbulla-askeriy-basshisi",
   "6": "kuba-karikom-daldal",
@@ -236,6 +237,11 @@
    "message": 12,
    "since": "2026-12-28T20:58:32+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "iran-soylesiw": {
+   "since": "2026-12-29T09:34:40+05:00",
+   "state": "page",
    "tries": 0
   },
   "jana-jil-suwiq": {
