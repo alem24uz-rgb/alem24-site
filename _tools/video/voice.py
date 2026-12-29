@@ -12,12 +12,13 @@ def pauses(x, sr):
         if q[i]: run += 1
         else: n += run >= 16; run = 0
     return n
-def speak(lines, out, ref=HERE + '/voice.flac', said=SAID, steps=16, seeds=(42, 7, 99), strict=False):
+def speak(lines, out, ref=HERE + '/voice.flac', said=SAID, steps=16, seeds=(42, 7, 99), strict=False, only=None):
     from omnivoice import OmniVoice
     import inspect
     m = OmniVoice.from_pretrained('Quyashbek/karakalpak-omnivoice', dtype=torch.float32)
     wav = '/tmp/ref.wav'; a, sr = sf.read(ref); sf.write(wav, a, sr)
     for k, text in enumerate(lines):
+        if only is not None and k not in only: continue
         best = None
         for seed in seeds:      # a sentence that is much too short or too long is said again; strict: also one with a stop in the wrong place
             torch.manual_seed(seed); t = time.time(); a = m.generate(text=text, ref_audio=wav, ref_text=said, num_step=steps)

@@ -1,5 +1,5 @@
 """The evening video "Kún juwmaǵı" (Alimbek, 29 Dec 2026): eight stories of the day in his own voice, every day at 21:00, by itself.
-python3 evening.py make WORK OUT.mp4 REF.wav | show WORK OUT.mp4 | post WORK OUT.mp4
+python3 evening.py plan WORK - | voice WORK REF.wav PART OF | make WORK OUT.mp4 | show WORK OUT.mp4 | post WORK OUT.mp4
 Karakalpakstan first, then Uzbekistan, then the world. Three stories in full, five as one line. Only stories that were approved and are in the channel.
 His voice (REF.wav) comes from the private repository and is used only for ÁLEM 24. It must never be put into this public repository."""
 import datetime as D, html, json, os, re, subprocess, sys, time
@@ -37,13 +37,16 @@ def say(x):
     x = spoken.spoken(x)
     for a, b in JOIN: x = re.sub(a, b, x)
     return x
-def make(w, out, ref):
-    t = now(); os.makedirs(w, exist_ok=True); p = lambda f: f'{w}/{f}'
+def plan(w):
+    """Which stories, and what is said. Six computers speak at the same time, so the list is made once."""
+    t = now(); os.makedirs(w, exist_ok=True)
     full, quick = pick([film.load(f[:-3]) for f in os.listdir(ROOT + '/_stories') if f.endswith('.md')], json.load(open(ROOT + '/_state/queue.json'))['stories'], t)
     if len(full + quick) < LEAST: raise SystemExit('Too few stories for the evening video')
-    S = script(full, quick, t); json.dump({'day': t.strftime('%Y-%m-%d'), 'slugs': [m['slug'] for m in full + quick]}, open(p('evening.json'), 'w'))
-    L = [say(x) for _, xs in S for x in xs]; print(*L, sep='\n', flush=True); json.dump(L, open(p('lines.json'), 'w'), ensure_ascii=False, indent=1)
-    if not os.path.exists(p(f's{len(L) + 1}.wav')): import voice; voice.speak(L + [BRAND, say(END)], w, ref, SAID, 20, (7, 42, 99, 5), True)
+    json.dump({'day': t.strftime('%Y-%m-%d'), 'full': len(full), 'slugs': [m['slug'] for m in full + quick]}, open(w + '/evening.json', 'w'))
+    L = [say(x) for _, xs in script(full, quick, t) for x in xs] + [BRAND, say(END)]; json.dump(L, open(w + '/lines.json', 'w'), ensure_ascii=False, indent=1); print(*L, sep='\n')
+def make(w, out):
+    p = lambda f: f'{w}/{f}'; j = json.load(open(p('evening.json'))); t = D.datetime.strptime(j['day'], '%Y-%m-%d'); all_ = [film.load(s) for s in j['slugs']]; full, quick = all_[:j['full']], all_[j['full']:]; S = script(full, quick, t); L = [x for _, xs in S for x in xs]
+    if len(json.load(open(p('lines.json')))) != len(L) + 2: raise SystemExit('A story was changed meanwhile')
     n = len(L); cut = lambda a, b: run('-i', p(a), '-af', TRIM, '-ar', '48000', '-ac', '1', p(b)); cut(f's{n}.wav', 'vb.wav'); cut(f's{n + 1}.wav', 've.wav')
     subprocess.run([sys.executable, film.HERE + '/music.py'], cwd=w, check=True); ni, no = round(max(2.4, 1.05 + dur(p('vb.wav')) + .2) * film.FPS), round(max(3.4, .35 + dur(p('ve.wav')) + .9) * film.FPS); film.brand(w, ni, no)
     A = at = ni / film.FPS; k = 0; V = [(p('vb.wav'), 1.0, 1.25)]; files = ['i.mp4']
@@ -80,7 +83,11 @@ def post(w, out, only_me):
     bot('sendMessage', {'chat_id': owner(), 'text': '🎬 The evening video is out.\n' + '\n'.join(said)})
 if __name__ == '__main__':
     do, w, out = sys.argv[1:4]
-    if do == 'make': make(w, out, sys.argv[4])
+    if do == 'plan': plan(w)
+    elif do == 'voice':
+        import voice
+        part, of = int(sys.argv[4]), int(sys.argv[5]); L = json.load(open(w + '/lines.json')); voice.speak(L, w, out, SAID, 20, (7, 42, 99), True, range(part, len(L), of))
+    elif do == 'make': make(w, out)
     elif do in ('show', 'post'): post(w, out, do == 'show')
     elif do == 'failed':
         from show import bot, owner
