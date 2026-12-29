@@ -135,6 +135,7 @@
   "28": "shaxmat-abdusattorov",
   "29": "no story",
   "3": "before launch",
+  "31": "jana-jil-suwiq",
   "4": "before launch",
   "5": "hizbulla-askeriy-basshisi",
   "6": "kuba-karikom-daldal",
@@ -191,6 +192,11 @@
    "message": 12,
    "since": "2026-12-28T20:58:32+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "jana-jil-suwiq": {
+   "since": "2026-12-29T09:03:49+05:00",
+   "state": "page",
    "tries": 0
   },
   "kashmir-qar": {
