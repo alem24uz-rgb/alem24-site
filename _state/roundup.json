@@ -1,5 +1,6 @@
 {
  "2026-12-28": {
+  "message": 30,
   "slugs": [
    "hizbulla-askeriy-basshisi",
    "kuba-aqsh-qatnas",
@@ -7,7 +8,7 @@
    "shaxmat-abdusattorov",
    "artemis-raketa"
   ],
-  "state": "sending",
+  "state": "posted",
   "tries": 0
  }
 }
