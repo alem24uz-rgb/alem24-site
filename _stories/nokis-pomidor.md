@@ -2,7 +2,7 @@
 title: "Nókis rayonında quyashta keptirilgen pomidordı qayta islew joybarı iske tústi"
 summary: "«Biogumus» kárxanası tolıq quwatlıqta kúnine 10 mıń banka ónim shıǵara aladı. 120 jańa jumıs ornı jaratıladı."
 section: "Qaraqalpaqstan"
-district: "Nókis"
+district: "Nókis rayonı"
 date: "2026-12-30 09:05"
 updated: ""
 image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Sun-dried_tomatoes.jpg?width=960"
