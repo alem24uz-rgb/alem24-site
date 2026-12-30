@@ -119,7 +119,11 @@
    "state": "done",
    "at": "2026-12-30 15:31",
    "message": 236915
+  },
+  "qirgiz-keneste": {
+   "state": "sending",
+   "at": "2026-12-30 16:01"
   }
  },
- "last": 1798626669
+ "last": 1798628471
 }
