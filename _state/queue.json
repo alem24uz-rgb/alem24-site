@@ -832,6 +832,7 @@
   "8": "kashmir-qar",
   "80": "qazaqstan-qazeta",
   "81": "bajixana-tolemi",
+  "82": "jabayi-haywanlar",
   "9": "shaxmat-abdusattorov"
  },
  "seeded": "0c389379a6cee81b4239fc9b4e4df9c22655aac3",
@@ -993,6 +994,11 @@
    "message": 34,
    "since": "2026-12-29T09:34:40+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "jabayi-haywanlar": {
+   "since": "2026-12-30T15:01:52+05:00",
+   "state": "page",
    "tries": 0
   },
   "jana-jil-dem-alis": {
