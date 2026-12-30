@@ -1006,6 +1006,7 @@
   "100": "no story",
   "101": "koreya-maglumat",
   "102": "lgov-soqqi",
+  "103": "garri-potter",
   "11": "hasina-shegarada",
   "12": "artemis-raketa",
   "13": "no story",
@@ -1237,6 +1238,12 @@
    "message": 27,
    "since": "2026-12-29T07:29:01+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "garri-potter": {
+   "proof": "2026-12-30T20:41:42+05:00",
+   "since": "2026-12-30T20:41:42+05:00",
+   "state": "page",
    "tries": 0
   },
   "gaza-qurbanlar": {
