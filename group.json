@@ -79,7 +79,11 @@
    "state": "done",
    "at": "2026-12-30 11:31",
    "message": 236733
+  },
+  "qazaqstan-teleskop": {
+   "state": "sending",
+   "at": "2026-12-30 12:01"
   }
  },
- "last": 1798612270
+ "last": 1798614072
 }
