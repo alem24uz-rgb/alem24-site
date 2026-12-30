@@ -13,6 +13,14 @@ FIELDS = ['title', 'summary', 'section', 'date', 'updated', 'image_url', 'image_
           'image_license_link', 'sources', 'telegram_text', 'question', 'topic', 'tags', 'status']
 ASKS = ('Qaraqalpaqstan', 'Ózbekstan', 'Paydalı')      # only these stories may end with a question to the readers (Alimbek, 30 Dec 2026)
 FREE = re.compile(r'^(CC0( 1\.0)?|CC BY(-SA)? [1-4]\.0|Public domain)$', re.I)
+# Official sites whose own rules let us use their photos when we name them (Alimbek, 30 Dec 2026; the rules were read that day): the article, the picture, the name, the licence. Nobody else may be added without reading the site's rules.
+OFFICIAL_PHOTOS = [(r'https://kknews\.uz/', r'https://kknews\.uz/wp-content/uploads/', 'Qaraqalpaqstan xabar agentligi', 'kknews.uz'),      # "the address of the site must be shown"
+                   (r'https?://(?:en\.|www\.)?kremlin\.ru/events/', r'https?://static\.kremlin\.ru/media/events/photos/', 'Kremlin.ru', 'CC BY 4.0'),      # not the ones marked TASS or RIA Novosti
+                   (r'https://www\.whitehouse\.gov/', r'https://www\.whitehouse\.gov/wp-content/uploads/', 'White House', 'Public domain'),
+                   (r'https://(?:www|science)\.nasa\.gov/', r'https://(?:www|science|assets\.science)\.nasa\.gov/', 'NASA', 'Public domain')]
+def official_photo(m):
+    """The line of OFFICIAL_PHOTOS for this story's photo, or None."""
+    s = lambda k: str(m.get(k) or ''); return next((o for o in OFFICIAL_PHOTOS if re.match(o[0], s('image_license_link')) and re.match(o[1], s('image_url')) and (s('image_author'), s('image_license')) == o[2:]), None)
 TIP = re.compile(r'tip:(\d{4}-\d\d-\d\d-[0-9a-f]{8})/([1-3])')      # a photo that a reader sent to the news bot and allowed us to publish
 OFFICIAL = re.compile(r'https://(?:[\w-]+\.)*(?:gov\.uz|president\.uz|lex\.uz|cbu\.uz|stat\.uz|qrstat\.uz|meteo\.uz|fvv\.uz|minenergy\.uz)(?:/|$)|https://t\.me/(?:s/)?QResMinistrlerKenesi(?:/|$)', re.I)      # the state's own sites. Not here: the police channel and news sites
 def official(m): return bool(m.get('sources')) and any(OFFICIAL.match(str(x.get('link'))) for x in m['sources'])
@@ -61,11 +69,11 @@ def problems(slug, m):
         if (s('image_author'), s('image_license')) != READER or s('image_license_link'): out.append('a reader photo needs exactly: ' + ', '.join(READER) + ', and no licence link')
         if not s('image_caption'): out.append('image_caption is empty')
     elif s('image_url'):
-        if not s('image_url').startswith('https://'): out.append('photo link is not https')
+        if not s('image_url').startswith('https://') and not official_photo(m): out.append('photo link is not https')
         for k in ('image_caption', 'image_author', 'image_license_link'):
             if not s(k): out.append(f'{k} is empty')
         if NOMAP.search(s('image_caption') + ' ' + s('image_url')) and re.search(r'karakalpakstan|qaraqalpaqstan|qoraqalpo|каракалпак', s('image_caption') + s('image_url') + s('image_license_link'), re.I) and not any(re.search(r'(?<!\w)' + d, s('image_caption')) for d in DISTRICTS): out.append('no map of the whole of Karakalpakstan: use a photo that fits the topic, or no picture')
-        if not FREE.match(s('image_license')): out.append('photo licence is not on the free list')
+        if not FREE.match(s('image_license')) and not official_photo(m): out.append('photo licence is not on the free list')
     if re.search(r'[<>]|https?://', s('title') + s('telegram_text')): out.append('link or code in the title or Telegram text')
     if m.get('question') is not None and s('question'):
         if m.get('section') not in ASKS: out.append('a question is only for local stories: ' + ', '.join(ASKS))

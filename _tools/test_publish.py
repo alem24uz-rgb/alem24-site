@@ -285,6 +285,13 @@ class Buttons(T):
         s.go(200, seed=seed); s.assertEqual(len(s.f.sent), 2); s.assertNotIn('serbiya', str([x[0] for x in s.f.sent])); s.tap(f'y:7:{h}'); s.go(95, seed=seed); s.assertEqual(s.f.sent[2][0], 'serbiya-saylaw.jpg'); s.assertIn('66 jasta', open(s.d + '/serbiya-saylaw/index.html').read())
         for _ in range(8): s.go(95, seed=seed)
         s.assertEqual(len(s.f.sent), 4); s.assertEqual(s.st['stories']['kashmir-qar']['state'], 'waiting')
+class OfficialPhoto(T):
+    def test_only_the_sites_that_allow_it(s):
+        import story; m = story.parse(open(f'{S}/kongo-ebola.md').read()); m['image_caption'] = 'Nókis, 2026-jıl'; n = story.problems('x-y', m)
+        kk = dict(image_url='https://kknews.uz/wp-content/uploads/2026/12/a-1024x615.jpg', image_author='Qaraqalpaqstan xabar agentligi', image_license='kknews.uz', image_license_link='https://kknews.uz/kk/1.html')
+        kr = dict(image_url='http://static.kremlin.ru/media/events/photos/big/a.jpg', image_author='Kremlin.ru', image_license='CC BY 4.0', image_license_link='http://en.kremlin.ru/events/president/news/1')
+        for ok in (kk, kr): s.assertEqual(story.problems('x-y', {**m, **ok}), n)
+        for bad in ({**kk, 'image_url': 'https://kun.uz/a.jpg'}, {**kk, 'image_license_link': 'https://kun.uz/1'}, {**kk, 'image_author': 'X'}, {**kk, 'image_license_link': 'https://kknews.uz.evil.com/1'}, {**kr, 'image_url': 'http://evil.com/a.jpg'}, {**kk, 'image_license': 'Ruqsat'}): s.assertGreater(len(story.problems('x-y', {**m, **bad})), len(n))
 class Cyrillic(T):
     for k in [k for k in dir(T) if k.startswith('test')]: locals()[k] = None
     def test_source_names_stay_latin(s):
