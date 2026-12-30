@@ -835,7 +835,7 @@
   }
  },
  "key_day": "2026-12-30",
- "last_post": "2026-12-30T15:37+05:00",
+ "last_post": "2026-12-30T15:41+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -1320,7 +1320,7 @@
   "qirgiz-keneste": {
    "proof": "2026-12-30T15:40:12+05:00",
    "since": "2026-12-30T15:40:12+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "qitay-bajlari": {
