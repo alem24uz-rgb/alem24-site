@@ -874,7 +874,7 @@
   }
  },
  "key_day": "2026-12-30",
- "last_post": "2026-12-30T17:27+05:00",
+ "last_post": "2026-12-30T17:37+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -1215,7 +1215,7 @@
   "koreya-kripto": {
    "proof": "2026-12-30T17:36:25+05:00",
    "since": "2026-12-30T17:36:25+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "kosmos-nasosi": {
