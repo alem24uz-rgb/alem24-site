@@ -1027,7 +1027,8 @@
   "94": "jana-jil-hawa",
   "95": "beruniy-suw",
   "96": "nokis-yarmarka",
-  "97": "taksi-qqs"
+  "97": "taksi-qqs",
+  "98": "oqitiwshi-is-haqi"
  },
  "seeded": "0c389379a6cee81b4239fc9b4e4df9c22655aac3",
  "stories": {
@@ -1401,6 +1402,12 @@
    "message": 89,
    "since": "2026-12-30T18:02:02+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "oqitiwshi-is-haqi": {
+   "proof": "2026-12-30T19:08:54+05:00",
+   "since": "2026-12-30T19:08:54+05:00",
+   "state": "page",
    "tries": 0
   },
   "ormuz-minalar": {
