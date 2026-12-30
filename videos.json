@@ -155,5 +155,9 @@
    "state": "posted",
    "id": "18110104841649274"
   }
+ },
+ "nokis-pomidor": {
+  "state": "making",
+  "tries": 1
  }
 }
