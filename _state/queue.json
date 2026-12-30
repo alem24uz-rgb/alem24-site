@@ -518,6 +518,7 @@
   "56": "nasiya-qagiydalari",
   "57": "asir-almasiw",
   "58": "gemini-kod",
+  "59": "qazaqstan-ekonomika",
   "6": "kuba-karikom-daldal",
   "7": "serbiya-saylaw",
   "8": "kashmir-qar",
@@ -761,6 +762,11 @@
    "message": 41,
    "since": "2026-12-29T15:00:34+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "qazaqstan-ekonomika": {
+   "since": "2026-12-30T06:29:47+05:00",
+   "state": "page",
    "tries": 0
   },
   "qirgiz-elektr": {
