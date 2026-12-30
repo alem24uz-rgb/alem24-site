@@ -333,6 +333,9 @@ class Cyrillic(T):
         m = story.parse(open(f'{S}/kongo-ebola.md').read()); n = story.problems('kongo-ebola', m)
         for bad in ('X', ['Suw', 'Suw'], ['Suw', 'Din', 'Sawda'], 5, [1]): s.assertGreater(len(story.problems('kongo-ebola', {**m, 'topic': bad})), len(n))
         s.assertEqual(story.problems('kongo-ebola', {**m, 'topic': 'Suw'}), n)
+    def test_side(s):
+        L = ['serbiya-saylaw', 'shaxmat-abdusattorov', 'kongo-ebola', 'tramp-chip-nizami', 'kashmir-qar']; [s.f.add(i + 1, k) for i, k in enumerate(L)]; s.run_(); t = open(s.d + '/serbiya-saylaw/index.html').read(); a = t[t.index('<aside class="side"'):]; a = a[:a.index('</aside>')]; more = t[t.index('<section class="w more">'):]
+        s.assertEqual(a.count('<h3>'), 1); s.assertNotIn('/serbiya-saylaw/', a); s.assertTrue(all((f'"/{k}/"' in a) != (f'"/{k}/"' in more) for k in L[1:])); s.assertIn('id="most" hidden', a); s.assertNotIn('class="side"', open(s.d + '/index.html').read())
     def test_tags_field(s):
         from story import parse, problems; m = parse(open(f'{S}/kongo-ebola.md').read()); s.assertEqual(problems('kongo-ebola', m), []); s.assertEqual(problems('kongo-ebola', dict(m, tags=['Kuba'])), [])
         for t in ('Kuba', ['a', 'b', 'c', 'd'], [1], ['!']): s.assertTrue(problems('kongo-ebola', dict(m, tags=t)))
