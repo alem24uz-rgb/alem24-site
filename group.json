@@ -111,8 +111,9 @@
    "message": 236864
   },
   "aqsh-qizilsha": {
-   "state": "sending",
-   "at": "2026-12-30 15:01"
+   "state": "done",
+   "at": "2026-12-30 15:01",
+   "message": 236887
   }
  },
  "last": 1798624870
