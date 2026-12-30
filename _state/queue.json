@@ -492,7 +492,8 @@
   },
   "kiev-raketa": {
    "day": "2026-12-30",
-   "state": "sending",
+   "id": "18016465988770904",
+   "state": "posted",
    "tries": 0
   },
   "kredit-karta": {
