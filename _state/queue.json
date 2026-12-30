@@ -1000,7 +1000,7 @@
   }
  },
  "key_day": "2026-12-30",
- "last_post": "2026-12-30T20:38+05:00",
+ "last_post": "2026-12-30T20:42+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -1244,7 +1244,7 @@
   "garri-potter": {
    "proof": "2026-12-30T20:41:42+05:00",
    "since": "2026-12-30T20:41:42+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "gaza-qurbanlar": {
