@@ -1,4 +1,4 @@
-"""Posts one channel story every half hour in Janibek's group, from Alimbek's own account (his decision, 29 Dec 2026).
+"""Posts one channel story every half hour, day and night (his wish, 30 Dec 2026), in Janibek's group, from Alimbek's own account (his decision, 29 Dec 2026).
 python3 group.py post | login | check
 It does only this: one forward to one group. It reads no chats. Keys: TG_API_ID, TG_API_HASH, TG_SESSION (GitHub secrets that he pasted himself; never print them).
 "stop Janibek": "group": false in config.json. The list of what was sent lives in the branch "videos" (group.json)."""
@@ -23,7 +23,6 @@ def allowed(cfg, v, t):
     if v.get('stopped'): return 'it stopped itself: ' + v['stopped']
     if t.strftime('%Y-%m-%d') < cfg.get('group_from', ''): return 'it starts later'
     if t.strftime('%Y-%m-%d') > cfg.get('group_until', ''): return 'the paid time is over'
-    if not (8, 0) <= (t.hour, t.minute) <= (22, 15): return 'it is night'
     if time.time() - v.get('last', 0) < 25 * 60: return 'less than half an hour since the last one'
 def client(session='', listen=False):
     from telethon import TelegramClient
