@@ -158,7 +158,7 @@ class Buttons(T):
     def test_c_politics_section_asks(s): s.draft(5, 'serbiya-saylaw', edit=s.mark); s.go(**s.AUTO); s.assertEqual(s.f.sent, []); s.assertEqual(len(s.f.shown), 1)
     def test_c_politics_goes_alone_when_allowed(s): s.draft(5, 'serbiya-saylaw', edit=s.mark); s.go(**dict(s.AUTO, auto_sections=[*s.AUTO['auto_sections'], 'Siyasat'])); s.assertEqual((len(s.f.sent), len(s.f.shown)), (1, 0))
     def test_c_risky_news_from_home_asks_in_every_section(s):
-        for more, alone in (('Tashkentte policiya eki adamdı qamaqqa aldı.', 0), ('Tashkentte jańa metro ashıldı.', 1), ('Belgradta policiya eki adamdı qamaqqa aldı.', 1)):
+        for more, alone in (('Tashkentte policiya eki adamdı qamaqqa aldı.', 0), ('Tashkentte jańa metro ashıldı.', 1), ('Belgradta policiya eki adamdı qamaqqa aldı.', 1), ('Kievte Tashkent waqtı menen saat 02:01 de eki adam jaraqatlandı.', 1)):
             s.setUp(); s.draft(5, 'arsenal-kristal-pelas', edit=lambda t: s.mark(re.sub(r'(?m)^summary:.*$', f'summary: "{more}"', t))); s.go(**s.AUTO); s.assertEqual((len(s.f.sent), len(s.f.shown)), (alone, 1 - alone), more)
     def test_c_change_of_old_story_asks(s): s.draft(5, 'kongo-ebola', edit=s.mark); s.go(**s.AUTO); s.draft(6, 'kongo-ebola', edit=lambda t: s.mark(t).replace('14 001', '15 001')); s.go(**s.AUTO); s.assertEqual(len(s.f.sent), 1); s.assertEqual(len(s.f.shown), 1); s.assertNotIn('15 001', open(s.d + '/kongo-ebola/index.html').read())
     def test_c_daily_limit(s): [s.draft(n, k, edit=s.mark) for n, k in ((5, 'kongo-ebola'), (6, 'qitay-joldas'), (7, 'arsenal-kristal-pelas'))]; s.go(**s.AUTO); s.assertEqual(len(s.f.sent), 2); s.assertEqual(len(s.f.shown), 1)

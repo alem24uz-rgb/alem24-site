@@ -105,7 +105,7 @@ class Publisher:
             asked[n] = {'sha': sha}; self.save(f'Draft {n} was sent to the approver')
         if went: self.finish()
 
-    HOME = re.compile(r'(?<!\w)(?:Ózbekstan|Qaraqalpaqstan|Nókis|Tashkent|Kegeyli|Moynaq|Qońırat|Xojeli|Shımbay|Beruniy|Tórtkúl|Ellikqala|Ámiwdárya|Taxtakópir|Qaraózek|Qanlıkól|Shomanay|Taqıyatas|Bozataw|Samarqand|Buxara|Xorezm|Úrgench|Andijan|Fergana|Namangan)', re.I)
+    HOME = re.compile(r'(?<!\w)(?:Ózbekstan|Qaraqalpaqstan|Nókis|Tashkent(?! waq)|Kegeyli|Moynaq|Qońırat|Xojeli|Shımbay|Beruniy|Tórtkúl|Ellikqala|Ámiwdárya|Taxtakópir|Qaraózek|Qanlıkól|Shomanay|Taqıyatas|Bozataw|Samarqand|Buxara|Xorezm|Úrgench|Andijan|Fergana|Namangan)', re.I)
     RISKY = re.compile(r'jınayat|qamaq|(?<!\w)sud(?!ań|an)|prokur|policiya|militsiya|milisiya|ishki isler|avariya|(?<!\w)apat|qaytıs|(?<!\w)óldi|óltir|jaralan|jaraqat|marhum|qurban|zorlıq|(?<!\w)urlı|para (?:al|ber)|korrupc|ayıpl|gúdik|jumıstan bosat|narazılıq|miting|suicid', re.I)
     def may_go_alone(self, slug, m):
         """Only a NEW story, in an allowed section, marked by the checker, and within the daily limit. News from home that can hurt somebody waits for him."""
