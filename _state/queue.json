@@ -658,6 +658,7 @@
   "65": "nokis-elektrobus",
   "66": "kuba-bmsh-jiynalisi",
   "67": "qazaqstan-bitkoin",
+  "68": "greciya-ibadatxana",
   "7": "serbiya-saylaw",
   "8": "kashmir-qar",
   "9": "shaxmat-abdusattorov"
@@ -753,6 +754,11 @@
    "message": 57,
    "since": "2026-12-30T06:29:38+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "greciya-ibadatxana": {
+   "since": "2026-12-30T09:39:40+05:00",
+   "state": "page",
    "tries": 0
   },
   "hasina-shegarada": {
