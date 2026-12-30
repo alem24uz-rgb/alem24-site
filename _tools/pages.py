@@ -64,7 +64,7 @@ def size(root, img):
     except Exception: return ''
 PRIVACY = '<main id="main"><article class="story"><h1>Qupıyalıq</h1><div class="txt">' + ''.join(f'<p>{x}</p>' for x in (      # Meta asks for this page; Alimbek said yes to its content on 29 Dec 2026
     'ÁLEM 24 saytın oqıw ushın dizimnen ótiw shárt emes.',
-    'Saytqa kiriwler LiveInternet esaplaǵıshı arqalı esaplanadı. Biz hár bir jańalıqtıń neshe ret oqılǵanın da sanaymız.',
+    'Saytqa kiriwler LiveInternet esaplaǵıshı arqalı esaplanadı. Biz hár bir bettiń neshe ret ashılǵanın da sanaymız. Kim ashqanı saqlanbaydı.',
     'Keyin oqıw ushın saqlanǵan jańalıqlar, tańlanǵan álipbe hám qarańǵı rejim tek óz qurılmańızda saqlanadı.',
     'Sayt yamasa Telegram bot arqalı jańalıq jiberseńiz, atıńızdı hám telefonıńızdı tek redaktor kóredi. Olar ruqsatıńızsız járiyalanbaydı.',
     'Xabarshı bolıp jazılsańız, atıńız, rayonıńız hám ballarıńız botta saqlanadı. Atıńızdı saytta tek ruqsatıńız benen kórsetemiz. Dizimnen shıqsańız, bular óshiriledi.',
