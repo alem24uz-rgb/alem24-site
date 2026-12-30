@@ -607,7 +607,7 @@
   }
  },
  "key_day": "2026-12-30",
- "last_post": "2026-12-30T09:40+05:00",
+ "last_post": "2026-12-30T11:26+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -915,7 +915,7 @@
   },
   "mongoliya-bogd": {
    "since": "2026-12-30T11:25:15+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "moxa-soqqi": {
