@@ -378,6 +378,11 @@
    "state": "posted",
    "tries": 0
   },
+  "koreya-kripto": {
+   "day": "2026-12-30",
+   "state": "sending",
+   "tries": 0
+  },
   "koreya-maglumat": {
    "day": "2026-12-30",
    "id": "1617632244756449_122104276317598358",
