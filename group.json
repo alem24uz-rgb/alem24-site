@@ -226,8 +226,9 @@
    "message": 237547
   },
   "lgov-soqqi": {
-   "state": "sending",
-   "at": "2026-12-31 04:01"
+   "state": "done",
+   "at": "2026-12-31 04:01",
+   "message": 237576
   }
  },
  "last": 1798671671
