@@ -694,6 +694,7 @@
   "58": "gemini-kod",
   "59": "qazaqstan-ekonomika",
   "6": "kuba-karikom-daldal",
+  "60": "kiev-raketa",
   "61": "shaxmat-bodhana",
   "62": "nokis-pomidor",
   "63": "sirt-el-oqiw",
@@ -863,6 +864,11 @@
    "message": 10,
    "since": "2026-12-28T20:54:28+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "kiev-raketa": {
+   "since": "2026-12-30T12:04:10+05:00",
+   "state": "page",
    "tries": 0
   },
   "kongo-ebola": {
