@@ -758,8 +758,10 @@
    "tries": 0
   },
   "greciya-ibadatxana": {
+   "cyr": true,
+   "message": 67,
    "since": "2026-12-30T09:39:40+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "hasina-shegarada": {
