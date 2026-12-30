@@ -79,7 +79,9 @@ def telegram(slug, m, plain=False):
     title = m.get('title') if plain else f'<b>{e(m.get("title"))}</b>'
     if m.get('district'): tag += ' #' + m['district'].replace(' r', 'R')      # a hashtag has no spaces: #NókisRayonı
     photo = f'Foto: {e(str(m["image_caption"]).rstrip(". "))} ({e(m.get("image_author"))}, {e(m.get("image_license"))})\n' if m.get('image_url') else ''
-    return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n{photo}Derek: {e(", ".join(names[:2]))}\nTolıq oqıw: https://alem24.uz/{slug}/\n\n@alem24_uz'
+    derek = f'Derek: {e(", ".join(names[:2]))}'
+    if plain: return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n{photo}{derek}\nTolıq oqıw: https://alem24.uz/{slug}/\n\n@alem24_uz'      # Instagram, Facebook and Threads build on this one
+    return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n👉 <b>Tolıq oqıw: <a href="https://alem24.uz/{slug}/">alem24.uz</a></b>\n\n{photo}{derek}\n\n@alem24_uz'      # the link stands right under the news, bold (Alimbek, 30 Dec 2026)
 
 def post(slug, m):
     """The post as the channel gets it: Cyrillic letters, with a link to the Cyrillic page (Alimbek, 29 Dec 2026)."""
