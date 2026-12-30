@@ -1,6 +1,6 @@
 """The evening video "Kún juwmaǵı" (Alimbek, 29 Dec 2026): eight stories of the day, every day at 21:00, by itself.
 The script goes to him in the bot. If he sends it back as a voice message before 20:50, his real voice is in the video. If not, a copy of his voice made by a computer.
-python3 evening.py plan WORK - | ask WORK HOW | voice WORK REF.wav PART OF | his WORK HOW | make WORK OUT.mp4 | show WORK OUT.mp4 | post WORK OUT.mp4
+python3 evening.py plan WORK - | ask WORK HOW | voice WORK REF.wav PART OF | his WORK HOW | make WORK OUT.mp4 | wait WORK OUT.mp4 | show WORK OUT.mp4 | post WORK OUT.mp4
 Karakalpakstan first, then Uzbekistan, then the world. Three stories in full, five as one line. Only stories that were approved and are in the channel.
 His voice (REF.wav) comes from the private repository and is used only for ÁLEM 24. It must never be put into this public repository."""
 import datetime as D, html, json, os, re, subprocess, sys, time
@@ -87,6 +87,23 @@ def his(w, how):
             print('not used:', bad); tell(f'⚠️ I could not use this voice message: {bad}.' + (' Please read all of it once more and send it.' if time.time() < end - 120 else ' The computer voice will read it.'))
         if time.time() > end: kept(w, order, cutter) if how == 'post' else print('the copied voice'); return
         time.sleep(20)
+def wait(w, out, nap=15):
+    """Until 21:00. If he read it himself, he gets the finished video with a button: one press puts it out at once. Without a press it goes out at 21:00 (Alimbek, 30 Dec 2026)."""
+    import base64
+    from show import bot, owner
+    j = json.load(open(w + '/evening.json')); end = now().replace(hour=21, minute=0, second=0, microsecond=0); left = lambda: (end - now()).total_seconds(); mine = None
+    if j.get('his') is True and left() > 90:
+        try: mine = bot('sendVideo', {'chat_id': owner(), 'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'caption': '🎬 Your evening video is ready. Press the button to post it now. If you do not press, it goes out by itself at 21:00.', 'reply_markup': json.dumps({'inline_keyboard': [[{'text': '▶️ Post now', 'callback_data': 'e:' + j['day']}]]})}, out)
+        except SystemExit as x: print('no button:', x)      # then simply 21:00
+    while left() > 0:
+        if mine:
+            try: pressed = json.loads(base64.b64decode(choose.api('contents/_state/queue.json?ref=main')['content'])).get('evening_now') == j['day']
+            except (Exception, SystemExit): pressed = False
+            if pressed: print('he pressed the button'); return
+        time.sleep(max(0, min(nap, left())))
+    if mine:
+        try: bot('editMessageReplyMarkup', {'chat_id': mine['chat']['id'], 'message_id': mine['message_id']})
+        except SystemExit: pass
 def make(w, out):
     p = lambda f: f'{w}/{f}'; j = json.load(open(p('evening.json'))); t = D.datetime.strptime(j['day'], '%Y-%m-%d'); all_ = [film.load(s) for s in j['slugs']]; full, quick = all_[:j['full']], all_[j['full']:]; S = script(full, quick, t); L = [x for _, xs in S for x in xs]
     if len(json.load(open(p('lines.json')))) != len(L) + 2: raise SystemExit('A story was changed meanwhile')
@@ -133,6 +150,7 @@ if __name__ == '__main__':
         import voice
         part, of = int(sys.argv[4]), int(sys.argv[5]); L = json.load(open(w + '/lines.json')); voice.speak(L, w, out, SAID, 20, (7, 42, 99), True, range(part, len(L), of))
     elif do == 'make': make(w, out)
+    elif do == 'wait': wait(w, out)
     elif do in ('show', 'post'): post(w, out, do == 'show')
     elif do == 'failed':
         from show import bot, owner
