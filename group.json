@@ -44,7 +44,11 @@
    "state": "done",
    "at": "2026-12-30 08:01",
    "message": 236510
+  },
+  "shaxmat-bodhana": {
+   "state": "sending",
+   "at": "2026-12-30 08:31"
   }
  },
- "last": 1798599671
+ "last": 1798601469
 }
