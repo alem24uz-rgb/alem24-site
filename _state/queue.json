@@ -923,6 +923,7 @@
   "86": "aqsh-boran",
   "87": "no story",
   "88": "stanciya-suwitiw",
+  "89": "qirgiz-keneste",
   "9": "shaxmat-abdusattorov"
  },
  "seeded": "0c389379a6cee81b4239fc9b4e4df9c22655aac3",
@@ -1313,6 +1314,12 @@
    "message": 36,
    "since": "2026-12-29T11:34:41+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "qirgiz-keneste": {
+   "proof": "2026-12-30T15:40:12+05:00",
+   "since": "2026-12-30T15:40:12+05:00",
+   "state": "page",
    "tries": 0
   },
   "qitay-bajlari": {
