@@ -1028,6 +1028,7 @@
   "104": "no story",
   "106": "uy-jer-saligi",
   "107": "biypul-emlew",
+  "108": "aqterek-baqsha",
   "11": "hasina-shegarada",
   "12": "artemis-raketa",
   "13": "no story",
@@ -1147,6 +1148,12 @@
    "message": 76,
    "since": "2026-12-30T13:29:40+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "aqterek-baqsha": {
+   "proof": "2026-12-30T21:03:25+05:00",
+   "since": "2026-12-30T21:03:25+05:00",
+   "state": "page",
    "tries": 0
   },
   "arqa-aral": {
