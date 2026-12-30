@@ -161,8 +161,9 @@
    "message": 237169
   },
   "oqitiwshi-is-haqi": {
-   "state": "sending",
-   "at": "2026-12-30 20:01"
+   "state": "done",
+   "at": "2026-12-30 20:01",
+   "message": 237201
   }
  },
  "last": 1798642868
