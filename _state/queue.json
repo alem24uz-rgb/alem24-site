@@ -490,6 +490,10 @@
    "state": "failed",
    "tries": 4
   },
+  "kiev-raketa": {
+   "state": "new",
+   "tries": 0
+  },
   "kredit-karta": {
    "day": "2026-12-29",
    "id": "18139634938668887",
