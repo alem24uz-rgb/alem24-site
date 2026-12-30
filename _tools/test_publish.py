@@ -137,6 +137,14 @@ class Buttons(T):
         s.tap('e:2020-01-01'); s.go(1); s.assertNotIn('evening_now', q())      # an old button
         s.tap('e:' + day()); s.go(1); s.assertEqual(q()['evening_now'], day()); s.tap('e:' + day()); s.go(1); s.assertEqual(s.f.sent, [])
         s.f.t = (s.f.t + D.timedelta(days=1)).replace(hour=21, minute=5); s.tap('e:' + day()); s.go(1); s.assertNotEqual(q()['evening_now'], day())      # after 21:00
+    def test_m_post_again(s):
+        send = s.f.send; s.f.add(1, 'kongo-ebola') if hasattr(s.f, 'add') else None; q = lambda: json.load(open(s.d + '/_state/queue.json'))['stories']
+        s.draft(5, 'kongo-ebola'); h = s.draft(5, 'kongo-ebola')
+        def lost(*a): raise RuntimeError('x')
+        s.f.send = lost; s.go(); s.tap(f'y:5:{h}'); [s.go() for _ in range(3)]; s.assertEqual(q()['kongo-ebola']['state'], 'uncertain')
+        s.f.send = send; s.go(); s.assertEqual(s.f.sent, [])      # never by itself
+        s.f.send = lost; [s.go(post_again=['kongo-ebola']) for _ in range(3)]; s.assertEqual((q()['kongo-ebola']['state'], q()['kongo-ebola']['again']), ('uncertain', True))
+        s.f.send = send; [s.go(post_again=['kongo-ebola']) for _ in range(3)]; s.assertEqual(s.f.sent, [])      # one more try, never two
     def test_m_flood_and_groups(s): [s.write(text='x') for _ in range(40)]; s.write(who=-5, kind='group', text='x'); s.write(who=3, text='y'); s.go(); s.assertEqual(len(s.f.letters), 11)
     def test_m_live_letter(s):
         import types; src = open(os.path.dirname(os.path.abspath(__file__)) + '/run.py').read(); calls = []; ns = {'__file__': ROOT + '/_tools/run.py', '__name__': 'x'}

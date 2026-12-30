@@ -301,6 +301,9 @@ class Publisher:
                 self.save(f'{slug}: page not ready')
 
     def post_next(self):
+        for s in self.cfg.get('post_again') or []:      # Alimbek looked: the post is not in the channel, and he wants it. Each story here gets one more try, never two
+            r = self.st['stories'].get(s) or {}
+            if r.get('state') == 'uncertain' and not r.get('message') and not r.get('again'): r.update(state='queued', again=True, since=self.io.now().isoformat(timespec='seconds')); self.save(f'{s}: one more try')
         q = sorted((r['since'], s) for s, r in self.st['stories'].items() if r['state'] == 'queued')
         if not q: return
         now = self.io.now(); done = sum(r['state'] == 'posted' for r in self.st['stories'].values())

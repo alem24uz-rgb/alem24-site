@@ -64,6 +64,7 @@
  "days": true,
  "jobs": true,
  "evening": true,
+ "post_again": ["koreya-kripto"],
  "group": true,
  "group_from": "2026-12-29",
  "group_until": "2027-01-04"
