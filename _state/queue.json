@@ -957,7 +957,7 @@
   }
  },
  "key_day": "2026-12-30",
- "last_post": "2026-12-30T19:18+05:00",
+ "last_post": "2026-12-30T20:26+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -1325,7 +1325,7 @@
   "koreya-maglumat": {
    "proof": "2026-12-30T20:24:22+05:00",
    "since": "2026-12-30T20:24:22+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "kosmos-nasosi": {
