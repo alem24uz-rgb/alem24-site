@@ -176,8 +176,9 @@
    "message": 237248
   },
   "sirt-el-oqiw": {
-   "state": "sending",
-   "at": "2026-12-30 21:31"
+   "state": "done",
+   "at": "2026-12-30 21:31",
+   "message": 237267
   }
  },
  "last": 1798648274
