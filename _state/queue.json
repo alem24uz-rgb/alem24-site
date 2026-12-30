@@ -810,8 +810,10 @@
    "tries": 0
   },
   "aqsh-qizilsha": {
+   "cyr": true,
+   "message": 76,
    "since": "2026-12-30T13:29:40+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "arqa-aral": {
