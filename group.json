@@ -59,7 +59,11 @@
    "state": "done",
    "at": "2026-12-30 09:31",
    "message": 236583
+  },
+  "nokis-elektrobus": {
+   "state": "sending",
+   "at": "2026-12-30 10:01"
   }
  },
- "last": 1798605090
+ "last": 1798606871
 }
