@@ -56,8 +56,9 @@
    "message": 236560
   },
   "nokis-pomidor": {
-   "state": "sending",
-   "at": "2026-12-30 09:31"
+   "state": "done",
+   "at": "2026-12-30 09:31",
+   "message": 236583
   }
  },
  "last": 1798605090
