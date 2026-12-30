@@ -872,7 +872,8 @@
   },
   "taksi-qqs": {
    "day": "2026-12-30",
-   "state": "sending",
+   "id": "18087903833732416",
+   "state": "posted",
    "tries": 0
   },
   "texnikum-ariza": {
