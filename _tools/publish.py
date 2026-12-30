@@ -74,7 +74,7 @@ class Publisher:
         try: social.daily(self); social.step(self)
         except Exception as x: print('Instagram:', type(x).__name__, x)
     def finish(self): 
-        self.missing_pictures(); self.check_pages(); self.old_posts()
+        self.missing_pictures(); self.check_pages(); self.proof(); self.old_posts()
         while self.post_next() and not self.cfg['gap']: pass      # gap 0: everything that is approved goes out now, one after another
 
     # ---- Approve and Reject buttons in the bot ----
@@ -91,6 +91,8 @@ class Publisher:
                 if a.get('bad') != sha: asked[n] = {'bad': sha, 'since': now.isoformat(timespec='seconds')}; self.save(f'Draft {n} is not ready')
                 elif not a.get('told') and now - D.datetime.fromisoformat(a['since']) > D.timedelta(minutes=30): a['told'] = True; self.alert(f'draft {n}: {x}'); self.save(f'Draft {n} has a problem')
                 continue
+            live = f'{self.root}/_stories/{slug}.md'      # 30 Dec 2026: a "correction" came with the old text in it, and he approved it. Such a draft is stopped before he sees it.
+            if slug in self.st['stories'] and os.path.exists(live) and self.core(text) == self.core(open(live, encoding='utf-8').read()): asked[n] = {'sha': sha}; self.alert(f'draft {n} is a correction of {slug}, but nothing in it is different from the website. I did not send it to you. Tell Claude that the correction is missing.'); self.save(f'Draft {n} changes nothing'); continue
             if self.may_go_alone(slug, m):
                 before = len(self.alerts); self.accept(n, pr['files'], sha)
                 if len(self.alerts) == before:
@@ -230,6 +232,7 @@ class Publisher:
         # An edited story that is already known goes on the website again, but never to Telegram again.
         if not old: self.st['stories'][slug] = {'state': 'page', 'tries': 0, 'since': self.io.now().isoformat(timespec='seconds')}
         else: self.st['stories'][slug] = dict(old, edited=True, state='page' if old['state'] in ('waiting', 'site only') else old['state'])   # these two were never in the channel: a new version that he approves goes there, once
+        self.st['stories'][slug]['proof'] = self.io.now().isoformat(timespec='seconds')      # see proof()
         self.save(f'Publish {slug}')
 
     def missing_pictures(self):
@@ -261,6 +264,25 @@ class Publisher:
                 r['cyr_tries'] = r.get('cyr_tries', 0) + 1; print(f'{slug}: the old post was not changed ({x})')
                 if r['cyr_tries'] == 3: self.alert(f'{slug}: the old post in the channel could not be changed to Cyrillic')
         if changed or any('cyr_tries' in r for r in self.st['stories'].values() if not r.get('cyr')): self.save(f'{changed} old posts have Cyrillic letters now')
+
+    @staticmethod
+    def core(text): return re.sub(r'(?m)^(?:status|updated|date|auto):.*\n', '', text).strip()
+
+    def proof(self):
+        """Alimbek, 30 Dec 2026: after every story and every correction the real page is read, in both alphabets. The text that he approved must stand there. He hears only of a problem."""
+        if not hasattr(self.io, 'page_text'): return
+        words = lambda t: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', t))).strip(); part = lambda t: words(re.search(r'<h1>.*?<div class="txt">.*?</div>', t, re.S)[0])
+        for slug, r in sorted(self.st['stories'].items()):
+            if 'proof' not in r: continue
+            age = self.io.now() - D.datetime.fromisoformat(r['proof'])
+            if age < D.timedelta(minutes=2): continue
+            m = parse(open(f'{self.root}/_stories/{slug}.md', encoding='utf-8').read())
+            try:
+                la, kr = (self.io.page_text(f'{k}/{slug}/') for k in ('', '/kr')); here = words(la)
+                ok = all(words(html.escape(str(x))) in here for x in [m['title'], m['summary'], *m['body']]) and part(kr) == part(open(f'{self.root}/kr/{slug}/index.html', encoding='utf-8').read())
+            except Exception as x: print(f'{slug}: the live page could not be read ({type(x).__name__})'); ok = False
+            if ok: del r['proof']; self.save(f'{slug}: the live page has the right text')
+            elif age > D.timedelta(minutes=30): del r['proof']; self.alert(f'{slug}: half an hour after publishing, the page on the website still does not show the approved text. Tell Claude.'); self.save(f'{slug}: the live page is not right')
 
     def check_pages(self):
         for slug, r in self.st['stories'].items():

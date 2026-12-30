@@ -209,6 +209,16 @@ class Buttons(T):
         b = jobs.body(json.load(open(r + jobs.FILE))['jobs']); s.assertIn('<p class="top">Satıwshı</p><p>Nókis, 3 mln &lt;b&gt; #Nókis</p>', b)
         def bad(u): raise OSError
         s.assertFalse(jobs.update(r, bad, now + D.timedelta(hours=2))); s.assertTrue(jobs.have(r)); s.assertTrue(jobs.update(r, lambda u: 'tgme_channel_info', now + D.timedelta(hours=4))); s.assertFalse(jobs.have(r))
+    def test_p_live_page_is_read(s):
+        AUTO = s.AUTO; live = {}; s.f.page_text = lambda path: live[path]
+        def show(): live.update({k + '/kongo-ebola/': open(s.d + k + '/kongo-ebola/index.html', encoding='utf-8').read() for k in ('', '/kr')})
+        proof = lambda: 'proof' in s.st['stories']['kongo-ebola']; at = lambda m: setattr(s.f, 't', s.f.t + D.timedelta(minutes=m))
+        s.draft(5, 'kongo-ebola', edit=s.mark); s.assertEqual(s.go(**AUTO), []); s.assertTrue(proof()); show(); at(5); s.assertEqual(s.go(**AUTO), []); s.assertFalse(proof())
+        n = len(s.f.shown); a = s.draft(6, 'kongo-ebola', edit=lambda t: re.sub(r'(?m)^updated:.*$', 'updated: "2026-12-29 10:00"', t)); r = s.go(**AUTO); s.assertEqual(len(r), 1); s.assertIn('nothing in it is different', r[0]); s.assertEqual(len(s.f.shown), n); s.assertEqual(s.go(**AUTO), [])      # the old text again: he is not asked
+        fix = lambda t: t.replace('status:', 'x: ""\nstatus:', 0) + '\nQosımsha gáp & sóz.\n'
+        h = s.draft(6, 'kongo-ebola', v='b', edit=fix); s.go(**AUTO); s.assertEqual(len(s.f.shown), n + 1); s.tap(f'y:6:{h}'); s.assertEqual(s.go(**AUTO), []); s.assertTrue(proof())
+        at(5); s.assertEqual(s.go(**AUTO), []); s.assertTrue(proof()); at(30); r = s.go(**AUTO); s.assertEqual(len(r), 1); s.assertIn('approved text', r[0]); s.assertEqual(s.go(**AUTO), [])      # the website still shows the old page: he is told, once
+        h = s.draft(7, 'kongo-ebola', edit=lambda t: fix(t) + '\nJáne.\n'); s.go(**AUTO); s.tap(f'y:7:{h}'); s.go(**AUTO); show(); at(5); s.assertEqual(s.go(**AUTO), []); s.assertFalse(proof())
     def test_c_script_with_less_than_sign(s):
         import cyr; s.assertEqual(cyr.page('<script>if(a<b)c()</script><p>Kún</p>'), '<script>if(a<b)c()</script><p>Күн</p>')
     def test_c_newspaper_name_not_inside_words(s):

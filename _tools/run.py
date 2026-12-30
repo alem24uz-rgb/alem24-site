@@ -76,6 +76,7 @@ class Live(Meta):
         self.git('commit', '-m', msg); self.git('push')
         if msg.startswith('Publish '):  # a push made by an Action does not start a Pages build by itself
             get(f'https://api.github.com/repos/{os.environ["GITHUB_REPOSITORY"]}/pages/builds', {'Authorization': 'Bearer ' + os.environ['GITHUB_TOKEN'], 'Accept': 'application/vnd.github+json'}, b'')
+    def page_text(self, path): return get(f'https://alem24.uz{path}?v={uuid.uuid4().hex[:8]}').decode('utf-8')      # the page as readers get it now
     def page_ok(self, slug, title):
         for _ in range(8):
             try:
