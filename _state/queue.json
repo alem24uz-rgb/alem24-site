@@ -1745,8 +1745,10 @@
    "tries": 0
   },
   "uy-jer-saligi": {
+   "cyr": true,
+   "message": 98,
    "since": "2026-12-30T21:02:52+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "vega-joldaslar": {
