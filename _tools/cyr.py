@@ -5,7 +5,7 @@ import re, html
 ONE = dict(zip('aábvgǵdejziykqlmnńoóprstuúwfxhcıí', 'аәбвгғдежзийкқлмнңоөпрстуүўфхҳцыы'))
 VOWEL = set('aáeiıíoóuú')
 # never changed: brands, missions, foreign short names (Karakalpak short names such as AQSh and BMSh are changed)
-KEEP = {x.casefold() for x in '''NASA ESA SpaceX iPhone iPad Apple Google YouTube Instagram Facebook WhatsApp TikTok Microsoft Windows Android OpenAI ChatGPT Claude Anthropic Gemini
+KEEP = {x.casefold() for x in '''NASA ESA SpaceX iPhone iPad Apple Google YouTube Instagram Threads Facebook WhatsApp TikTok Microsoft Windows Android OpenAI ChatGPT Claude Anthropic Gemini
  Nvidia Intel AMD Samsung Huawei Xiaomi Tesla Starlink Starship Falcon Boeing Airbus Amazon Netflix Meta COVID GPS USB 5G 4G AI IT PDF QR SMS FIFA UEFA FIDE ATP WTA UFC NBA NFL NHL MLB F1
  BBC CNN AP AFP Reuters Bloomberg Yahoo ESPN DTM IELTS SAT CC BY SA CC0 Public domain Wikimedia Commons Arianespace Avio Kursiv Geely Geespace CarNewsChina CRTA UKMTO SLS PBS CBS NBC ABC FOX HBO TIME LiveInternet IRIDE'''.split()}
 # beginnings of words. Longer ones win. The rest of the word follows the letters.

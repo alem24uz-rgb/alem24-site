@@ -195,6 +195,20 @@ class Buttons(T):
         s.assertFalse(money.update(r, get, now + D.timedelta(minutes=20))); s.assertEqual(len(n), 32); s.assertFalse(money.update(r, bad, now + D.timedelta(hours=1))); s.assertFalse(money.update(r, get, now + D.timedelta(hours=3)))
         A['day'] = D.date(2026, 12, 31); s.assertTrue(money.update(r, get, now + D.timedelta(hours=5))); b = money.body(json.load(open(r + money.FILE))); s.assertIn('31-dekabr', b); s.assertIn('12\u00a0031,00', b); s.assertEqual(b.count('</figure>'), 3)
         A['usd'] = -50; s.assertFalse(money.update(r, get, now + D.timedelta(hours=7))); s.assertEqual(rates()['2026-12-31']['USD'], 12031)      # a strange rate is not shown
+    def test_w_prayer_and_days(s):
+        import prayer, days, tempfile; r = tempfile.mkdtemp(); now = D.datetime(2026, 12, 30, 9, tzinfo=prayer.TZ)
+        s.assertEqual([prayer.hm(m) for m in prayer.times(D.date(2027, 1, 1), 42.453, 59.61)], ['07:04', '08:31', '13:05', '15:57', '17:43', '19:06'])
+        for m in (prayer, days): s.assertTrue(m.update(r, None, now)); s.assertFalse(m.update(r, None, now)); s.assertTrue(m.update(r, None, now + D.timedelta(days=1)))
+        s.assertEqual([sum(v in ('', 'x') for v in days.off(w).values()) for w in (5, 6)], [248, 296])      # 252 and 304 working days without the decree
+        for t in (D.date(2026, 12, 30), D.date(2027, 12, 31), D.date(2028, 2, 1)): days.body(t)
+    def test_w_jobs(s):
+        import jobs, pages, tempfile; r = tempfile.mkdtemp(); now = D.datetime(2026, 12, 30, 9, tzinfo=jobs.TZ)
+        one = lambda n, day, text: f'<div class="tgme_widget_message_wrap x"><div data-post="qqjumis/{n}"><div class="tgme_widget_message_text js" dir="auto">{text}</div><time datetime="2026-{day}T10:00:00+00:00"></time></div></div>'
+        P = '<div class="tgme_channel_info"></div>' + one(4, '12-25', 'Xosh kelipsiz #a') + one(7, '12-28', '<b>Satıwshı</b><br/>Nókis, 3 mln &lt;b&gt; #Nókis') + one(8, '12-29', 'Xızmetker tabıldı #Nókis') + one(9, '11-01', 'Eski #x') + one(10, '12-29', 'Aspaz #Kegeyli')
+        s.assertFalse(jobs.have(r)); s.assertTrue(jobs.update(r, lambda u: P.encode(), now)); s.assertEqual([x['n'] for x in json.load(open(r + jobs.FILE))['jobs']], [10, 7]); s.assertTrue(jobs.have(r))
+        b = jobs.body(json.load(open(r + jobs.FILE))['jobs']); s.assertIn('<p class="top">Satıwshı</p><p>Nókis, 3 mln &lt;b&gt; #Nókis</p>', b)
+        def bad(u): raise OSError
+        s.assertFalse(jobs.update(r, bad, now + D.timedelta(hours=2))); s.assertTrue(jobs.have(r)); s.assertTrue(jobs.update(r, lambda u: 'tgme_channel_info', now + D.timedelta(hours=4))); s.assertFalse(jobs.have(r))
     def test_c_script_with_less_than_sign(s):
         import cyr; s.assertEqual(cyr.page('<script>if(a<b)c()</script><p>Kún</p>'), '<script>if(a<b)c()</script><p>Күн</p>')
     def test_c_newspaper_name_not_inside_words(s):

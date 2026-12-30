@@ -45,17 +45,17 @@ class Publisher:
 
     def refresh(self):
         """When the page builder itself was changed, build all pages again."""
-        v = hashlib.sha256(open(pages.__file__, 'rb').read() + open(cyr.__file__, 'rb').read() + open(roundup.__file__, 'rb').read() + b''.join(open(m.__file__, 'rb').read() for m in (pages.weather, pages.money, pages.tipform))).hexdigest()[:12]
+        v = hashlib.sha256(open(pages.__file__, 'rb').read() + open(cyr.__file__, 'rb').read() + open(roundup.__file__, 'rb').read() + b''.join(open(m.__file__, 'rb').read() for m in (pages.weather, pages.money, pages.prayer, pages.days, pages.phones, pages.jobs, pages.advert, pages.tipform))).hexdigest()[:12]
         if self.st['stories'] and self.st.get('design') != v: pages.build(self.root, self.io.now().strftime('%Y-%m-%d')); pages.refresh(self.root); self.st['design'] = v; self.save('Publish all pages again')
 
     def run(self):
         self.seed(); self.refresh()
-        for name, m, say in (('weather', pages.weather, 'Weather'), ('money', pages.money, 'Currency')):      # the weather page and the currency page (Alimbek, 30 Dec 2026)
+        for name, m, say in (('weather', pages.weather, 'Weather'), ('money', pages.money, 'Currency'), ('prayer', pages.prayer, 'Prayer times'), ('days', pages.days, 'Days off'), ('jobs', pages.jobs, 'Vacancies')):      # the weather page and the currency page (Alimbek, 30 Dec 2026)
             if not self.cfg.get(name) or not self.st['stories']: continue
             first = not os.path.exists(self.root + m.PATH + 'index.html')
             try: new = m.update(self.root, self.io.download, self.io.now())
             except Exception as x: print(f'{say}: the page has a problem:', type(x).__name__); new = False
-            if new: (pages.build if first else pages.fresh_weather)(self.root, self.io.now().strftime('%Y-%m-%d')); self.save(say)
+            if new: (pages.build if first or m is pages.jobs else pages.fresh_weather)(self.root, self.io.now().strftime('%Y-%m-%d')); self.save(say)
         for s, r in self.st['stories'].items():
             if r['state'] == 'sending':
                 r['state'] = 'uncertain'; self.alert(f'{s}: a run ended while posting. Look at the channel. It will not be posted again.'); self.save(f'{s}: needs a look')

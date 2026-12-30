@@ -1,0 +1,24 @@
+"""The page /paydali-nomerler/ (Alimbek, 30 Dec 2026: "official numbers only"). Every number was looked up on 30 Dec 2026 at the source that stands beside it. Never add a number without one.
+Not found on an official page yet: the hokimiyats of Nókis rayonı, Beruniy and Taqıyatas; hospitals."""
+import datetime as D, json, os
+PATH = '/paydali-nomerler/'
+FIRST = [('101', 'Órt óshiriw'), ('102', 'Ishki isler'), ('103', 'Tez járdem'), ('104', 'Gaz avariya xızmeti'), ('1050', 'Qutqarıw xızmeti')]      # my.gov.uz
+HOME = [('1154', 'Elektr energiyası', 'Elektr óship qalsa yamasa tólem boyınsha soraw bolsa'), ('1104', 'Tábiyiy gaz', 'Gaz beriw hám tólem boyınsha. Ballon waqtında kelmese de usı nómer'),
+        ('1255', 'Ishimlik suw', '«Ózsuwtámiynat» birden-bir nómeri'), ('1003', 'Densawlıqtı saqlaw ministrligi', 'Isenim telefonı, táwlik boyı'), ('1242', 'My.gov.uz', 'Mámleketlik xızmetler portalı boyınsha sorawlar')]
+G = 'https://gov.uz/oz/'
+CITY = [('Ministrler Keńesi', '61 222 26 14', G + 'karakalpakstan/contacts'), ('Nókis qalası', '61 222 89 77', G + 'nokis/pages/about'), ('Ámiwdárya', '61 515 38 01', G + 'amiwdarya/pages/contacts'), ('Bozataw', '61 415 37 17', G + 'bozataw/contacts'),
+        ('Ellikqala', '61 585 35 64', G + 'ellikqala/contacts'), ('Kegeyli', '61 412 24 39', G + 'kegeyli/contacts'), ('Moynaq', '61 322 13 57', G + 'moynaq/contacts'), ('Qanlıkól', '61 332 16 11', G + 'qanlikol/guides'), ('Qaraózek', '61 465 55 28', G + 'qaraozek/contacts'),
+        ('Qońırat', '61 312 10 59', G + 'qonirat/contacts'), ('Shımbay', '61 444 05 05', G + 'shimbay/guides'), ('Shomanay', '61 346 24 73', G + 'shomanay/contacts'), ('Taxtakópir', '61 435 23 85', G + 'taxtakopir/contacts'), ('Tórtkúl', '61 532 30 40', 'https://tortkol.uz/'), ('Xojeli', '61 554 10 34', G + 'xojeli/contacts')]
+CSS = '''<style>.nm{max-width:1040px;padding-bottom:56px}.nm h1{margin-bottom:20px}.nm :is(h2,ul,.at){font-family:"Libre Franklin",Arial,sans-serif}.nm .at{color:var(--mut);font-size:16px;line-height:1.5;margin:0 0 26px}.nm ul{list-style:none;margin:0 0 44px;padding:0}.nm li{border:0;padding:0;margin:0;display:block}.nm h2.hd{font-size:26px;margin:0 0 14px}.nm a{text-decoration:none;color:inherit}
+.nm .so{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.nm .so a{display:block;background:var(--mast);color:#fff;border-radius:4px;padding:16px 16px 18px;height:100%;box-sizing:border-box}.nm .so b{display:block;font-size:40px;line-height:1.1;letter-spacing:-.02em;color:#ffb067}.nm .so span{font-size:16px;line-height:1.3;display:block;margin-top:4px}
+.nm .ho a,.nm .ci a.t{display:flex;align-items:center;gap:6px 24px;min-height:56px;padding:12px 0;border-bottom:1px solid var(--line)}.nm .ho b{font-size:28px;min-width:92px;color:var(--blue);font-variant-numeric:tabular-nums}.nm .ho strong{display:block;font-size:18px}.nm .ho small{display:block;color:var(--mut);font-size:15px;line-height:1.4}
+.nm .ci{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px}.nm .ci a.t{justify-content:space-between;gap:12px;font-size:18px}.nm .ci b{color:var(--blue);white-space:nowrap;font-variant-numeric:tabular-nums}.nm a:hover b{text-decoration:underline}.nm a:focus-visible{outline:3px solid var(--or);outline-offset:2px}.nm .cred a{text-decoration:underline}
+@media(max-width:360px){.nm .ci a.t{font-size:15px}.nm h1{font-size:32px}}@media(max-width:760px){.nm .so{grid-template-columns:repeat(2,minmax(0,1fr))}.nm .ci{grid-template-columns:minmax(0,1fr)}}</style>'''
+def body():
+    so = ''.join(f'<li><a href="tel:{n}"><b>{n}</b><span>{t}</span></a></li>' for n, t in FIRST); ho = ''.join(f'<li><a href="tel:{n}"><b>{n}</b><span><strong>{t}</strong><small>{s}</small></span></a></li>' for n, t, s in HOME)
+    ci = ''.join(f'<li><a class="t" href="tel:+998{n.replace(" ", "")}"><span>{t}</span><b>+998 {n}</b></a></li>' for t, n, _ in CITY)
+    return CSS + f'''<main id="main" class="w pg nm"><h1>Paydalı nómerler</h1><p class="at">Telefonda nómerdi bassańız, qońıraw qılasız.</p><ul class="so">{so}</ul>
+<h2 class="hd">Úy hám xızmetler</h2><ul class="ho">{ho}</ul><h2 class="hd">Hákimliklerdiń isenim telefonları</h2><ul class="ci">{ci}</ul>
+<p class="at">Nókis rayonı, Beruniy hám Taqıyatas hákimlikleriniń nómerleri rásmiy derekte tastıyıqlanǵannan keyin qosıladı. Nadurıs nómer kórseńiz, bizge jazıń: <a href="mailto:info@alem24.uz"><b>info@alem24.uz</b></a></p>
+<p class="cred">Nómerler 2026-jıl 30-dekabrde tekserildi. Derekler: <a href="https://gov.uz/oz/">gov.uz</a>, <a href="https://my.gov.uz/">my.gov.uz</a>, <a href="https://tortkol.uz/">tortkol.uz</a>, Energetika ministrligi.</p></main>'''
+def add(root, out, page, today): out[PATH] = page(PATH, 'Paydalı nómerler: Qaraqalpaqstan | ÁLEM 24', 'Qaraqalpaqstan ushın kerekli telefon nómerleri: jedel xızmetler, elektr, gaz, suw hám rayon hákimlikleriniń isenim telefonları.', body(), today)
