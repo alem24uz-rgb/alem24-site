@@ -768,8 +768,10 @@
    "tries": 0
   },
   "qazaqstan-ekonomika": {
+   "cyr": true,
+   "message": 58,
    "since": "2026-12-30T06:29:47+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "qirgiz-elektr": {
