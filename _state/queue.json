@@ -943,7 +943,8 @@
   },
   "gemini-kod": {
    "day": "2026-12-30",
-   "state": "sending",
+   "id": "18102184352693684",
+   "state": "posted",
    "tries": 0
   },
   "hynix-yad": {
