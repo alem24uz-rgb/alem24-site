@@ -1242,9 +1242,11 @@
    "tries": 0
   },
   "garri-potter": {
+   "cyr": true,
+   "message": 97,
    "proof": "2026-12-30T20:41:42+05:00",
    "since": "2026-12-30T20:41:42+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "gaza-qurbanlar": {
