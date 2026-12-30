@@ -192,6 +192,9 @@
   "state": "done",
   "tries": 1,
   "day": "2026-12-30",
-  "link": "https://youtube.com/shorts/nppqakrSTRM"
+  "link": "https://youtube.com/shorts/nppqakrSTRM",
+  "instagram": {
+   "state": "sending"
+  }
  }
 }
