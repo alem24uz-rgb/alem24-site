@@ -826,6 +826,7 @@
   "76": "no story",
   "77": "aqsh-qizilsha",
   "78": "blic-karlsen",
+  "79": "jana-jil-dem-alis",
   "8": "kashmir-qar",
   "9": "shaxmat-abdusattorov"
  },
@@ -987,6 +988,7 @@
   },
   "jana-jil-dem-alis": {
    "cyr": true,
+   "edited": true,
    "message": 37,
    "since": "2026-12-29T12:35:26+05:00",
    "state": "posted",
