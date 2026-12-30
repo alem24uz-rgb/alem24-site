@@ -663,6 +663,10 @@
    "state": "posted",
    "tries": 0
   },
+  "jana-jil-wadesi": {
+   "state": "new",
+   "tries": 0
+  },
   "janilgi-shagim": {
    "state": "failed",
    "tries": 4
