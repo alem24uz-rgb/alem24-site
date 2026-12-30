@@ -107,7 +107,7 @@ jobs:
         run: python _tools/video/evening.py show work evening.mp4
       - if: env.HOW == 'post'
         run: |
-          s=$(( $(TZ=Asia/Tashkent date -d 21:00 +%s) - $(date +%s) )); if [ $s -gt 0 ]; then sleep $s; fi
+          python _tools/video/evening.py wait work evening.mp4 || { s=$(( $(TZ=Asia/Tashkent date -d 21:00 +%s) - $(date +%s) )); if [ $s -gt 0 ]; then sleep $s; fi; }      # 21:00, or earlier if he presses the button
           git pull -q origin main
           python _tools/video/evening.py post work evening.mp4
         env:
