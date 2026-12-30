@@ -636,7 +636,7 @@
   }
  },
  "key_day": "2026-12-30",
- "last_post": "2026-12-30T11:33+05:00",
+ "last_post": "2026-12-30T12:05+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -868,7 +868,7 @@
   },
   "kiev-raketa": {
    "since": "2026-12-30T12:04:10+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "kongo-ebola": {
