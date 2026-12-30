@@ -189,7 +189,8 @@
   }
  },
  "quyash-subsidiya": {
-  "state": "making",
-  "tries": 1
+  "state": "sending",
+  "tries": 1,
+  "day": "2026-12-30"
  }
 }
