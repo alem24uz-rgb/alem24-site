@@ -1024,6 +1024,7 @@
   "102": "lgov-soqqi",
   "103": "garri-potter",
   "104": "no story",
+  "106": "uy-jer-saligi",
   "11": "hasina-shegarada",
   "12": "artemis-raketa",
   "13": "no story",
@@ -1716,6 +1717,12 @@
    "message": 92,
    "since": "2026-12-30T19:17:15+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "uy-jer-saligi": {
+   "proof": "2026-12-30T21:02:52+05:00",
+   "since": "2026-12-30T21:02:52+05:00",
+   "state": "page",
    "tries": 0
   },
   "vega-joldaslar": {
