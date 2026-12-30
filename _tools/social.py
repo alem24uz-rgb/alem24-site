@@ -4,7 +4,7 @@ Like in publish.py, "sending" is saved BEFORE the network is called, so a story 
 import datetime as D, json, os, subprocess, time, urllib.error, urllib.parse, urllib.request
 import re
 import cyr, pictures
-from story import card, opening, parse, telegram, SECTIONS
+from story import card, districts, opening, parse, telegram, SECTIONS
 API, TH = 'https://graph.facebook.com/v27.0/', 'https://graph.threads.net/v1.0/'
 class No(Exception): "The network said no; nothing was posted."
 def call(path, post=None, token=None, api=API):
@@ -21,7 +21,7 @@ def call(path, post=None, token=None, api=API):
 def caption(slug, m, net='instagram'):
     """On Facebook a link can be pressed, on Instagram it cannot."""
     t = telegram(slug, m, plain=True).split('\n\n', 1)[1].replace(f'https://alem24.uz/{slug}/', f'https://alem24.uz/kr/{slug}/' if net == 'facebook' else 'alem24.uz').replace('\n\n@alem24_uz', '')
-    tag = SECTIONS[m['section']][2]; tags = [tag] + ([m['district'].replace(' r', 'R')] if m.get('district') else []) + ['qaraqalpaqsha', 'jańalıqlar']
+    tag = SECTIONS[m['section']][2]; tags = [tag] + [d.replace(' r', 'R') for d in districts(m)] + ['qaraqalpaqsha', 'jańalıqlar']
     return cyr.cyr(t, cyr.names(m), m.get('cyr')) + '\n\n' + ' '.join('#' + x for x in dict.fromkeys(cyr.cyr(x) for x in tags)) + ' #alem24'
 def short(slug, m):
     """Threads allows 500 letters. The photographer stands on the picture."""

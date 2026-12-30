@@ -19,6 +19,9 @@ def official(m): return bool(m.get('sources')) and any(OFFICIAL.match(str(x.get(
 NOMAP = re.compile(r'karta(?:sı|da|$|\b)|(?<![a-z])maps?(?![a-z])|(?<![a-z])karte', re.I)      # Alimbek, 29 Dec 2026: a map of the whole of Karakalpakstan is politically sensitive; maps of a district are fine
 READER = ('ÁLEM 24 oqırmanı', 'Ruqsat penen')
 RESERVED = {'ozbekstan', 'qupiyaliq', 'dunya', 'siyasat', 'ekonomika', 'sport', 'ilim', 'qaraqalpaqstan', 'orta-aziya', 'densawliq', 'paydali', 'biz-haqqimizda', 'juwmaq', 'img', 'fonts', 'tema', 'keyin-oqiw', 'kr'}
+def districts(m):
+    """The districts of a story: one name, or a list of two or three when it is about all of them (Alimbek, 30 Dec 2026)."""
+    d = m.get('district') or []; return [d] if isinstance(d, str) else list(d) if isinstance(d, list) else ['?']
 def tag_slug(t):
     """The web address of a tag: Jaqın Shıǵıs = jaqin-shigis."""
     return re.sub(r'[^a-z0-9]+', '-', t.replace('I', 'i').lower().translate(str.maketrans('áǵıíńóú', 'agiinou'))).strip('-')
@@ -39,7 +42,8 @@ def problems(slug, m):
         if not s(k): out.append(f'{k} is empty')
     if len(s('title')) > 80: out.append('title is over 80 letters')
     if m.get('section') not in SECTIONS: out.append('unknown section')
-    if s('district') and (m.get('section') != 'Qaraqalpaqstan' or m['district'] not in DISTRICTS): out.append('unknown district')
+    ds = districts(m)
+    if ds and (m.get('section') != 'Qaraqalpaqstan' or len(ds) > 3 or any(not isinstance(d, str) or d not in DISTRICTS or ds.count(d) > 1 for d in ds)): out.append('unknown district')
     if not re.fullmatch(r'\d{4}-\d\d-\d\d \d\d:\d\d', s('date')): out.append('bad date')
     src = m.get('sources') or []
     local = m.get('section') == 'Qaraqalpaqstan'      # local news may stand on one source and be short: Alımbek reads every one himself (28 Dec 2026)
@@ -81,7 +85,7 @@ def telegram(slug, m, plain=False):
         n = str(x.get('name')).split(' (')[0]
         if n not in names: names.append(n)
     title = m.get('title') if plain else f'<b>{e(m.get("title"))}</b>'
-    if m.get('district'): tag += ' #' + m['district'].replace(' r', 'R')      # a hashtag has no spaces: #NókisRayonı
+    for d in districts(m): tag += ' #' + str(d).replace(' r', 'R')      # a hashtag has no spaces: #NókisRayonı
     photo = f'Foto: {e(str(m["image_caption"]).rstrip(". "))} ({e(m.get("image_author"))}, {e(m.get("image_license"))})\n' if m.get('image_url') else ''
     derek = f'Derek: {e(", ".join(names[:2]))}'
     if plain: return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n{photo}{derek}\nTolıq oqıw: https://alem24.uz/{slug}/\n\n@alem24_uz'      # Instagram, Facebook and Threads build on this one
