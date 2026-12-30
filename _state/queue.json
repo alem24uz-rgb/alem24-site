@@ -1130,6 +1130,11 @@
    "state": "posted",
    "tries": 0
   },
+  "kuba-bmsh-jiynalisi": {
+   "day": "2026-12-30",
+   "state": "sending",
+   "tries": 0
+  },
   "kuba-dronlar": {
    "day": "2026-12-29",
    "id": "18118007522181198",
