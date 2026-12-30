@@ -888,8 +888,10 @@
    "tries": 0
   },
   "bajixana-tolemi": {
+   "cyr": true,
+   "message": 79,
    "since": "2026-12-30T15:01:41+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "bala-napaqasi": {
