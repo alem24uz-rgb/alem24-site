@@ -166,6 +166,12 @@ class Publisher:
             c = u.get('callback_query') or {}; k = re.fullmatch(r'([yn]):(\d+):([0-9a-f]{40})', c.get('data') or '')
             if (u.get('message') or {}).get('text') == '/start' and self.io.is_owner(u['message']): self.io.tell('Ready. New stories will come here with two buttons: Approve and Reject.')
             if u.get('message'): self.mail(u['message'])
+            if re.fullmatch(r'e:\d{4}-\d\d-\d\d', c.get('data') or '') and self.io.is_owner(c):      # the evening video: "Post now". evening.py waits for this
+                day = c['data'][2:]; t = self.io.now()
+                if day != t.strftime('%Y-%m-%d') or t.hour >= 21: say = 'This button is old. The evening video goes out by itself at 21:00.'
+                elif self.st.get('evening_now') == day: say = 'You already pressed it. The video is going out.'
+                else: self.st['evening_now'] = day; self.save('The evening video goes out now'); say = '✅ The evening video is going out now. You will get the links in a few minutes.'
+                self.io.answer(c, say)
             if k and self.io.is_owner(c):
                 what, n, sha = k.groups()
                 if n in self.st['pulls']: say = 'You already decided about this draft.'

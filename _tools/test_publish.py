@@ -131,6 +131,12 @@ class Buttons(T):
     def test_m_his_voice(s):
         s.write(who=2, voice={'file_id': 'R'}, date=5); s.go(); s.assertNotIn('"voice"', open(s.d + '/_state/queue.json').read())
         s.write(who=1, voice={'file_id': 'V'}, date=7); s.go(); s.assertEqual(json.load(open(s.d + '/_state/queue.json')).get('voice'), {'id': 'V', 'at': 7})
+    def test_m_evening_button(s):
+        day = lambda: s.f.t.strftime('%Y-%m-%d'); q = lambda: json.load(open(s.d + '/_state/queue.json')); s.f.t = s.f.t.replace(hour=20, minute=0); s.go(1)
+        s.tap('e:' + day(), who=2); s.go(1); s.assertNotIn('evening_now', q())      # only he
+        s.tap('e:2020-01-01'); s.go(1); s.assertNotIn('evening_now', q())      # an old button
+        s.tap('e:' + day()); s.go(1); s.assertEqual(q()['evening_now'], day()); s.tap('e:' + day()); s.go(1); s.assertEqual(s.f.sent, [])
+        s.f.t = (s.f.t + D.timedelta(days=1)).replace(hour=21, minute=5); s.tap('e:' + day()); s.go(1); s.assertNotEqual(q()['evening_now'], day())      # after 21:00
     def test_m_flood_and_groups(s): [s.write(text='x') for _ in range(40)]; s.write(who=-5, kind='group', text='x'); s.write(who=3, text='y'); s.go(); s.assertEqual(len(s.f.letters), 11)
     def test_m_live_letter(s):
         import types; src = open(os.path.dirname(os.path.abspath(__file__)) + '/run.py').read(); calls = []; ns = {'__file__': ROOT + '/_tools/run.py', '__name__': 'x'}
