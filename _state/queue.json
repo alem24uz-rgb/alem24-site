@@ -1058,9 +1058,11 @@
    "tries": 0
   },
   "beruniy-suw": {
+   "cyr": true,
+   "message": 88,
    "proof": "2026-12-30T18:01:47+05:00",
    "since": "2026-12-30T18:01:47+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "blic-karlsen": {
