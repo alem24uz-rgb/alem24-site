@@ -1229,6 +1229,11 @@
    "state": "posted",
    "tries": 0
   },
+  "mongoliya-bogd": {
+   "day": "2026-12-30",
+   "state": "sending",
+   "tries": 0
+  },
   "moxa-soqqi": {
    "day": "2026-12-29",
    "id": "17922079365664840",
