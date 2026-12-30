@@ -173,6 +173,11 @@ class Buttons(T):
         def f(link, more='', by='Suw xojalıǵı ministrligi'): return lambda t: s.mark(re.sub(r'(?m)^section:.*$', 'section: "Qaraqalpaqstan"', re.sub(r'(?m)^summary:.*$', f'summary: "Nókiste jańa jol ashıldı. {by} xabarladı. {more}"', re.sub(r'https://www\.npr[^"]*', link, t)))).replace('qaytıs', 'x').replace('juqtır', 'x').replace('juqqan', 'x').replace('esellik', 'x').replace('emlew', 'x').replace('epidem', 'x').replace('jaralan', 'x').replace('vakcina', 'x')
         for n, e_, alone in ((5, f(G), 1), (6, f('https://kknews.uz/kk/1'), 1), (7, f('https://t.me/alem24_uz'), 0), (8, f(G, 'Avariya boldı.'), 0), (9, f(G, 'Prezident keldi.'), 1)):
             s.setUp(); s.draft(n, 'kongo-ebola', edit=e_); s.go(**A); s.assertEqual((len(s.f.sent), len(s.f.shown)), (alone, 1 - alone), n)
+    def test_d_nokis_city_and_district_are_two_places(s):
+        import story
+        m = story.parse(open(f'{S}/kongo-ebola.md').read()); m['section'] = 'Qaraqalpaqstan'
+        for d, tag in (('Nókis', '#Нөкис\n'), ('Nókis rayonı', '#НөкисРайоны\n')): m['district'] = d; s.assertNotIn('unknown district', story.problems('x-y', m)); s.assertIn(tag, story.post('x-y', m))
+        s.assertEqual(len(set(story.DISTRICTS.values())), 17)
     def test_d_local_story_always_asks_and_gets_district(s):
         import story
         f = lambda t: s.mark(re.sub(r'(?m)^section:.*$', 'section: "Qaraqalpaqstan"\ndistrict: "Shımbay"', t))

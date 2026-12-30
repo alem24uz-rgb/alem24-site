@@ -5,8 +5,8 @@ SECTIONS = {'Qaraqalpaqstan': ('qaraqalpaqstan', '📍', 'Qaraqalpaqstan'), 'Óz
             'Dúnya': ('dunya', '🌍', 'Dúnya'), 'Siyasat': ('siyasat', '🏛', 'Siyasat'), 'Ekonomika': ('ekonomika', '📈', 'Ekonomika'),
             'Sport': ('sport', '🏆', 'Sport'), 'Densawlıq': ('densawliq', '🩺', 'Densawlıq'), 'Paydalı': ('paydali', '💡', 'Paydalı'),
             'Ilim hám texnologiya': ('ilim', '🔬', 'IlimTexnologiya')}
-# Only for the section Qaraqalpaqstan: the district where it happened. Nókis is the city and the district together. The second word is the web address.
-DISTRICTS = {'Nókis': 'nokis', 'Ámiwdárya': 'amiwdarya', 'Beruniy': 'beruniy', 'Bozataw': 'bozataw', 'Ellikqala': 'ellikqala', 'Kegeyli': 'kegeyli', 'Moynaq': 'moynaq',
+# Only for the section Qaraqalpaqstan: the district where it happened. Nókis is the city; Nókis rayonı is the district around it (centre Aqmańǵıt), decided by Alimbek on 30 Dec 2026. The second word is the web address.
+DISTRICTS = {'Nókis': 'nokis', 'Nókis rayonı': 'nokis-rayoni', 'Ámiwdárya': 'amiwdarya', 'Beruniy': 'beruniy', 'Bozataw': 'bozataw', 'Ellikqala': 'ellikqala', 'Kegeyli': 'kegeyli', 'Moynaq': 'moynaq',
              'Qanlıkól': 'qanlikol', 'Qaraózek': 'qaraozek', 'Qońırat': 'qonirat', 'Shımbay': 'shimbay', 'Shomanay': 'shomanay', 'Taqıyatas': 'taqiyatas',
              'Taxtakópir': 'taxtakopir', 'Tórtkúl': 'tortkul', 'Xojeli': 'xojeli'}
 FIELDS = ['title', 'summary', 'section', 'date', 'updated', 'image_url', 'image_position', 'image_caption', 'image_author', 'image_license',
@@ -77,7 +77,7 @@ def telegram(slug, m, plain=False):
         n = str(x.get('name')).split(' (')[0]
         if n not in names: names.append(n)
     title = m.get('title') if plain else f'<b>{e(m.get("title"))}</b>'
-    if m.get('district'): tag += f' #{m["district"]}'
+    if m.get('district'): tag += ' #' + m['district'].replace(' r', 'R')      # a hashtag has no spaces: #NókisRayonı
     photo = f'Foto: {e(str(m["image_caption"]).rstrip(". "))} ({e(m.get("image_author"))}, {e(m.get("image_license"))})\n' if m.get('image_url') else ''
     return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n{photo}Derek: {e(", ".join(names[:2]))}\nTolıq oqıw: https://alem24.uz/{slug}/\n\n@alem24_uz'
 

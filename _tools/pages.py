@@ -49,7 +49,7 @@ def cyrillic(t, path, keep, own):
     t = t.replace(f'<a href="/kr{path}" lang="kaa-Latn"', f'<a href="{path}" lang="kaa-Latn"')
     t = t.replace(f'rel="canonical" href="{SITE}/', f'rel="canonical" href="{SITE}/kr/').replace(f'property="og:url" content="{SITE}/', f'property="og:url" content="{SITE}/kr/').replace('<html lang="kaa-Latn">', '<html lang="kaa-Cyrl">')
     return re.sub(r'(/img/(?:[a-z0-9-]+-card|alem24))\.jpg', r'\1-kr.jpg', t)
-MENU = ''      # the districts for the phone menu; build() fills it
+MENU = ''      # the districts for the phone menu; build() fills it. The city Nókis and Nókis rayonı are two places (30 Dec 2026)
 NAV = lambda cur=None: ''.join(f'<li><a href="/{s[0]}/"{" aria-current=page" if n == cur else ""}>{n}</a></li>' for n, s in SECTIONS.items())
 def strip(X, skip=None):
     """The three newest stories in one line under the header. The front page has its own list."""

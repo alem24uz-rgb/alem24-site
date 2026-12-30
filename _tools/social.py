@@ -21,7 +21,7 @@ def call(path, post=None, token=None, api=API):
 def caption(slug, m, net='instagram'):
     """On Facebook a link can be pressed, on Instagram it cannot."""
     t = telegram(slug, m, plain=True).split('\n\n', 1)[1].replace(f'https://alem24.uz/{slug}/', f'https://alem24.uz/kr/{slug}/' if net == 'facebook' else 'alem24.uz').replace('\n\n@alem24_uz', '')
-    tag = SECTIONS[m['section']][2]; tags = [tag] + ([m['district']] if m.get('district') else []) + ['qaraqalpaqsha', 'jańalıqlar']
+    tag = SECTIONS[m['section']][2]; tags = [tag] + ([m['district'].replace(' r', 'R')] if m.get('district') else []) + ['qaraqalpaqsha', 'jańalıqlar']
     return cyr.cyr(t, cyr.names(m), m.get('cyr')) + '\n\n' + ' '.join('#' + x for x in dict.fromkeys(cyr.cyr(x) for x in tags)) + ' #alem24'
 def short(slug, m):
     """Threads allows 500 letters. The photographer stands on the picture."""
