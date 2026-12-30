@@ -570,7 +570,8 @@
   },
   "qazaqstan-teleskop": {
    "day": "2026-12-30",
-   "state": "sending",
+   "id": "18118463564231656",
+   "state": "posted",
    "tries": 0
   },
   "qirgiz-elektr": {
