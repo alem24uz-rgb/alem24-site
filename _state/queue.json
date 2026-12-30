@@ -718,6 +718,7 @@
   "69": "mongoliya-bogd",
   "7": "serbiya-saylaw",
   "70": "qazaqstan-teleskop",
+  "71": "bala-napaqasi",
   "8": "kashmir-qar",
   "9": "shaxmat-abdusattorov"
  },
@@ -763,6 +764,11 @@
    "message": 28,
    "since": "2026-12-29T07:30:33+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "bala-napaqasi": {
+   "since": "2026-12-30T12:07:39+05:00",
+   "state": "page",
    "tries": 0
   },
   "benzin-importi": {
