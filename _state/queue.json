@@ -533,8 +533,10 @@
    "tries": 0
   },
   "asir-almasiw": {
+   "cyr": true,
+   "message": 56,
    "since": "2026-12-30T06:26:08+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "astana-olimpiada": {
