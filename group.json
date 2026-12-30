@@ -211,8 +211,9 @@
    "message": 237419
   },
   "aqterek-baqsha": {
-   "state": "sending",
-   "at": "2026-12-31 01:01"
+   "state": "done",
+   "at": "2026-12-31 01:01",
+   "message": 237455
   }
  },
  "last": 1798660870
