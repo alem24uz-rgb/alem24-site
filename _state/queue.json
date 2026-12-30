@@ -750,6 +750,7 @@
   "71": "bala-napaqasi",
   "72": "suw-qarizi",
   "73": "bozataw-bazar",
+  "74": "quyash-subsidiya",
   "8": "kashmir-qar",
   "9": "shaxmat-abdusattorov"
  },
@@ -1096,6 +1097,11 @@
    "message": 11,
    "since": "2026-12-28T20:54:29+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "quyash-subsidiya": {
+   "since": "2026-12-30T12:14:19+05:00",
+   "state": "page",
    "tries": 0
   },
   "sauran-stanciya": {
