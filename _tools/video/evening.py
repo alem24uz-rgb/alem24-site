@@ -98,10 +98,10 @@ def make(w, out):
     open(p('l.txt'), 'w').write(''.join(f'file {f}\n' for f in files + ['o.mp4'])); run('-f', 'concat', '-i', p('l.txt'), '-c', 'copy', p('v.mp4')); E = at + no / film.FPS
     md = 'serious' if any(film.mood(m) == 'serious' for m in full + quick[-1:]) else 'calm'; film.sound(w, V + [(p('ve.wav'), at + .35, 1.3)], A, at, E, md, out); print(f'{E:.0f} seconds, {md} music, {os.path.getsize(out) / 1e6:.0f} MB')
 def texts(day, S, real=False):
-    """What stands under the video: Telegram with links, the other places in Cyrillic."""
+    """What stands under the video: Telegram with links; everything in Cyrillic."""
     import reels
     d = f'{int(day[8:])}-{MONTH[int(day[5:7]) - 1]}'; head = f'{NAME}: {d}'; T = [cyr.cyr(m['title'], cyr.names(m), m.get('cyr')) for m in S]; tail = 'https://alem24.uz/kr/'; note = '' if real else cyr.cyr(reels.NOTE)
-    tg = f'🎬 <b>{head}</b>\n\n' + '\n'.join(f'• <a href="https://alem24.uz/{m["slug"]}/">{html.escape(m["title"], quote=False)}</a>' for m in S) + '\n\n@alem24_uz'
+    tg = f'🎬 <b>{cyr.cyr(head)}</b>\n\n' + '\n'.join(f'• <a href="https://alem24.uz/kr/{m["slug"]}/">{html.escape(x, quote=False)}</a>' for m, x in zip(S, T)) + '\n\n@alem24_uz'
     long = f'{cyr.cyr(head)}\n\n' + '\n'.join('• ' + x for x in T) + '\n\n{}\n\n' + note + '\n\n#қарақалпақша #жаңалықлар #alem24'; th = cyr.cyr(head) + '\n'
     for x in T:
         if len(th) + len(x) + 3 + len(note) + len(tail) + 6 <= 490: th += '\n• ' + x
