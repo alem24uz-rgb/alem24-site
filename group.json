@@ -191,8 +191,9 @@
    "message": 237316
   },
   "qazaqstan-qazeta": {
-   "state": "sending",
-   "at": "2026-12-30 23:01"
+   "state": "done",
+   "at": "2026-12-30 23:01",
+   "message": 237340
   }
  },
  "last": 1798653680
