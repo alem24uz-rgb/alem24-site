@@ -144,7 +144,11 @@
    "state": "done",
    "at": "2026-12-30 18:01",
    "message": 237068
+  },
+  "nokis-yarmarka": {
+   "state": "sending",
+   "at": "2026-12-30 18:31"
   }
  },
- "last": 1798635670
+ "last": 1798637467
 }
