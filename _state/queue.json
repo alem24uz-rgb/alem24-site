@@ -1612,9 +1612,11 @@
    "tries": 0
   },
   "ulgili-koshe-biyi": {
+   "cyr": true,
+   "message": 92,
    "proof": "2026-12-30T19:17:15+05:00",
    "since": "2026-12-30T19:17:15+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "vega-joldaslar": {
