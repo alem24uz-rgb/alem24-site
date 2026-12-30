@@ -106,8 +106,9 @@
    "message": 236849
   },
   "blic-karlsen": {
-   "state": "sending",
-   "at": "2026-12-30 14:31"
+   "state": "done",
+   "at": "2026-12-30 14:31",
+   "message": 236864
   }
  },
  "last": 1798623074
