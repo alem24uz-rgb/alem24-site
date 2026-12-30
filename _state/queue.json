@@ -795,6 +795,7 @@
   "74": "quyash-subsidiya",
   "75": "kim-tramp",
   "76": "no story",
+  "77": "aqsh-qizilsha",
   "8": "kashmir-qar",
   "9": "shaxmat-abdusattorov"
  },
@@ -805,6 +806,11 @@
    "message": 24,
    "since": "2026-12-29T01:38:06+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "aqsh-qizilsha": {
+   "since": "2026-12-30T13:29:40+05:00",
+   "state": "page",
    "tries": 0
   },
   "arqa-aral": {
