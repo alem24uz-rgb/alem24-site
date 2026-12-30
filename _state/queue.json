@@ -576,6 +576,7 @@
   "6": "kuba-karikom-daldal",
   "61": "shaxmat-bodhana",
   "62": "nokis-pomidor",
+  "63": "sirt-el-oqiw",
   "7": "serbiya-saylaw",
   "8": "kashmir-qar",
   "9": "shaxmat-abdusattorov"
@@ -890,6 +891,11 @@
    "message": 47,
    "since": "2026-12-29T18:03:25+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "sirt-el-oqiw": {
+   "since": "2026-12-30T09:11:46+05:00",
+   "state": "page",
    "tries": 0
   },
   "sudan-efiopiya": {
