@@ -814,8 +814,10 @@
    "tries": 0
   },
   "bozataw-bazar": {
+   "cyr": true,
+   "message": 73,
    "since": "2026-12-30T12:14:09+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "duman-muzlaq": {
