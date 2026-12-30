@@ -578,6 +578,7 @@
   "61": "shaxmat-bodhana",
   "62": "nokis-pomidor",
   "63": "sirt-el-oqiw",
+  "64": "askeriy-pensiya",
   "7": "serbiya-saylaw",
   "8": "kashmir-qar",
   "9": "shaxmat-abdusattorov"
@@ -610,6 +611,11 @@
    "message": 56,
    "since": "2026-12-30T06:26:08+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "askeriy-pensiya": {
+   "since": "2026-12-30T09:11:54+05:00",
+   "state": "page",
    "tries": 0
   },
   "astana-olimpiada": {
