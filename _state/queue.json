@@ -880,8 +880,10 @@
    "tries": 0
   },
   "blic-karlsen": {
+   "cyr": true,
+   "message": 77,
    "since": "2026-12-30T13:33:05+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "bozataw-bazar": {
