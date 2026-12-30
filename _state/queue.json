@@ -1318,9 +1318,11 @@
    "tries": 0
   },
   "qirgiz-keneste": {
+   "cyr": true,
+   "message": 84,
    "proof": "2026-12-30T15:40:12+05:00",
    "since": "2026-12-30T15:40:12+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "qitay-bajlari": {
