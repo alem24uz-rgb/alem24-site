@@ -263,6 +263,9 @@
  "evening-2026-12-30": {
   "state": "done",
   "day": "2026-12-30",
-  "message": 95
+  "message": 95,
+  "facebook": {
+   "state": "sending"
+  }
  }
 }
