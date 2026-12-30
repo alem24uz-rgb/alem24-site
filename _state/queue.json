@@ -1154,9 +1154,11 @@
    "tries": 0
   },
   "aqterek-baqsha": {
+   "cyr": true,
+   "message": 100,
    "proof": "2026-12-30T21:03:25+05:00",
    "since": "2026-12-30T21:03:25+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "arqa-aral": {
