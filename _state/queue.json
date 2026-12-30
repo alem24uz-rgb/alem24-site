@@ -1323,9 +1323,11 @@
    "tries": 0
   },
   "koreya-maglumat": {
+   "cyr": true,
+   "message": 93,
    "proof": "2026-12-30T20:24:22+05:00",
    "since": "2026-12-30T20:24:22+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "kosmos-nasosi": {
