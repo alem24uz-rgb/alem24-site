@@ -1447,9 +1447,11 @@
    "tries": 0
   },
   "turkiya-s400": {
+   "cyr": true,
+   "message": 85,
    "proof": "2026-12-30T17:21:23+05:00",
    "since": "2026-12-30T17:21:23+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "ukraina-soqqi": {
