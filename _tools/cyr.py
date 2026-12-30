@@ -65,7 +65,8 @@ def one(w, own):
     s = low(w)
     if s in own: c = own[s]
     else:
-        k = next((k for k in list(own) + PREFIX if s.startswith(k) and (len(k) > 3 or s == k or k in own)), '')
+        name = lambda k: k in own and low(own[k]) == k      # a name that stays Latin (the newspaper Bild): only with its capitals and a real ending, never inside a word such as bildirdi (Alimbek saw it on 30 Dec 2026)
+        k = next((k for k in list(own) + PREFIX if s.startswith(k) and (len(k) > 3 or s == k or k in own) and (not name(k) or w.startswith(own[k]) and s[len(k):] not in ('i', 'ı') and re.fullmatch(ENDING, s[len(k):]))), '')
         head, rest = own.get(k) or WORDS.get(k, ''), s[len(k):]
         if head.endswith('ь') and rest[:1] in VOWEL: head = head[:-1]
         c = head + joined(k, rest, own)
