@@ -388,6 +388,11 @@
    "state": "posted",
    "tries": 0
   },
+  "qazaqstan-qazeta": {
+   "day": "2026-12-30",
+   "state": "sending",
+   "tries": 0
+  },
   "qazaqstan-teleskop": {
    "day": "2026-12-30",
    "id": "1617632244756449_122103924171598358",
