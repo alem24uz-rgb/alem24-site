@@ -328,6 +328,8 @@ class Cyrillic(T):
         import story; f = lambda v: lambda t: t.replace('status:', f'topic: {v}\nstatus:', 1); s.f.add(1, 'serbiya-saylaw', edit=f('["Saylaw", "Kiberjınayat"]')); s.f.add(2, 'shaxmat-abdusattorov', edit=f('"Shaxmat"')); s.run_(); r = lambda q: open(s.d + q + 'index.html').read()
         for q in ('/tema/saylaw/', '/tema/kiberjinayat/', '/kr/tema/kiberjinayat/'): s.assertIn('/serbiya-saylaw/', r(q)); s.assertNotIn('<h2><a href="/shaxmat', r(q))
         b = r('/serbiya-saylaw/'); s.assertIn('<a href="/tema/saylaw/">Saylaw</a>', b[:b.index('<h1>')]); s.assertIn('Tema: <a href="/tema/saylaw/">Saylaw</a>, <a href="/tema/kiberjinayat/">Kiberjınayat</a>', b); s.assertIn('/tema/shaxmat/', open(s.d + '/sitemap.xml').read())
+        t = r('/tema/'); s.assertEqual(t.count('<li><a href="/tema/'), 4); s.assertIn('<b>Shaxmat</b><i>1 jańalıq</i>', t); s.assertIn('<a class="ic" href="/tema/">', b); s.assertIn('<a href="/tema/">Temalar</a>', r('/tema/saylaw/')); s.assertIn('Темалар', r('/kr/tema/'))
+        import pages; every = [q for _, g in pages.GROUPS for q in g]; s.assertEqual(sorted(every), sorted(story.TOPICS))      # each topic in one group
         m = story.parse(open(f'{S}/kongo-ebola.md').read()); n = story.problems('kongo-ebola', m)
         for bad in ('X', ['Suw', 'Suw'], ['Suw', 'Din', 'Sawda'], 5, [1]): s.assertGreater(len(story.problems('kongo-ebola', {**m, 'topic': bad})), len(n))
         s.assertEqual(story.problems('kongo-ebola', {**m, 'topic': 'Suw'}), n)
