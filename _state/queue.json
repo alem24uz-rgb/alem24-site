@@ -723,6 +723,7 @@
   "7": "serbiya-saylaw",
   "70": "qazaqstan-teleskop",
   "71": "bala-napaqasi",
+  "72": "suw-qarizi",
   "8": "kashmir-qar",
   "9": "shaxmat-abdusattorov"
  },
@@ -1115,6 +1116,11 @@
    "message": 25,
    "since": "2026-12-29T01:39:45+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "suw-qarizi": {
+   "since": "2026-12-30T12:09:02+05:00",
+   "state": "page",
    "tries": 0
   },
   "texnikum-ariza": {
