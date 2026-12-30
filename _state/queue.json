@@ -1060,7 +1060,7 @@
   "beruniy-suw": {
    "proof": "2026-12-30T18:01:47+05:00",
    "since": "2026-12-30T18:01:47+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "blic-karlsen": {
