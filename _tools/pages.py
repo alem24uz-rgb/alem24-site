@@ -3,7 +3,7 @@ import datetime as D, html, json, os, glob, re, urllib.parse as U
 import cyr
 import roundup      # ROUNDUP
 import weather, tipform, money, prayer, days, phones, jobs, advert
-from story import districts, parse, tag_slug, SECTIONS, DISTRICTS
+from story import districts, parse, tag_slug, topics, SECTIONS, DISTRICTS, TOPICS
 SITE = 'https://alem24.uz'; e = html.escape
 MO = 'yanvar fevral mart aprel may iyun iyul avgust sentyabr oktyabr noyabr dekabr'.split()
 TG = 'https://t.me/alem24_uz'
@@ -102,7 +102,7 @@ def page(path, title, desc, body, today, cur=None, home=False, img='/img/alem24.
 ALSO = {'kongo-ebola': ['Densawlıq'], 'benzin-importi': ['Ózbekstan']}      # shown in a second section too (Alimbek, 29 Dec 2026); its own section stays the first one
 def load(root):
     xs = []; read = lambda p: json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
-    sent = read(f'{root}/_state/queue.json').get('stories', {}); older = read(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tags.json'))      # tags of the stories that were approved before tags existed
+    sent = read(f'{root}/_state/queue.json').get('stories', {}); older = read(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tags.json')); first = read(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'topics.json'))      # tags and topics of the stories that were approved before tags existed
     for f in glob.glob(f'{root}/_stories/*.md'):
         x = parse(open(f, encoding='utf-8').read()); x['slug'] = os.path.basename(f)[:-3]
         if x.get('status') != 'approved': continue
@@ -111,6 +111,7 @@ def load(root):
         x['card'] = x['photo'] or f'/img/{x["slug"]}-card.jpg'
         x['drawn'] = not x['photo'] and os.path.exists(root + x['card'])
         x['also'] = [s for s in ALSO.get(x['slug'], []) if s != x['section']]
+        x['topics'] = [t for t in topics(x) or first.get(x['slug']) or [] if t in TOPICS][:2]
         x['tags'] = [str(t).strip() for t in x.get('tags') or older.get(x['slug']) or []][:3]
         n = sent.get(x['slug'], {}).get('message'); x['talk'] = n if isinstance(n, int) and n > 26 else None      # comments were switched on after post 26 (29 Dec 2026)
         xs.append(x)
@@ -127,7 +128,7 @@ def build(root, today):
     global MENU, JOBS; JOBS = jobs.have(root)
     X = load(root); q = SECTIONS['Qaraqalpaqstan'][0]; D_ = [d for d in DISTRICTS if any(d in districts(x) for x in X)]
     MENU = f'<b>Rayonlar</b><ul>' + ''.join(f'<li><a href="/{q}/{DISTRICTS[d]}/">{d}</a></li>' for d in D_) + '</ul>' if D_ else ''
-    out = {}; many = {t: [x for x in X if t in x['tags']] for t in dict.fromkeys(t for x in X for t in x['tags'])}; many = {t: xs for t, xs in many.items() if len(xs) > 1}      # a tag gets its page with its second story
+    out = {}; names = lambda x: list(dict.fromkeys(x['topics'] + x['tags'])); many = {t: [x for x in X if t in names(x)] for t in dict.fromkeys(t for x in X for t in names(x))}; many = {t: xs for t, xs in many.items() if len(xs) > 1 or t in TOPICS}      # a tag gets its page with its second story, a topic with its first
     if X:
         lead = next((x for x in X[:4] if x['photo']), X[0]); rest = [x for x in X[:20] if x is not lead]
         col = sorted(rest, key=lambda x: bool(x['photo']))[:2] if len(X) < 10 else rest[:4]; left = [x for x in rest if x not in col]
@@ -148,13 +149,13 @@ def build(root, today):
     for t, xs in many.items(): listing(f'/tema/{tag_slug(t)}/', t, xs, None, back='<p class="s">Tema</p>', desc=f'«{t}» temasındaǵı jańalıqlar qaraqalpaq tilinde.')
     out['/keyin-oqiw/'] = page('/keyin-oqiw/', 'Keyin oqıw | ÁLEM 24', 'Keyin oqıw ushın saqlanǵan jańalıqlarıńız.', strip(X) + '<main id="main" class="w pg"><h1>Keyin oqıw</h1><p class="none">Házirshe saqlanǵan jańalıq joq. Jańalıqtı ashıp, «Keyin oqıw» túymesin basıń: ol usı jerde turadı.</p><ul id="kept" class="kept"></ul><p class="cred">Bul dizim tek usı qurılmada saqlanadı.</p></main>', today, extra='<meta name="robots" content="noindex">')
     for x in X:
-        near = lambda y: (-len(set(y['tags']) & set(x['tags'])), not set(districts(x)) & set(districts(y)), y['section'] != x['section'])      # the same topic, then the same district, then the same section; the newest first
-        more = sorted((y for y in X if y is not x), key=near)[:3]; kin = any(near(y)[0] or not near(y)[1] for y in more); link = SITE + url(x)
+        near = lambda y: (-len(set(y['tags']) & set(x['tags'])), -len(set(names(y)) & set(names(x))), not set(districts(x)) & set(districts(y)), y['section'] != x['section'])      # the same topic, then the same district, then the same section; the newest first
+        more = sorted((y for y in X if y is not x), key=near)[:3]; kin = any(near(y)[0] or near(y)[1] or not near(y)[2] for y in more); link = SITE + url(x)
         share = 'https://t.me/share/url?url=' + U.quote(link, safe='') + '&text=' + U.quote(x['title']); whats = 'https://wa.me/?text=' + U.quote(x['title'] + '\n' + link, safe='')
-        mins = max(1, round(len(' '.join(x['body']).split()) / 160)); tema = [t for t in x['tags'] if t in many]
+        mins = max(1, round(len(' '.join(x['body']).split()) / 160)); tema = [t for t in names(x) if t in many]
         tema = '<p class="tm">Tema: ' + ', '.join(f'<a href="/tema/{tag_slug(t)}/">{e(t)}</a>' for t in tema) + '</p>' if tema else ''
         talk = f'<p class="act"><a href="{TG}/{x["talk"]}">Telegramda pikir qaldırıw</a></p>' if x['talk'] else ''
-        sec = SECTIONS[x['section']][0]; dist = ''.join(f' <a href="/{sec}/{DISTRICTS[d]}/">{d}</a>' for d in districts(x))
+        sec = SECTIONS[x['section']][0]; dist = ''.join(f' <a href="/{sec}/{DISTRICTS[d]}/">{d}</a>' for d in districts(x)) + ''.join(f' <a href="/tema/{tag_slug(t)}/">{t}</a>' for t in x['topics'][:1])
         b = strip(X, x) + f'<main id="main"><article class="story" data-slug="{x["slug"]}"><p class="s"><a href="/{sec}/">{x["section"]}</a>{dist}{"".join(f' <a href="/{SECTIONS[s][0]}/">{s}</a>' for s in x["also"])}</p><h1>{e(x["title"])}</h1><p class="sum">{e(x["summary"])}</p><div class="meta"><time datetime="{iso(x)}">{when(x)}, Tashkent waqtı</time><span>Oqıw waqtı: {mins} minut</span><span id="seen" class="seen" hidden></span><button type="button" id="keep" hidden>Keyin oqıw</button></div>{ph(x, True, True)}<div class="txt">' + ''.join(f'<p>{e(q)}</p>' for q in x['body']) + f'</div>{tema}{talk}{TGBOX}<section class="src"><h2>Derekler</h2><ul>' + ''.join(f'<li><a href="{e(s["link"])}">{e(s["name"])}</a></li>' for s in x['sources']) + f'</ul></section><div class="act"><b>Bólisiw:</b><a href="{e(share)}">Telegram</a><a href="{e(whats)}">WhatsApp</a><button type="button" id="copy" hidden>Siltemeni kóshiriw</button></div></article><section class="w more"><h2>' + ('Baylanıslı jańalıqlar' if kin else 'Basqa jańalıqlar') + '</h2><div class="row">' + ''.join(card(y) for y in more) + '</div></section></main>'
         out[url(x)] = page(url(x), x['title'], x['summary'], b, today, img=x['card'], kind='article', extra=f'<meta property="article:published_time" content="{iso(x)}">' + size(root, x['card']))
     old = f'{root}/biz-haqqimizda/index.html'      # the text of this page is written by hand; the rest is made here

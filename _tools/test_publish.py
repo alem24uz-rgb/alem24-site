@@ -304,7 +304,7 @@ class Cyrillic(T):
         x, y = (json.load(open(f'{s.d}{k}/search.json')) for k in ('', '/kr')); s.assertEqual(len(x), len(y)); s.assertTrue(all(q[1] == '/kr' + p[1] for p, q in zip(x, y)))
     def test_extras(s):
         add = lambda t: t.replace('status:', 'tags: ["Jaqın Shıǵıs"]\nstatus:', 1)
-        s.f.add(1, 'serbiya-saylaw', edit=add); s.run_(); r = lambda p: open(s.d + p + 'index.html').read(); s.assertFalse(os.path.exists(s.d + '/tema')); s.assertNotIn('/tema/', r('/serbiya-saylaw/')); s.assertNotIn('pikir qald', r('/serbiya-saylaw/'))
+        s.f.add(1, 'serbiya-saylaw', edit=add); s.run_(); r = lambda p: open(s.d + p + 'index.html').read(); s.assertFalse(os.path.exists(s.d + '/tema/jaqin-shigis')); s.assertNotIn('/tema/jaqin', r('/serbiya-saylaw/')); s.assertNotIn('pikir qald', r('/serbiya-saylaw/'))
         s.f.add(2, 'kongo-ebola', edit=add); s.f.add(3, 'tramp-chip-nizami'); s.run_(120); a, b = r('/serbiya-saylaw/'), r('/kr/serbiya-saylaw/'); s.assertIn('href="/tema/jaqin-shigis/">Jaqın Shıǵıs<', a); s.assertIn('href="/kr/tema/jaqin-shigis/">Жақын Шығыс<', b); s.assertIn('kongo-ebola', r('/kr/tema/jaqin-shigis/')); s.assertIn('Baylanıslı jańalıqlar', a)
         s.assertLess(a.index('/kongo-ebola/', a.index('Baylanıslı')), a.index('/tramp-chip-nizami/', a.index('Baylanıslı')))      # the same topic comes first
         import urllib.parse as U; w = U.unquote(re.search(r'wa\.me/\?text=([^"]*)"', b)[1]); s.assertTrue(w.endswith('\nhttps://alem24.uz/kr/serbiya-saylaw/') and w.startswith('Сербия')); s.assertIn('og:image:width" content="', a); s.assertIn('Oqıw waqtı: 1 minut', a); s.assertIn('Оқыў ўақты: 1 минут', b)
@@ -324,6 +324,13 @@ class Cyrillic(T):
         try: s.f.add(1, 'kongo-ebola'); s.assertEqual(s.run_(), [])
         finally: pages.build = b
         s.assertEqual(s.state('kongo-ebola'), 'posted'); s.f.send = send; s.run_(); s.assertEqual(len(s.f.sent), 1)
+    def test_topics(s):
+        import story; f = lambda v: lambda t: t.replace('status:', f'topic: {v}\nstatus:', 1); s.f.add(1, 'serbiya-saylaw', edit=f('["Saylaw", "Kiberjınayat"]')); s.f.add(2, 'shaxmat-abdusattorov', edit=f('"Shaxmat"')); s.run_(); r = lambda q: open(s.d + q + 'index.html').read()
+        for q in ('/tema/saylaw/', '/tema/kiberjinayat/', '/kr/tema/kiberjinayat/'): s.assertIn('/serbiya-saylaw/', r(q)); s.assertNotIn('<h2><a href="/shaxmat', r(q))
+        b = r('/serbiya-saylaw/'); s.assertIn('<a href="/tema/saylaw/">Saylaw</a>', b[:b.index('<h1>')]); s.assertIn('Tema: <a href="/tema/saylaw/">Saylaw</a>, <a href="/tema/kiberjinayat/">Kiberjınayat</a>', b); s.assertIn('/tema/shaxmat/', open(s.d + '/sitemap.xml').read())
+        m = story.parse(open(f'{S}/kongo-ebola.md').read()); n = story.problems('kongo-ebola', m)
+        for bad in ('X', ['Suw', 'Suw'], ['Suw', 'Din', 'Sawda'], 5, [1]): s.assertGreater(len(story.problems('kongo-ebola', {**m, 'topic': bad})), len(n))
+        s.assertEqual(story.problems('kongo-ebola', {**m, 'topic': 'Suw'}), n)
     def test_tags_field(s):
         from story import parse, problems; m = parse(open(f'{S}/kongo-ebola.md').read()); s.assertEqual(problems('kongo-ebola', m), []); s.assertEqual(problems('kongo-ebola', dict(m, tags=['Kuba'])), [])
         for t in ('Kuba', ['a', 'b', 'c', 'd'], [1], ['!']): s.assertTrue(problems('kongo-ebola', dict(m, tags=t)))

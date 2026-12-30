@@ -10,7 +10,7 @@ DISTRICTS = {'Nókis': 'nokis', 'Nókis rayonı': 'nokis-rayoni', 'Ámiwdárya':
              'Qanlıkól': 'qanlikol', 'Qaraózek': 'qaraozek', 'Qońırat': 'qonirat', 'Shımbay': 'shimbay', 'Shomanay': 'shomanay', 'Taqıyatas': 'taqiyatas',
              'Taxtakópir': 'taxtakopir', 'Tórtkúl': 'tortkul', 'Xojeli': 'xojeli'}
 FIELDS = ['title', 'summary', 'section', 'date', 'updated', 'image_url', 'image_position', 'image_caption', 'image_author', 'image_license',
-          'image_license_link', 'sources', 'telegram_text', 'question', 'tags', 'status']
+          'image_license_link', 'sources', 'telegram_text', 'question', 'topic', 'tags', 'status']
 ASKS = ('Qaraqalpaqstan', 'Ózbekstan', 'Paydalı')      # only these stories may end with a question to the readers (Alimbek, 30 Dec 2026)
 FREE = re.compile(r'^(CC0( 1\.0)?|CC BY(-SA)? [1-4]\.0|Public domain)$', re.I)
 TIP = re.compile(r'tip:(\d{4}-\d\d-\d\d-[0-9a-f]{8})/([1-3])')      # a photo that a reader sent to the news bot and allowed us to publish
@@ -22,6 +22,10 @@ RESERVED = {'ozbekstan', 'qupiyaliq', 'dunya', 'siyasat', 'ekonomika', 'sport', 
 def districts(m):
     """The districts of a story: one name, or a list of two or three when it is about all of them (Alimbek, 30 Dec 2026)."""
     d = m.get('district') or []; return [d] if isinstance(d, str) else list(d) if isinstance(d, list) else ['?']
+# Every story has a topic (Alimbek, 30 Dec 2026): one, at most two of these names. A topic gets its page /tema/... with its first story.
+TOPICS = ['Kiberjınayat', 'Urıslar', 'Diplomatiya', 'Qorǵanıw', 'Saylaw', 'Siyasiy turmıs', 'Din', 'Jınayat hám sud', 'Pul hám bank', 'Kriptovalyuta', 'Sawda', 'Bahalar', 'Salıqlar', 'Ekonomikalıq ósiw', 'Islep shıǵarıw', 'Awıl xojalıǵı', 'Energetika', 'Suw', 'Hawa rayı', 'Tábiyiy apatlar', 'Tábiyat', 'Bilimlendiriw', 'Medicina', 'Juqpalı kesellikler', 'Pensiya hám napaqa', 'Jumıs hám is haqı', 'Transport', 'Qurılıs', 'Baxıtsız hádiyseler', 'Sayaxat', 'Bayramlar', 'Jámiyet', 'Mádeniyat', 'Kosmos', 'Jasalma intellekt', 'Internet hám telefonlar', 'Tariyx', 'Izertlewler', 'Shaxmat', 'Futbol', 'Sport jarısları']
+def topics(m):
+    t = m.get('topic') or []; return [t] if isinstance(t, str) else list(t) if isinstance(t, list) else ['?']
 def tag_slug(t):
     """The web address of a tag: Jaqın Shıǵıs = jaqin-shigis."""
     return re.sub(r'[^a-z0-9]+', '-', t.replace('I', 'i').lower().translate(str.maketrans('áǵıíńóú', 'agiinou'))).strip('-')
@@ -68,6 +72,8 @@ def problems(slug, m):
         if not re.fullmatch(r'[^<>\n@#?]{8,118}\?', s('question')) or re.search(r'https?:|\w\.uz', s('question')): out.append('the question must be one short sentence (up to 120 letters) with one question mark at the end, no link')
     if 'ÚLGI' in s('title') + s('summary') + ' '.join(m['body']): out.append('this is a sample')
     if m.get('cyr') is not None and not (isinstance(m['cyr'], dict) and all(isinstance(v, str) for v in m['cyr'].values())): out.append('the field cyr must be a list of word: word')
+    ts = topics(m)
+    if len(ts) > 2 or any(not isinstance(t, str) or t not in TOPICS or ts.count(t) > 1 for t in ts): out.append('topic must be one or two names from the list TOPICS')
     if m.get('tags') is not None and not (isinstance(m['tags'], list) and len(m['tags']) <= 3 and all(isinstance(t, str) and tag_slug(t) and len(t) <= 30 for t in m['tags'])): out.append('the field tags must be a list of at most 3 short names')
     if max(len(telegram(slug, m, plain=True)), len(html.unescape(re.sub(r'<[^>]+>', '', telegram(slug, m))))) > 1000: out.append('Telegram post is too long')
     return out
