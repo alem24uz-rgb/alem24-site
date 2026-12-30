@@ -1038,6 +1038,7 @@
   "102": "lgov-soqqi",
   "103": "garri-potter",
   "104": "no story",
+  "105": "beruniy-suw",
   "106": "uy-jer-saligi",
   "107": "biypul-emlew",
   "108": "aqterek-baqsha",
@@ -1228,7 +1229,9 @@
   },
   "beruniy-suw": {
    "cyr": true,
+   "edited": true,
    "message": 88,
+   "proof": "2026-12-30T21:11:36+05:00",
    "since": "2026-12-30T18:01:47+05:00",
    "state": "posted",
    "tries": 0

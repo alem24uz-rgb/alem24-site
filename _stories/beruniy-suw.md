@@ -2,6 +2,7 @@
 title: "Beruniy hám Qaraózekte 81 mıńnan aslam adam taza suw menen támiyinlendi"
 summary: "Eki rayonda 510 kilometr suw tarmaǵında qurılıs jumısları alıp barıldı. Beruniyde támiynat 78 procentke, Qaraózekte 86,7 procentke jetti."
 section: "Qaraqalpaqstan"
+district: ["Beruniy", "Qaraózek"]
 date: "2026-12-30 17:51"
 updated: ""
 image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Amudarya_by_Nukus,_Uzbekistan_(%D0%90%D0%BC%D1%83%D0%B4%D0%B0%D1%80%D1%8C%D1%8F_%D1%80%D1%8F%D0%B4%D0%BE%D0%BC_%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D0%B0_%D0%9D%D1%83%D0%BA%D1%83%D1%81).jpg?width=960"
@@ -18,7 +19,6 @@ sources:
   - name: "Daryo.uz"
     link: "https://daryo.uz/2026/10/21/760mn-in-adb-loans-to-karakalpakstan-where-is-the-money-going/"
 telegram_text: "Beruniyde taza ishimlik suwı menen támiyinleniw 47 procentten 78 procentke, Qaraózekte 59,6 procentten 86,7 procentke kóterildi. Jumıslarǵa Aziya rawajlandırıw bankiniń 36 million dollar qarjısı jumsaldı."
-auto: "yes"
 status: "approved"
 ---
 
