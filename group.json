@@ -131,8 +131,9 @@
    "message": 236965
   },
   "aqsh-boran": {
-   "state": "sending",
-   "at": "2026-12-30 17:01"
+   "state": "done",
+   "at": "2026-12-30 17:01",
+   "message": 236998
   }
  },
  "last": 1798632072
