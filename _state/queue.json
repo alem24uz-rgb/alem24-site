@@ -1341,8 +1341,9 @@
    "tries": 0
   },
   "koreya-kripto": {
-   "since": "2026-12-30T17:36:25+05:00",
-   "state": "uncertain",
+   "again": true,
+   "since": "2026-12-30T20:38:15+05:00",
+   "state": "queued",
    "tries": 0
   },
   "koreya-maglumat": {
