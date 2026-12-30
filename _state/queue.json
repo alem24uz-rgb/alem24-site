@@ -449,7 +449,7 @@
   }
  },
  "key_day": "2026-12-30",
- "last_post": "2026-12-29T21:03+05:00",
+ "last_post": "2026-12-30T06:27+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -534,7 +534,7 @@
   },
   "asir-almasiw": {
    "since": "2026-12-30T06:26:08+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "astana-olimpiada": {
