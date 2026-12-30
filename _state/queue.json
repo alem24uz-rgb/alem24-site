@@ -848,8 +848,10 @@
    "tries": 0
   },
   "shaxmat-bodhana": {
+   "cyr": true,
+   "message": 59,
    "since": "2026-12-30T07:27:08+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "sirt-el-anketa": {
