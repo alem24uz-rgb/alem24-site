@@ -822,8 +822,10 @@
    "tries": 0
   },
   "nokis-elektrobus": {
+   "cyr": true,
+   "message": 64,
    "since": "2026-12-30T09:12:02+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "nokis-pomidor": {
