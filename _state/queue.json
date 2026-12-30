@@ -961,6 +961,7 @@
   "1": "before launch",
   "10": "kubaga-soqqi",
   "100": "no story",
+  "101": "koreya-maglumat",
   "11": "hasina-shegarada",
   "12": "artemis-raketa",
   "13": "no story",
@@ -1318,6 +1319,12 @@
   "koreya-kripto": {
    "since": "2026-12-30T17:36:25+05:00",
    "state": "uncertain",
+   "tries": 0
+  },
+  "koreya-maglumat": {
+   "proof": "2026-12-30T20:24:22+05:00",
+   "since": "2026-12-30T20:24:22+05:00",
+   "state": "page",
    "tries": 0
   },
   "kosmos-nasosi": {
