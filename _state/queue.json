@@ -1147,7 +1147,8 @@
   },
   "nokis-elektrobus": {
    "day": "2026-12-30",
-   "state": "sending",
+   "id": "17928803187219858",
+   "state": "posted",
    "tries": 0
   },
   "nokis-pomidor": {
