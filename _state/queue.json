@@ -1275,6 +1275,11 @@
   }
  },
  "threads": {
+  "aqsh-qizilsha": {
+   "day": "2026-12-30",
+   "state": "sending",
+   "tries": 0
+  },
   "arqa-aral": {
    "day": "2026-12-29",
    "id": "18086532632385389",
