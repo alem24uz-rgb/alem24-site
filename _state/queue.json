@@ -1346,7 +1346,7 @@
   "nokis-yarmarka": {
    "proof": "2026-12-30T18:02:02+05:00",
    "since": "2026-12-30T18:02:02+05:00",
-   "state": "page",
+   "state": "queued",
    "tries": 0
   },
   "ormuz-minalar": {
