@@ -809,6 +809,7 @@
   "75": "kim-tramp",
   "76": "no story",
   "77": "aqsh-qizilsha",
+  "78": "blic-karlsen",
   "8": "kashmir-qar",
   "9": "shaxmat-abdusattorov"
  },
@@ -875,6 +876,11 @@
    "message": 21,
    "since": "2026-12-29T00:32:41+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "blic-karlsen": {
+   "since": "2026-12-30T13:33:05+05:00",
+   "state": "page",
    "tries": 0
   },
   "bozataw-bazar": {
