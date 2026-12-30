@@ -605,8 +605,10 @@
    "tries": 0
   },
   "gemini-kod": {
+   "cyr": true,
+   "message": 57,
    "since": "2026-12-30T06:29:38+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "hasina-shegarada": {
