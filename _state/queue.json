@@ -793,7 +793,7 @@
   }
  },
  "key_day": "2026-12-30",
- "last_post": "2026-12-30T15:03+05:00",
+ "last_post": "2026-12-30T15:17+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -968,7 +968,7 @@
   },
   "dollar-kursi": {
    "since": "2026-12-30T15:16:34+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "duman-muzlaq": {
