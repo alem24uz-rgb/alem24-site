@@ -59,6 +59,7 @@
  "youtube": true,
  "youtube_daily": 8,
  "reels": true, "weather": true,
+ "money": true,
  "evening": true,
  "group": true,
  "group_from": "2026-12-29",

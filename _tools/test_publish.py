@@ -184,6 +184,19 @@ class Buttons(T):
         s.assertTrue(weather.update(r, get, now)); s.assertEqual(len(n), 17); s.assertFalse(weather.update(r, get, now + D.timedelta(minutes=20))); s.assertEqual(len(n), 17)
         def bad(u): raise OSError
         s.assertFalse(weather.update(r, bad, now + D.timedelta(hours=2))); b = weather.body(json.load(open(r + weather.FILE))); s.assertIn('21:10', b); s.assertEqual(b.count('<h2>'), 17)
+    def test_w_money(s):
+        import money, tempfile; now = D.datetime(2026, 12, 30, 9, 10, tzinfo=money.TZ); n = []; A = {'usd': 12000}
+        def get(u):
+            n.append(u); d = u.rstrip('/').split('/')[-1]; d = D.date.fromisoformat(d) if d[:2] == '20' else A.get('day', now.date())
+            return json.dumps([{'Ccy': c, 'Nominal': '10' if c == 'KRW' else '1', 'Rate': str(A['usd'] + d.day if c == 'USD' else 50), 'Date': d.strftime('%d.%m.%Y')} for c in money.ALL])
+        r = tempfile.mkdtemp(); rates = lambda: json.load(open(r + money.FILE))['rates']
+        def bad(u): raise OSError
+        s.assertFalse(money.update(r, bad, now)); s.assertFalse(os.path.exists(r + money.FILE)); s.assertTrue(money.update(r, get, now)); s.assertEqual(len(n), 32); s.assertEqual(rates()['2026-12-30']['KRW'], 5)
+        s.assertFalse(money.update(r, get, now + D.timedelta(minutes=20))); s.assertEqual(len(n), 32); s.assertFalse(money.update(r, bad, now + D.timedelta(hours=1))); s.assertFalse(money.update(r, get, now + D.timedelta(hours=3)))
+        A['day'] = D.date(2026, 12, 31); s.assertTrue(money.update(r, get, now + D.timedelta(hours=5))); b = money.body(json.load(open(r + money.FILE))); s.assertIn('31-dekabr', b); s.assertIn('12\u00a0031,00', b); s.assertEqual(b.count('</figure>'), 3)
+        A['usd'] = -50; s.assertFalse(money.update(r, get, now + D.timedelta(hours=7))); s.assertEqual(rates()['2026-12-31']['USD'], 12031)      # a strange rate is not shown
+    def test_c_script_with_less_than_sign(s):
+        import cyr; s.assertEqual(cyr.page('<script>if(a<b)c()</script><p>Kún</p>'), '<script>if(a<b)c()</script><p>Күн</p>')
     def test_c_newspaper_name_not_inside_words(s):
         import cyr; own = {'Bild': 'Bild', 'hynix': 'hynix'}
         s.assertEqual(cyr.cyr('Ol bildirdi. Bildirgen Bild, Bildtiń, Bildi, hynixtiń', (), own), 'Ол билдирди. Билдирген Bild, Bildтиң, Билди, hynixтиң')
