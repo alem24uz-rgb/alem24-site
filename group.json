@@ -89,7 +89,11 @@
    "state": "done",
    "at": "2026-12-30 12:31",
    "message": 236779
+  },
+  "bozataw-bazar": {
+   "state": "sending",
+   "at": "2026-12-30 13:01"
   }
  },
- "last": 1798615869
+ "last": 1798617671
 }
