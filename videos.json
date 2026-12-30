@@ -157,8 +157,9 @@
   }
  },
  "nokis-pomidor": {
-  "state": "sending",
+  "state": "done",
   "tries": 1,
-  "day": "2026-12-30"
+  "day": "2026-12-30",
+  "link": ""
  }
 }
