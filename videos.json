@@ -265,7 +265,8 @@
   "day": "2026-12-30",
   "message": 95,
   "facebook": {
-   "state": "sending"
+   "state": "posted",
+   "id": "1517204873711537"
   }
  }
 }
