@@ -911,8 +911,10 @@
    "tries": 0
   },
   "sirt-el-oqiw": {
+   "cyr": true,
+   "message": 62,
    "since": "2026-12-30T09:11:46+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "sudan-efiopiya": {
