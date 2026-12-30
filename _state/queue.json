@@ -748,6 +748,7 @@
   "70": "qazaqstan-teleskop",
   "71": "bala-napaqasi",
   "72": "suw-qarizi",
+  "73": "bozataw-bazar",
   "8": "kashmir-qar",
   "9": "shaxmat-abdusattorov"
  },
@@ -807,6 +808,11 @@
    "message": 21,
    "since": "2026-12-29T00:32:41+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "bozataw-bazar": {
+   "since": "2026-12-30T12:14:09+05:00",
+   "state": "page",
    "tries": 0
   },
   "duman-muzlaq": {
