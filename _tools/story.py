@@ -81,6 +81,7 @@ def telegram(slug, m, plain=False):
     photo = f'Foto: {e(str(m["image_caption"]).rstrip(". "))} ({e(m.get("image_author"))}, {e(m.get("image_license"))})\n' if m.get('image_url') else ''
     derek = f'Derek: {e(", ".join(names[:2]))}'
     if plain: return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n{photo}{derek}\nTolıq oqıw: https://alem24.uz/{slug}/\n\n@alem24_uz'      # Instagram, Facebook and Threads build on this one
+    photo = f'Foto: {e(str(m["image_caption"]).rstrip(". "))}\n' if m.get('image_url') else ''      # short: the photographer and the licence stand on the page that the link opens (Alimbek, 30 Dec 2026)
     return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n👉 <b>Tolıq oqıw: <a href="https://alem24.uz/{slug}/">alem24.uz</a></b>\n\n{photo}{derek}\n\n@alem24_uz'      # the link stands right under the news, bold (Alimbek, 30 Dec 2026)
 
 def post(slug, m):
