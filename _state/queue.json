@@ -502,6 +502,7 @@
   "54": "duman-muzlaq",
   "55": "elektr-talap-2050",
   "56": "nasiya-qagiydalari",
+  "57": "asir-almasiw",
   "6": "kuba-karikom-daldal",
   "7": "serbiya-saylaw",
   "8": "kashmir-qar",
@@ -528,6 +529,11 @@
    "message": 17,
    "since": "2026-12-28T22:23:29+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "asir-almasiw": {
+   "since": "2026-12-30T06:26:08+05:00",
+   "state": "page",
    "tries": 0
   },
   "astana-olimpiada": {
