@@ -966,7 +966,8 @@
   "9": "shaxmat-abdusattorov",
   "90": "no story",
   "91": "turkiya-s400",
-  "92": "jana-jil-wadesi"
+  "92": "jana-jil-wadesi",
+  "93": "koreya-kripto"
  },
  "seeded": "0c389379a6cee81b4239fc9b4e4df9c22655aac3",
  "stories": {
@@ -1208,6 +1209,12 @@
    "message": 7,
    "since": "2026-12-28T20:54:26+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "koreya-kripto": {
+   "proof": "2026-12-30T17:36:25+05:00",
+   "since": "2026-12-30T17:36:25+05:00",
+   "state": "page",
    "tries": 0
   },
   "kosmos-nasosi": {
