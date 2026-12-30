@@ -1498,9 +1498,11 @@
    "tries": 0
   },
   "taksi-qqs": {
+   "cyr": true,
+   "message": 90,
    "proof": "2026-12-30T18:02:16+05:00",
    "since": "2026-12-30T18:02:16+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "texnikum-ariza": {
