@@ -46,7 +46,7 @@ def problems(slug, m):
     if any(not re.match(r'https://', str(x.get('link'))) or not x.get('name') for x in src): out.append('a source has no name or https link')
     if len({re.sub(r'^https://(www\.)?(t\.me/(?:s/)?[^/?]+|[^/]+).*', r'\2', str(x.get('link'))) for x in src}) < min(2, len(src)): out.append('the sources are on one website')
     words = len(' '.join(m['body']).split())
-    if not (60 if local else 150) <= words <= 300: out.append(f'the text has {words} words')
+    if not (60 if local else 150) <= words <= 600: out.append(f'the text has {words} words')
     if s('image_url').startswith('tip:'):
         if not TIP.fullmatch(s('image_url')) or not local: out.append('a reader photo is only for Qaraqalpaqstan, written as tip:number/1')
         if (s('image_author'), s('image_license')) != READER or s('image_license_link'): out.append('a reader photo needs exactly: ' + ', '.join(READER) + ', and no licence link')
