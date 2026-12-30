@@ -938,7 +938,8 @@
   "88": "stanciya-suwitiw",
   "89": "qirgiz-keneste",
   "9": "shaxmat-abdusattorov",
-  "90": "no story"
+  "90": "no story",
+  "91": "turkiya-s400"
  },
  "seeded": "0c389379a6cee81b4239fc9b4e4df9c22655aac3",
  "stories": {
@@ -1442,6 +1443,12 @@
    "message": 44,
    "since": "2026-12-29T17:23:31+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "turkiya-s400": {
+   "proof": "2026-12-30T17:21:23+05:00",
+   "since": "2026-12-30T17:21:23+05:00",
+   "state": "page",
    "tries": 0
   },
   "ukraina-soqqi": {
