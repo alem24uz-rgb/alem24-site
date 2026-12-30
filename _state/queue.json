@@ -495,7 +495,8 @@
  "hello": "42ae91a8827a",
  "instagram": {
   "aqsh-boran": {
-   "state": "new",
+   "day": "2026-12-30",
+   "state": "sending",
    "tries": 0
   },
   "aqsh-qizilsha": {
