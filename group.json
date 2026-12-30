@@ -86,8 +86,9 @@
    "message": 236760
   },
   "quyash-subsidiya": {
-   "state": "sending",
-   "at": "2026-12-30 12:31"
+   "state": "done",
+   "at": "2026-12-30 12:31",
+   "message": 236779
   }
  },
  "last": 1798615869
