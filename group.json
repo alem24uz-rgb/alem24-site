@@ -101,8 +101,9 @@
    "message": 236817
   },
   "bala-napaqasi": {
-   "state": "sending",
-   "at": "2026-12-30 14:01"
+   "state": "done",
+   "at": "2026-12-30 14:01",
+   "message": 236849
   }
  },
  "last": 1798621271
