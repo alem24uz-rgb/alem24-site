@@ -548,6 +548,7 @@
   "58": "gemini-kod",
   "59": "qazaqstan-ekonomika",
   "6": "kuba-karikom-daldal",
+  "61": "shaxmat-bodhana",
   "7": "serbiya-saylaw",
   "8": "kashmir-qar",
   "9": "shaxmat-abdusattorov"
@@ -843,6 +844,11 @@
    "message": 14,
    "since": "2026-12-28T20:54:30+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "shaxmat-bodhana": {
+   "since": "2026-12-30T07:27:08+05:00",
+   "state": "page",
    "tries": 0
   },
   "sirt-el-anketa": {
