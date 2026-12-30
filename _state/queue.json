@@ -691,6 +691,7 @@
   "68": "greciya-ibadatxana",
   "69": "mongoliya-bogd",
   "7": "serbiya-saylaw",
+  "70": "qazaqstan-teleskop",
   "8": "kashmir-qar",
   "9": "shaxmat-abdusattorov"
  },
@@ -990,6 +991,11 @@
    "message": 58,
    "since": "2026-12-30T06:29:47+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "qazaqstan-teleskop": {
+   "since": "2026-12-30T11:32:34+05:00",
+   "state": "page",
    "tries": 0
   },
   "qirgiz-elektr": {
