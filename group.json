@@ -171,8 +171,9 @@
    "message": 237230
   },
   "askeriy-pensiya": {
-   "state": "sending",
-   "at": "2026-12-30 21:01"
+   "state": "done",
+   "at": "2026-12-30 21:01",
+   "message": 237248
   }
  },
  "last": 1798646472
