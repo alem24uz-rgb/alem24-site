@@ -630,6 +630,7 @@
   "63": "sirt-el-oqiw",
   "64": "askeriy-pensiya",
   "65": "nokis-elektrobus",
+  "66": "kuba-bmsh-jiynalisi",
   "7": "serbiya-saylaw",
   "8": "kashmir-qar",
   "9": "shaxmat-abdusattorov"
@@ -810,6 +811,11 @@
    "message": 18,
    "since": "2026-12-28T23:14:34+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "kuba-bmsh-jiynalisi": {
+   "since": "2026-12-30T09:25:40+05:00",
+   "state": "page",
    "tries": 0
   },
   "kuba-dronlar": {
