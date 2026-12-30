@@ -995,8 +995,10 @@
    "tries": 0
   },
   "qazaqstan-teleskop": {
+   "cyr": true,
+   "message": 69,
    "since": "2026-12-30T11:32:34+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "qirgiz-elektr": {
