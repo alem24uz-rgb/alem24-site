@@ -952,7 +952,8 @@
   "89": "qirgiz-keneste",
   "9": "shaxmat-abdusattorov",
   "90": "no story",
-  "91": "turkiya-s400"
+  "91": "turkiya-s400",
+  "92": "jana-jil-wadesi"
  },
  "seeded": "0c389379a6cee81b4239fc9b4e4df9c22655aac3",
  "stories": {
@@ -1151,6 +1152,12 @@
    "message": 31,
    "since": "2026-12-29T09:03:49+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "jana-jil-wadesi": {
+   "proof": "2026-12-30T17:26:14+05:00",
+   "since": "2026-12-30T17:26:14+05:00",
+   "state": "page",
    "tries": 0
   },
   "janilgi-shagim": {
