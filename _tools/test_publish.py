@@ -173,6 +173,17 @@ class Buttons(T):
         def f(link, more='', by='Suw xojalıǵı ministrligi'): return lambda t: s.mark(re.sub(r'(?m)^section:.*$', 'section: "Qaraqalpaqstan"', re.sub(r'(?m)^summary:.*$', f'summary: "Nókiste jańa jol ashıldı. {by} xabarladı. {more}"', re.sub(r'https://www\.npr[^"]*', link, t)))).replace('qaytıs', 'x').replace('juqtır', 'x').replace('juqqan', 'x').replace('esellik', 'x').replace('emlew', 'x').replace('epidem', 'x').replace('jaralan', 'x').replace('vakcina', 'x')
         for n, e_, alone in ((5, f(G), 1), (6, f('https://kknews.uz/kk/1'), 1), (7, f('https://t.me/alem24_uz'), 0), (8, f(G, 'Avariya boldı.'), 0), (9, f(G, 'Prezident keldi.'), 1)):
             s.setUp(); s.draft(n, 'kongo-ebola', edit=e_); s.go(**A); s.assertEqual((len(s.f.sent), len(s.f.shown)), (alone, 1 - alone), n)
+    def test_w_weather(s):
+        import weather, tempfile; now = D.datetime(2026, 12, 30, 21, 10, tzinfo=weather.TZ); L = []
+        for h in range(0, 140):
+            t = now.replace(hour=0, minute=0) + D.timedelta(hours=h); snow = 24 <= h < 48
+            L.append({'time': t.astimezone(D.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'data': {'instant': {'details': {'air_temperature': -10 + h % 24 / 2, 'wind_speed': 3.0}}, 'next_1_hours': {'summary': {'symbol_code': 'snow' if snow else 'clearsky_day'}}}})
+        x = weather.one(L[20:], now, {'days': [{'d': '2026-12-30', 'min': -15.0, 'max': 2.0, 's': 'cloud', 'w': 9.0}]})
+        s.assertEqual((x['t'], x['s'], len(x['days'])), (0.5, 'clear', 5)); s.assertEqual((x['days'][0]['min'], x['days'][0]['max'], x['days'][1]['s'], x['days'][2]['s']), (-15.0, 2.0, 'snow', 'clear'))
+        r = tempfile.mkdtemp(); n = []; get = lambda u: n.append(u) or json.dumps({'properties': {'timeseries': L}}).encode()
+        s.assertTrue(weather.update(r, get, now)); s.assertEqual(len(n), 17); s.assertFalse(weather.update(r, get, now + D.timedelta(minutes=20))); s.assertEqual(len(n), 17)
+        def bad(u): raise OSError
+        s.assertFalse(weather.update(r, bad, now + D.timedelta(hours=2))); b = weather.body(json.load(open(r + weather.FILE))); s.assertIn('21:10', b); s.assertEqual(b.count('<h2>'), 17)
     def test_c_newspaper_name_not_inside_words(s):
         import cyr; own = {'Bild': 'Bild', 'hynix': 'hynix'}
         s.assertEqual(cyr.cyr('Ol bildirdi. Bildirgen Bild, Bildtiń, Bildi, hynixtiń', (), own), 'Ол билдирди. Билдирген Bild, Bildтиң, Билди, hynixтиң')

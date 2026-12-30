@@ -50,6 +50,11 @@ class Publisher:
 
     def run(self):
         self.seed(); self.refresh()
+        if self.cfg.get('weather') and self.st['stories']:      # the weather page (Alimbek, 30 Dec 2026)
+            first = not os.path.exists(self.root + pages.weather.PATH + 'index.html')
+            try: new = pages.weather.update(self.root, self.io.download, self.io.now())
+            except Exception as x: print('The weather page has a problem:', type(x).__name__); new = False
+            if new: (pages.build if first else pages.fresh_weather)(self.root, self.io.now().strftime('%Y-%m-%d')); self.save('Weather')
         for s, r in self.st['stories'].items():
             if r['state'] == 'sending':
                 r['state'] = 'uncertain'; self.alert(f'{s}: a run ended while posting. Look at the channel. It will not be posted again.'); self.save(f'{s}: needs a look')
