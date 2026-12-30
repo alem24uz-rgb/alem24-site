@@ -288,6 +288,12 @@ class Cyrillic(T):
         s.assertLess(a.index('/kongo-ebola/', a.index('Baylanıslı')), a.index('/tramp-chip-nizami/', a.index('Baylanıslı')))      # the same topic comes first
         import urllib.parse as U; w = U.unquote(re.search(r'wa\.me/\?text=([^"]*)"', b)[1]); s.assertTrue(w.endswith('\nhttps://alem24.uz/kr/serbiya-saylaw/') and w.startswith('Сербия')); s.assertIn('og:image:width" content="', a); s.assertIn('Oqıw waqtı: 1 minut', a); s.assertIn('Оқыў ўақты: 1 минут', b)
         s.assertIn('noindex', r('/kr/keyin-oqiw/')); s.assertNotIn('keyin', open(s.d + '/sitemap.xml').read())
+    def test_question(s):
+        import story; m = story.parse(open(f'{S}/kongo-ebola.md').read()); q = 'Sizdiń kóshede qalay?'; self_ = lambda **k: story.problems('x-y', {**m, **k})
+        n = len(self_()); s.assertGreater(len(self_(question=q)), n)      # world news: no question
+        for sec in ('Ózbekstan', 'Paydalı'): s.assertEqual(self_(question=q, section=sec), self_(section=sec))
+        for bad in ('Sorawsız gáp.', 'Bir? Eki?', 'a' * 130 + '?', 'Kiriń: https://x.uz ?', '<b>Qalay turıpsız</b>?'): s.assertGreater(len(self_(question=bad, section='Ózbekstan')), len(self_(section='Ózbekstan')))
+        p = story.post('x-y', {**m, 'question': q}); s.assertTrue(p.endswith('\n\n💬 Сиздиң көшеде қалай?\n\n@alem24_uz')); s.assertNotIn('💬', story.post('x-y', m)); s.assertNotIn('💬', story.telegram('x-y', {**m, 'question': q}, plain=True))
     def test_comment_button_after_post(s):
         send = s.f.send; s.f.send = lambda *a: send(*a) + 26; s.f.add(1, 'kongo-ebola'); s.run_(); [s.assertIn('href="https://t.me/alem24_uz/27"', open(s.d + p + '/kongo-ebola/index.html').read()) for p in ('', '/kr')]; s.assertEqual(s.f.pushes[-1], 'kongo-ebola: button for comments'); s.assertEqual(len(s.f.sent), 1)
     def test_page_trouble_after_post(s):

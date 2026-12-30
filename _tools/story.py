@@ -10,7 +10,8 @@ DISTRICTS = {'Nókis': 'nokis', 'Nókis rayonı': 'nokis-rayoni', 'Ámiwdárya':
              'Qanlıkól': 'qanlikol', 'Qaraózek': 'qaraozek', 'Qońırat': 'qonirat', 'Shımbay': 'shimbay', 'Shomanay': 'shomanay', 'Taqıyatas': 'taqiyatas',
              'Taxtakópir': 'taxtakopir', 'Tórtkúl': 'tortkul', 'Xojeli': 'xojeli'}
 FIELDS = ['title', 'summary', 'section', 'date', 'updated', 'image_url', 'image_position', 'image_caption', 'image_author', 'image_license',
-          'image_license_link', 'sources', 'telegram_text', 'tags', 'status']
+          'image_license_link', 'sources', 'telegram_text', 'question', 'tags', 'status']
+ASKS = ('Qaraqalpaqstan', 'Ózbekstan', 'Paydalı')      # only these stories may end with a question to the readers (Alimbek, 30 Dec 2026)
 FREE = re.compile(r'^(CC0( 1\.0)?|CC BY(-SA)? [1-4]\.0|Public domain)$', re.I)
 TIP = re.compile(r'tip:(\d{4}-\d\d-\d\d-[0-9a-f]{8})/([1-3])')      # a photo that a reader sent to the news bot and allowed us to publish
 OFFICIAL = re.compile(r'https://(?:[\w-]+\.)*(?:gov\.uz|president\.uz|lex\.uz|cbu\.uz|stat\.uz|qrstat\.uz|meteo\.uz|fvv\.uz|minenergy\.uz)(?:/|$)|https://t\.me/(?:s/)?QResMinistrlerKenesi(?:/|$)', re.I)      # the state's own sites. Not here: the police channel and news sites
@@ -58,10 +59,13 @@ def problems(slug, m):
         if NOMAP.search(s('image_caption') + ' ' + s('image_url')) and re.search(r'karakalpakstan|qaraqalpaqstan|qoraqalpo|каракалпак', s('image_caption') + s('image_url') + s('image_license_link'), re.I) and not any(re.search(r'(?<!\w)' + d, s('image_caption')) for d in DISTRICTS): out.append('no map of the whole of Karakalpakstan: use a photo that fits the topic, or no picture')
         if not FREE.match(s('image_license')): out.append('photo licence is not on the free list')
     if re.search(r'[<>]|https?://', s('title') + s('telegram_text')): out.append('link or code in the title or Telegram text')
+    if m.get('question') is not None and s('question'):
+        if m.get('section') not in ASKS: out.append('a question is only for local stories: ' + ', '.join(ASKS))
+        if not re.fullmatch(r'[^<>\n@#?]{8,118}\?', s('question')) or re.search(r'https?:|\w\.uz', s('question')): out.append('the question must be one short sentence (up to 120 letters) with one question mark at the end, no link')
     if 'ÚLGI' in s('title') + s('summary') + ' '.join(m['body']): out.append('this is a sample')
     if m.get('cyr') is not None and not (isinstance(m['cyr'], dict) and all(isinstance(v, str) for v in m['cyr'].values())): out.append('the field cyr must be a list of word: word')
     if m.get('tags') is not None and not (isinstance(m['tags'], list) and len(m['tags']) <= 3 and all(isinstance(t, str) and tag_slug(t) and len(t) <= 30 for t in m['tags'])): out.append('the field tags must be a list of at most 3 short names')
-    if len(telegram(slug, m, plain=True)) > 1000: out.append('Telegram post is too long')
+    if max(len(telegram(slug, m, plain=True)), len(html.unescape(re.sub(r'<[^>]+>', '', telegram(slug, m))))) > 1000: out.append('Telegram post is too long')
     return out
 
 def opening(m):
@@ -81,8 +85,9 @@ def telegram(slug, m, plain=False):
     photo = f'Foto: {e(str(m["image_caption"]).rstrip(". "))} ({e(m.get("image_author"))}, {e(m.get("image_license"))})\n' if m.get('image_url') else ''
     derek = f'Derek: {e(", ".join(names[:2]))}'
     if plain: return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n{photo}{derek}\nTolıq oqıw: https://alem24.uz/{slug}/\n\n@alem24_uz'      # Instagram, Facebook and Threads build on this one
+    ask = f'💬 {e(str(m["question"]).strip())}\n\n' if m.get('question') else ''      # right above the comments
     photo = f'Foto: {e(str(m["image_caption"]).rstrip(". "))}\n' if m.get('image_url') else ''      # short: the photographer and the licence stand on the page that the link opens (Alimbek, 30 Dec 2026)
-    return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n👉 <b>Tolıq oqıw: <a href="https://alem24.uz/{slug}/">alem24.uz</a></b>\n\n{photo}{derek}\n\n@alem24_uz'      # the link stands right under the news, bold (Alimbek, 30 Dec 2026)
+    return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n👉 <b>Tolıq oqıw: <a href="https://alem24.uz/{slug}/">alem24.uz</a></b>\n\n{photo}{derek}\n\n{ask}@alem24_uz'      # the link stands right under the news, bold (Alimbek, 30 Dec 2026)
 
 def post(slug, m):
     """The post as the channel gets it: Cyrillic letters, with a link to the Cyrillic page (Alimbek, 29 Dec 2026)."""
