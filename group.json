@@ -156,8 +156,9 @@
    "message": 237132
   },
   "ulgili-koshe-biyi": {
-   "state": "sending",
-   "at": "2026-12-30 19:31"
+   "state": "done",
+   "at": "2026-12-30 19:31",
+   "message": 237169
   }
  },
  "last": 1798641072
