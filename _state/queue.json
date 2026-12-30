@@ -165,6 +165,11 @@
  },
  "design": "1b319c3f0b9f",
  "facebook": {
+  "aqsh-qizilsha": {
+   "day": "2026-12-30",
+   "state": "sending",
+   "tries": 0
+  },
   "arqa-aral": {
    "day": "2026-12-29",
    "id": "1617632244756449_122102968587598358",
