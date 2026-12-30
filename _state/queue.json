@@ -771,8 +771,10 @@
    "tries": 0
   },
   "bala-napaqasi": {
+   "cyr": true,
+   "message": 71,
    "since": "2026-12-30T12:07:39+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "benzin-importi": {
