@@ -644,6 +644,7 @@
   "64": "askeriy-pensiya",
   "65": "nokis-elektrobus",
   "66": "kuba-bmsh-jiynalisi",
+  "67": "qazaqstan-bitkoin",
   "7": "serbiya-saylaw",
   "8": "kashmir-qar",
   "9": "shaxmat-abdusattorov"
@@ -916,6 +917,11 @@
    "message": 41,
    "since": "2026-12-29T15:00:34+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "qazaqstan-bitkoin": {
+   "since": "2026-12-30T09:32:00+05:00",
+   "state": "page",
    "tries": 0
   },
   "qazaqstan-ekonomika": {
