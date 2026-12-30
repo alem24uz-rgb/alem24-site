@@ -979,6 +979,7 @@
   "10": "kubaga-soqqi",
   "100": "no story",
   "101": "koreya-maglumat",
+  "102": "lgov-soqqi",
   "11": "hasina-shegarada",
   "12": "artemis-raketa",
   "13": "no story",
@@ -1407,6 +1408,12 @@
    "message": 29,
    "since": "2026-12-29T07:30:40+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "lgov-soqqi": {
+   "proof": "2026-12-30T20:33:14+05:00",
+   "since": "2026-12-30T20:33:14+05:00",
+   "state": "page",
    "tries": 0
   },
   "medicina-shtab": {
