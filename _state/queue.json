@@ -672,6 +672,7 @@
   "66": "kuba-bmsh-jiynalisi",
   "67": "qazaqstan-bitkoin",
   "68": "greciya-ibadatxana",
+  "69": "mongoliya-bogd",
   "7": "serbiya-saylaw",
   "8": "kashmir-qar",
   "9": "shaxmat-abdusattorov"
@@ -909,6 +910,11 @@
    "message": 32,
    "since": "2026-12-29T09:07:35+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "mongoliya-bogd": {
+   "since": "2026-12-30T11:25:15+05:00",
+   "state": "page",
    "tries": 0
   },
   "moxa-soqqi": {
