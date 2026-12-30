@@ -463,7 +463,7 @@
   }
  },
  "key_day": "2026-12-30",
- "last_post": "2026-12-30T06:30+05:00",
+ "last_post": "2026-12-30T06:31+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -769,7 +769,7 @@
   },
   "qazaqstan-ekonomika": {
    "since": "2026-12-30T06:29:47+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "qirgiz-elektr": {
