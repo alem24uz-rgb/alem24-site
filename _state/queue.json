@@ -821,7 +821,7 @@
   },
   "nokis-elektrobus": {
    "since": "2026-12-30T09:12:02+05:00",
-   "state": "page",
+   "state": "queued",
    "tries": 0
   },
   "nokis-pomidor": {
