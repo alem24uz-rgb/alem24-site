@@ -104,6 +104,10 @@ def wait(w, out, nap=15):
     if mine:
         try: bot('editMessageReplyMarkup', {'chat_id': mine['chat']['id'], 'message_id': mine['message_id']})
         except SystemExit: pass
+def tonight():
+    """Only 30 Dec 2026: tonight's job was started with the old plan, which sleeps until 21:00. Its "sleep" is replaced by wait(), so he gets the button today too. If that fails, it sleeps as before."""
+    if os.environ.get('GITHUB_PATH') and os.environ.get('HOW') == 'post' and now().strftime('%Y-%m-%d') == '2026-12-30':
+        os.makedirs('/tmp/today', exist_ok=True); open('/tmp/today/sleep', 'w').write('#!/bin/sh\nPATH=$(echo "$PATH" | sed "s#/tmp/today:##"); export PATH\npython _tools/video/evening.py wait work evening.mp4 || /bin/sleep "$1"\n'); os.chmod('/tmp/today/sleep', 0o755); open(os.environ['GITHUB_PATH'], 'a').write('/tmp/today\n')
 def make(w, out):
     p = lambda f: f'{w}/{f}'; j = json.load(open(p('evening.json'))); t = D.datetime.strptime(j['day'], '%Y-%m-%d'); all_ = [film.load(s) for s in j['slugs']]; full, quick = all_[:j['full']], all_[j['full']:]; S = script(full, quick, t); L = [x for _, xs in S for x in xs]
     if len(json.load(open(p('lines.json')))) != len(L) + 2: raise SystemExit('A story was changed meanwhile')
@@ -149,7 +153,7 @@ if __name__ == '__main__':
     elif do == 'voice':
         import voice
         part, of = int(sys.argv[4]), int(sys.argv[5]); L = json.load(open(w + '/lines.json')); voice.speak(L, w, out, SAID, 20, (7, 42, 99), True, range(part, len(L), of))
-    elif do == 'make': make(w, out)
+    elif do == 'make': make(w, out); tonight()
     elif do == 'wait': wait(w, out)
     elif do in ('show', 'post'): post(w, out, do == 'show')
     elif do == 'failed':
