@@ -1213,7 +1213,8 @@
   },
   "qazaqstan-bitkoin": {
    "day": "2026-12-30",
-   "state": "sending",
+   "id": "18121524461186106",
+   "state": "posted",
    "tries": 0
   },
   "qazaqstan-ekonomika": {
