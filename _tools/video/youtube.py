@@ -13,9 +13,9 @@ def ask(what, url, data=None, head={}, method=None):
         raise SystemExit(f'YouTube, {what}: error {x.code} {re.sub("[^a-zA-Z_,]", "", str(why))[:80]}') from None
     except Exception: raise SystemExit(f'YouTube, {what}: no connection') from None
 def body(slug, m):
-    from story import SECTIONS
+    from story import districts, SECTIONS
     c = lambda t: cyr.cyr(str(t), cyr.names(m), m.get('cyr')); clean = lambda t: t.replace('<', '').replace('>', ''); title = clean(c(m['title']))
-    tags = list(dict.fromkeys(cyr.cyr(x) for x in [SECTIONS[m['section']][2]] + ([m['district']] if m.get('district') else []) + ['qaraqalpaqsha', 'jańalıqlar']))
+    tags = list(dict.fromkeys(cyr.cyr(x) for x in [SECTIONS[m['section']][2]] + districts(m) + ['qaraqalpaqsha', 'jańalıqlar']))
     photo = f'{c(m["image_caption"])}. {m["image_author"]}, {m["image_license"]}' if m.get('image_url') else ''
     text = '\n\n'.join(x for x in [c(m['summary']), f'{c("Tolıq oqıw")}: https://alem24.uz/kr/{slug}/\nTelegram: https://t.me/alem24_uz', f'{c("Derek")}: ' + ', '.join(x['name'] for x in m['sources']), photo and f'{c("Foto")}: {photo}', VOICE, ' '.join('#' + x for x in tags) + ' #alem24 #Shorts'] if x)
     return fields(title, clean(text), tags)

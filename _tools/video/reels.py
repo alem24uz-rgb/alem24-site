@@ -1,6 +1,6 @@
 """Puts a finished short video on Instagram (Reels), the Facebook page (Reels) and Threads, once each: python3 reels.py SLUG FILE.mp4
 Each one is saved in videos.json as "sending" BEFORE it is posted. A problem on one never stops the others. What happened goes to reels.txt for the message to Alimbek."""
-import json, os, subprocess, sys, time, urllib.error, urllib.request
+import json, os, re, subprocess, sys, time, urllib.error, urllib.request
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import choose, cyr, film, social
 from social import Meta, No, NETS, TH, call
@@ -14,7 +14,10 @@ def push(url, file, token):
     """Sends the file itself. The key goes in a header; the address holds no key."""
     d = open(file, 'rb').read()
     try: q = json.loads(urllib.request.urlopen(urllib.request.Request(url, d, {'Authorization': 'OAuth ' + token, 'offset': '0', 'file_size': str(len(d)), 'Content-Type': 'application/octet-stream'}), timeout=300).read())
-    except urllib.error.HTTPError as x: raise RuntimeError(f'the file was not taken, error {x.code}') from None
+    except urllib.error.HTTPError as x:
+        try: why = re.search(r'"(?:message|type)":\s*"((?:[^"\\]|\\.){1,160})', x.read().decode('utf-8', 'replace'))[1]
+        except Exception: why = ''
+        print('the answer:', re.sub(r'[A-Za-z0-9_-]{40,}', '...', why)); raise RuntimeError(f'the file was not taken, error {x.code}') from None      # a long word could be a key: never shown
     except Exception: raise RuntimeError('the file was not sent') from None
     if not q.get('success'): raise RuntimeError('the file was not taken')
 BOX = 'https://alem24-xabar.alem24-uz.workers.dev/video/'      # our own small program shows the file from the shelf as a video
@@ -39,8 +42,10 @@ def wait(ask, field, what, n=60):
         if s in ('ERROR', 'EXPIRED'): raise RuntimeError(what + ' could not read the video')
         time.sleep(6)
     raise RuntimeError(what + ' is slow')
-def make(io, net, file, text, seen):
+def make(io, net, file, text, seen, turn=1):
     """Everything before the last step. Nothing is public yet."""
+    if net == 'instagram' and turn > 1:      # Instagram did not take the file itself (the evening videos of 29 and 30 Dec 2026): it gets the address on the shelf, like Threads
+        q = call(f'{io.ig}/media', {'media_type': 'REELS', 'video_url': shelf(file), 'caption': text, 'thumb_offset': 4000}); wait(lambda: call(f'{q["id"]}?fields=status_code'), 'status_code', 'Instagram'); return q['id']
     if net == 'instagram':
         q = call(f'{io.ig}/media', {'media_type': 'REELS', 'upload_type': 'resumable', 'caption': text, 'thumb_offset': 4000}); push(q['uri'], file, os.environ['META_PAGE_TOKEN'])
         wait(lambda: call(f'{q["id"]}?fields=status_code'), 'status_code', 'Instagram'); return q['id']
@@ -71,7 +76,7 @@ def go(slug, file, io, tell, text=None):
         v, sha = choose.read(); x = v.setdefault(slug, {}); name = NETS[net]
         if cfg.get('reels') is not True or cfg.get(net) is not True or x.get(net): continue
         for turn in (1, 2, 3):      # nothing is public yet, so a refused file may be tried again
-            try: made = make(io, net, file, text[net] if text else words(slug, m, net), x); break
+            try: made = make(io, net, file, text[net] if text else words(slug, m, net), x, turn); break
             except Exception as e: made = None; bad = e; print(f'{name}, try {turn}: {e if isinstance(e, (No, RuntimeError)) else type(e).__name__}'); time.sleep(20)
         if made is None: e = bad; tell(f'{name}: not posted ({e})' if isinstance(e, (No, RuntimeError)) else f'{name}: not posted ({type(e).__name__})'); continue
         v, sha = choose.read(); r = v.setdefault(slug, {}).setdefault(net, {'state': 'sending'}); choose.save(v, sha, f'{slug}: {net} sending')
