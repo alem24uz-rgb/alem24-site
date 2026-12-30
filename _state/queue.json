@@ -1027,7 +1027,8 @@
   },
   "askeriy-pensiya": {
    "day": "2026-12-30",
-   "state": "sending",
+   "id": "18124764584581102",
+   "state": "posted",
    "tries": 0
   },
   "astana-olimpiada": {
