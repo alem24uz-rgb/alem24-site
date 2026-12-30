@@ -189,7 +189,11 @@
    "state": "done",
    "at": "2026-12-30 22:31",
    "message": 237316
+  },
+  "qazaqstan-qazeta": {
+   "state": "sending",
+   "at": "2026-12-30 23:01"
   }
  },
- "last": 1798651870
+ "last": 1798653680
 }
