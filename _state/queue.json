@@ -179,6 +179,11 @@
  },
  "design": "d9b1662230c6",
  "facebook": {
+  "aqsh-boran": {
+   "day": "2026-12-30",
+   "state": "sending",
+   "tries": 0
+  },
   "aqsh-qizilsha": {
    "day": "2026-12-30",
    "id": "1617632244756449_122103994953598358",
