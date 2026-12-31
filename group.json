@@ -334,7 +334,11 @@
    "state": "done",
    "at": "2026-12-31 19:01",
    "message": 237985
+  },
+  "migraciya-orayi": {
+   "state": "sending",
+   "at": "2026-12-31 19:31"
   }
  },
- "last": 1798725673
+ "last": 1798727463
 }
