@@ -884,6 +884,11 @@
    "id": "1617632244756449_122104306503598358",
    "state": "posted",
    "tries": 0
+  },
+  "woolworths-kiberhujim": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
   }
  },
  "hello": "42ae91a8827a",
