@@ -1834,7 +1834,7 @@
   "tramp-putin": {
    "proof": "2026-12-31T07:21:38+05:00",
    "since": "2026-12-31T07:21:38+05:00",
-   "state": "page",
+   "state": "queued",
    "tries": 0
   },
   "tramp-tayvan": {
