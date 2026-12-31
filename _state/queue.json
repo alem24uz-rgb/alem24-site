@@ -1294,6 +1294,7 @@
   "125": "quyash-atiliwi",
   "126": "data-oray-injeneri",
   "127": "no story",
+  "128": "byudjet-2027",
   "13": "no story",
   "14": "kuba-aqsh-qatnas",
   "15": "kubaga-soqqi",
@@ -1538,6 +1539,12 @@
    "message": 73,
    "since": "2026-12-30T12:14:09+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "byudjet-2027": {
+   "proof": "2026-12-31T11:21:43+05:00",
+   "since": "2026-12-31T11:21:43+05:00",
+   "state": "page",
    "tries": 0
   },
   "dari-rekord": {
