@@ -63,6 +63,7 @@ def split(file, lines, out, words=None, gone=None):
     for t in P: m = M[k:k + len(t)]; got.append(m); k += len(t)
     each = [float(np.mean(m >= 0)) for m in got]; all_ = float(np.mean(M >= 0)); print('heard:', ' '.join(f'{v:.2f}' for v in each), '| all', f'{all_:.2f}', flush=True)
     bad = [i for i, v in enumerate(each) if v < (.33 if gone is None else .58)]      # a line that is not there reaches 0.12; a line read in his own way 0.5
+    split.each = each
     if bad and gone is not None and len(bad) <= .75 * len(lines): gone += bad
     elif bad: return 'I did not hear ' + ', '.join('"' + lines[i][:40] + '..."' for i in bad[:3])
     keep = [i for i in range(len(lines)) if i not in (gone or [])]; all_ = float(np.mean(np.concatenate([got[i] for i in keep]) >= 0))

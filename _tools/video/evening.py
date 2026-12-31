@@ -89,6 +89,23 @@ def his(w, how):
             print('not used:', bad); tell(f'⚠️ I could not use this voice message: {bad}.' + (' Please read all of it once more and send it.' if time.time() < end - 120 else ' The computer voice will read it.'))
         if time.time() > end: kept(w, order, cutter) if how == 'post' else print('the copied voice'); return
         time.sleep(20)
+def fetch(i, to):
+    import urllib.request
+    from show import T, bot
+    g = bot('getFile', {'file_id': i}); open(to, 'wb').write(urllib.request.urlopen(f'https://api.telegram.org/file/bot{T}/{g["file_path"]}', timeout=120).read())
+def model(w):
+    """The clearest lines of the voice message become the example for the computer voice, 9 to 15 seconds. The man said yes to it (31 Dec 2026). The example goes only to Alimbek's own chat with the bot: here only its number is passed on, never the sound."""
+    import base64, his as cutter, numpy as np, soundfile as sf
+    from show import bot, owner
+    L = json.load(open(w + '/lines.json')); n = len(L) - 2; order = [n, *range(n), n + 1]; q = json.loads(base64.b64decode(choose.api('contents/_state/queue.json?ref=main')['content'])); q = q.get('recording') or q.get('voice'); os.makedirs('/tmp/hisown', exist_ok=True); gone = []
+    fetch(q['id'], '/tmp/voice.in'); bad = cutter.split('/tmp/voice.in', [L[i] for i in order], '/tmp/hisown', gone=gone)
+    if bad: raise SystemExit('The recording cannot be the example: ' + bad)
+    long = lambda k: sf.info(f'/tmp/hisown/s{k}.wav').duration; good = sorted((k for k in range(1, len(order)) if k not in gone and 2 < long(k) < 9), key=lambda k: -cutter.split.each[k]); use, t = [], 0
+    for k in good:
+        if t < 9 and t + long(k) <= 15: use.append(k); t += long(k)
+    use.sort(); hz = sf.info(f'/tmp/hisown/s{use[0]}.wav').samplerate; x = np.concatenate([y for k in use for y in (sf.read(f'/tmp/hisown/s{k}.wav', dtype='float32')[0], np.zeros(int(.3 * hz), 'f4'))]); sf.write('/tmp/example.wav', x, hz)
+    r = bot('sendDocument', {'chat_id': owner(), 'caption': 'The example of the voice for the AI copy. Only for you.'}, '/tmp/example.wav', 'document'); i = (r.get('document') or r.get('audio') or r.get('voice'))['file_id']; print(f'{len(use)} lines, {t:.1f} seconds')
+    open(os.environ['GITHUB_OUTPUT'], 'a').write(f'example={i}\nsaid={" ".join(L[order[k]] for k in use)}\n')
 def wait(w, out, nap=15):
     """Until 21:00. If he read it himself, he gets the finished video with a button: one press puts it out at once. Without a press it goes out at 21:00 (Alimbek, 30 Dec 2026)."""
     import base64
@@ -163,10 +180,13 @@ if __name__ == '__main__':
         try: done = key(now()) in choose.read()[0]
         except (Exception, SystemExit): done = False
         print('go=' + ('no' if out == 'post' and (done or (now().hour, now().minute) >= LAST) else 'yes'))
+    elif do == 'model': model(w)
     elif do == 'his': his(w, out)
     elif do == 'voice':
         import voice
-        part, of = int(sys.argv[4]), int(sys.argv[5]); L = json.load(open(w + '/lines.json')); voice.speak(L, w, out, SAID, 20, (7, 42, 99), True, range(part, len(L), of))
+        part, of = int(sys.argv[4]), int(sys.argv[5]); L = json.load(open(w + '/lines.json')); said = os.environ.get('EXAMPLE_TEXT')
+        if said: fetch(os.environ['EXAMPLE'], out)
+        voice.speak(L, w, out, said or SAID, 16 if said else 20, (7, 42) if said else (7, 42, 99), True, range(part, len(L), of))
     elif do == 'make': make(w, out)
     elif do == 'wait': wait(w, out)
     elif do in ('show', 'post'): post(w, out, do == 'show')
