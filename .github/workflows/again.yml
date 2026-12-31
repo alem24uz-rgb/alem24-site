@@ -10,6 +10,11 @@ on:      # by hand: the last part once more, with the script and the voices of a
         type: choice
         options: [only-me, post]
         default: only-me
+      voice:
+        description: his takes his recording. computer reads every line with the computer voice
+        type: choice
+        options: [his, computer]
+        default: his
 permissions:
   contents: write
   actions: read
@@ -19,6 +24,7 @@ jobs:
     timeout-minutes: 200
     env:
       HOW: ${{ inputs.how }}
+      BUTTON: 'yes'
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
     steps:
       - uses: actions/checkout@v4
@@ -30,13 +36,15 @@ jobs:
       - run: |
           pip install --quiet pyyaml pillow numpy soundfile faster-whisper
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          curl -sSfL -m 120 -o deep-filter https://github.com/Rikorose/DeepFilterNet/releases/download/v0.5.6/deep-filter-0.5.6-x86_64-unknown-linux-musl && echo '70775e251eee44c0f2451a1e833326cf8bcbbe304d3e7cd12851e6fce72ef7da  deep-filter' | sha256sum -c && chmod +x deep-filter && sudo mv deep-filter /usr/local/bin/ || true      # takes the noise out of a voice message
       - uses: actions/download-artifact@v4
         with:
           path: work
           merge-multiple: true
           run-id: ${{ inputs.run }}
           github-token: ${{ github.token }}
-      - run: python _tools/video/evening.py his work "$HOW"      # his own voice message, if he sends one
+      - if: inputs.voice == 'his'
+        run: python _tools/video/evening.py his work "$HOW"      # his own voice message, if he sends one
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
