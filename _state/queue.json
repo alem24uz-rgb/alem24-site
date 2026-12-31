@@ -1818,7 +1818,7 @@
   }
  },
  "key_day": "2027-01-01",
- "last_post": "2026-12-31T22:46+05:00",
+ "last_post": "2027-01-01T00:24+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -2190,7 +2190,7 @@
   "claude-jin": {
    "proof": "2027-01-01T00:23:22+05:00",
    "since": "2027-01-01T00:23:22+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "dari-rekord": {
