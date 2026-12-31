@@ -286,8 +286,9 @@
    "message": 237785
   },
   "sociallik-karta": {
-   "state": "sending",
-   "at": "2026-12-31 13:01"
+   "state": "done",
+   "at": "2026-12-31 13:01",
+   "message": 237798
   }
  },
  "last": 1798704071
