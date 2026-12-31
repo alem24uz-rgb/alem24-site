@@ -1010,6 +1010,10 @@
    "state": "posted",
    "tries": 0
   },
+  "san-42": {
+   "state": "new",
+   "tries": 0
+  },
   "sauran-stanciya": {
    "day": "2026-12-29",
    "id": "1617632244756449_122103255447598358",
