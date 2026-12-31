@@ -35,7 +35,7 @@ def edges(m, at, hole=False):
     return p[0], p[-1]
 def loud(x, h=160): return np.sqrt(np.array([np.mean(x[i:i + 2 * h] ** 2) for i in range(0, max(1, len(x) - 2 * h), h)]))      # every 0.01 seconds
 def split(file, lines, out, words=None, gone=None):
-    """gone: a list. Then up to 40 of 100 lines may be missing: their numbers go into it, and those files are not written."""
+    """gone: a list. Then up to 75 of 100 lines may be missing: their numbers go into it, and those files are not written."""
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', file, '-ac', '1', '-ar', '48000', '-af', 'highpass=f=70,afftdn=nr=12:nf=-35,loudnorm=I=-18:TP=-2:LRA=7,aresample=48000', '/tmp/his.wav'], check=True)
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', '/tmp/his.wav', '-ar', str(SR), '/tmp/his16.wav'], check=True); x, _ = sf.read('/tmp/his16.wav', dtype='float32'); X, hz = sf.read('/tmp/his.wav', dtype='float32')
     W = words or hear(x); b, at = '', []
@@ -46,7 +46,7 @@ def split(file, lines, out, words=None, gone=None):
     for t in P: m = M[k:k + len(t)]; got.append(m); k += len(t)
     each = [float(np.mean(m >= 0)) for m in got]; all_ = float(np.mean(M >= 0)); print('heard:', ' '.join(f'{v:.2f}' for v in each), '| all', f'{all_:.2f}', flush=True)
     bad = [i for i, v in enumerate(each) if v < .33]      # a line that is not there reaches 0.12; a line read in his own way 0.5
-    if bad and gone is not None and len(bad) <= .4 * len(lines): gone += bad
+    if bad and gone is not None and len(bad) <= .75 * len(lines): gone += bad
     elif bad: return 'I did not hear ' + ', '.join('"' + lines[i][:40] + '..."' for i in bad[:3])
     keep = [i for i in range(len(lines)) if i not in (gone or [])]; all_ = float(np.mean(np.concatenate([got[i] for i in keep]) >= 0))
     if all_ < .68: return 'the words are not the same as in the script'      # the right script reaches 0.85, a wrong one 0.55
