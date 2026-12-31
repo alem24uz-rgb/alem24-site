@@ -3617,6 +3617,11 @@
    "state": "posted",
    "tries": 0
   },
+  "turkiya-avtobus": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "turkiya-s400": {
    "day": "2026-12-30",
    "id": "18121926056119513",
