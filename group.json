@@ -314,7 +314,11 @@
    "state": "done",
    "at": "2026-12-31 16:31",
    "message": 237884
+  },
+  "amiwdarya-rezervat": {
+   "state": "sending",
+   "at": "2026-12-31 17:01"
   }
  },
- "last": 1798716673
+ "last": 1798718471
 }
