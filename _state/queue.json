@@ -2416,8 +2416,10 @@
    "tries": 0
   },
   "palharre-kene": {
+   "cyr": true,
+   "message": 148,
    "since": "2026-12-31T20:43:37+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "pensiya-qagazsiz": {
