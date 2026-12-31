@@ -2039,7 +2039,8 @@
   },
   "karlsen-blic": {
    "day": "2026-12-31",
-   "state": "sending",
+   "id": "17934580887182275",
+   "state": "posted",
    "tries": 0
   },
   "kiev-raketa": {
