@@ -1459,7 +1459,7 @@
   }
  },
  "key_day": "2026-12-31",
- "last_post": "2026-12-31T15:32+05:00",
+ "last_post": "2026-12-31T17:28+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -1892,7 +1892,7 @@
   "iran-eskertiw": {
    "proof": "2026-12-31T17:27:09+05:00",
    "since": "2026-12-31T17:27:09+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "iran-soylesiw": {
