@@ -1174,6 +1174,7 @@
   "115": "tramp-putin",
   "116": "bmsh-pollard",
   "117": "aqsh-stavka",
+  "119": "bayram-xizmetleri",
   "12": "artemis-raketa",
   "13": "no story",
   "14": "kuba-aqsh-qatnas",
@@ -1355,6 +1356,12 @@
    "message": 71,
    "since": "2026-12-30T12:07:39+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "bayram-xizmetleri": {
+   "proof": "2026-12-31T09:01:07+05:00",
+   "since": "2026-12-31T09:01:07+05:00",
+   "state": "page",
    "tries": 0
   },
   "benzin-importi": {
