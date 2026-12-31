@@ -136,7 +136,7 @@ class Buttons(T):
         t = D.datetime(2026, 12, 31, 19, 50, tzinfo=choose.TZ); m = lambda k, sec, h, title='Jańalıq', **x: {'slug': k, 'section': sec, 'title': title, 'summary': '', 'status': 'approved', 'date': (t - D.timedelta(hours=h)).strftime('%Y-%m-%d %H:%M'), **x}
         A = [m('w', 'Dúnya', 1), m('u', 'Ózbekstan', 2), m('q', 'Qaraqalpaqstan', 3), m('old', 'Dúnya', 25), m('no', 'Dúnya', 1, status='draft'), m('wait', 'Dúnya', 1)] + [m(f'n{i}', 'Dúnya', 2, 'Uzın atama ' * 7) for i in range(60)]; Q = {x['slug']: {'state': 'posted'} for x in A if x['slug'] != 'wait'}
         S = evening.pick(A, Q, t); s.assertEqual([x['slug'] for x in S[:2]], ['q', 'u']); s.assertEqual(len(S), 63); s.assertEqual(len(evening.pick(A, Q, t, t - D.timedelta(hours=26))), 64); s.assertEqual(len(evening.script(S, t)), 64)
-        tg, n, _, about = evening.texts('2026-12-31', S); s.assertLess(len(re.sub('<[^>]+>', '', tg)), 1024); s.assertLessEqual(len(n['instagram']), 2200); s.assertLessEqual(len(n['threads']), 500); s.assertLess(len(about.encode()), 5000)
+        tg, n, _, about = evening.texts('2026-12-31', S); s.assertLess(len(re.sub('<[^>]+>', '', tg)), 1024); s.assertLessEqual(len(n['instagram']), 2200); s.assertLessEqual(len(n['threads']), 500); s.assertLess(len(about.encode()), 5000); [s.assertNotIn(z, tg) for z in ('href', 'http', '@', 'alem24.uz')]; s.assertIn('ÁLEM 24', tg)
     def test_m_evening_button(s):
         day = lambda: s.f.t.strftime('%Y-%m-%d'); q = lambda: json.load(open(s.d + '/_state/queue.json')); s.f.t = s.f.t.replace(hour=20, minute=0); s.go(1)
         s.tap('e:' + day(), who=2); s.go(1); s.assertNotIn('evening_now', q())      # only he
@@ -428,7 +428,7 @@ class Roundup(T):
         n = lambda *a: [y['slug'] for y in roundup.choose(xs, *a)]; s.assertEqual(n(), ['e', 'd', 'a', 'c', 'h']); s.assertEqual(n(['g', 'nope', 'b', 'f'])[:2], ['g', 'b']); s.assertNotIn('f', n(['g'])); s.assertNotIn('a', n(['b']))
         m = roundup.most_read; s.assertEqual(m(b'{"top":["/kr/a/","b"]}'), ['a', 'b']); s.assertEqual(m(b'{"top":[{"slug":"a","n":3},["b",2]]}'), ['a', 'b']); s.assertEqual(m(b'{"top":{"a":1,"b":5}}'), ['b', 'a']); s.assertEqual([m(z) for z in (b'x', b'{}', b'[]', b'{"top":null}')], [[]] * 4)
 class Instagram(T):
-    ON = {'instagram': True, 'instagram_since': '2000', 'instagram_daily': 2}
+    ON = {'instagram': True, 'instagram_since': '2000', 'instagram_daily': 2, 'instagram_best': False}
     def setUp(s):
         super().setUp(); s.f.ig, s.f.up, s.f.left, s.f.bad = [], True, None, None; s.old = social.picture; social.picture = lambda root, slug, m, path: open(path, 'w').close()
         s.f.online = lambda img: s.f.up; s.f.key = lambda: s.f.left; s.f.th_renew = lambda: None; s.f.fb, s.f.th = [], []; s.f.make = lambda net, url, text: (url, text)
@@ -466,5 +466,28 @@ class Instagram(T):
     def test_i_one_fails_other_goes(s):
         old = s.f.make; s.f.make = lambda net, u, t: old(net, u, t) if net == 'facebook' else (_ for _ in ()).throw(social.No('x')); s.f.add(1, 'serbiya-saylaw'); s.go(facebook=True, facebook_since='2000'); s.assertEqual((len(s.f.ig), len(s.f.fb)), (0, 1))
     def test_i_daily(s): [s.f.add(i, k) for i, k in enumerate(('serbiya-saylaw', 'kongo-ebola', 'qitay-joldas'), 1)]; [s.go(gap=0, first_gap=0) for _ in range(3)]; s.assertEqual(len(s.f.ig), 2)
+    def test_i_best(s):
+        from story import parse; k = dict(gap=0, first_gap=0, instagram=False); names = ('serbiya-saylaw', 'kongo-ebola', 'qitay-joldas'); [s.f.add(i, n) for i, n in enumerate(names, 1)]; [s.go(**k) for _ in range(4)]
+        sec = {'serbiya-saylaw': 'Dúnya', 'kongo-ebola': 'Qaraqalpaqstan', 'qitay-joldas': 'Ózbekstan'}; old = social.parse; day = (s.f.t + D.timedelta(days=0)); on = dict(instagram_best=True, instagram_daily=15, gap=0, first_gap=0)
+        social.parse = lambda x: {**old(x), 'section': next((v for n, v in sec.items() if old(x)['title'] == old(open(f'{s.d}/_stories/{n}.md').read())['title']), 'Sport')}
+        try:
+            n = lambda: len(s.f.ig); s.f.t = day.replace(hour=23, minute=50) if day.hour > 7 else day; m = max(q['since'] for q in s.st['stories'].values()); at = lambda h, mi=0: setattr(s.f, 't', (D.datetime.fromisoformat(m) + D.timedelta(days=1)).replace(hour=h, minute=mi))
+            for q in s.st['stories'].values(): pass
+            t = json.load(open(s.d + '/_state/queue.json')); at(8); new = (s.f.t - D.timedelta(hours=2)).isoformat(); [x.update(since=new) for x in t['stories'].values() if x['state'] == 'posted']; json.dump(t, open(s.d + '/_state/queue.json', 'w'))
+            at(5); s.go(**on); s.assertEqual(n(), 0); at(7, 1); s.go(**on); s.go(**on); s.assertEqual(n(), 1); at(8, 1); s.go(**on); s.go(**on); s.assertEqual(n(), 2); at(9, 1); s.go(**on); s.assertEqual(n(), 3)
+            s.assertEqual([x[0].split('/')[-1][:-7] for x in s.f.ig][:3], ['kongo-ebola', 'qitay-joldas', 'serbiya-saylaw'])
+        finally: social.parse = old
+    def test_i_said_no_but_posted(s):
+        class K(social.Meta): ig = 'I'
+        k = K(); old, slow, seen = social.call, social.time.sleep, [{'id': '7', 'caption': 'Sálem  dúnya\nek'}]; social.time.sleep = lambda x: None
+        def fake(path, post=None, *a):
+            if path.endswith('media_publish'): raise social.No('error 4/2207051')
+            if 'fields=id,caption' in path: return {'data': seen}
+            return {'id': 'n', 'status_code': 'FINISHED'}
+        social.call = fake
+        try:
+            s.assertEqual(k.ig_publish(k.ig_make('u', 'Sálem dúnya ek')), '7')
+            with s.assertRaises(social.No): k.ig_publish(k.ig_make('u', 'Basqa'))
+        finally: social.call, social.time.sleep = old, slow
     def test_i_key(s): s.f.left = 60; s.assertEqual(s.go(), []); s.f.t += D.timedelta(days=1); s.f.left = 9; s.assertEqual(len(s.go()), 1); s.assertEqual(s.go(), [])
 unittest.main(verbosity=2)

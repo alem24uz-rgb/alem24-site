@@ -59,13 +59,26 @@ def step(P):
     for net in NETS:
         try: one(P, net)
         except Exception as x: print(f'{NETS[net]}:', type(x).__name__, x)      # a problem on one never stops the other
+LOCAL = {'Qaraqalpaqstan': 0, 'Ózbekstan': 1}
+def best(P, net, names, box, today):
+    """Instagram takes our posts for spam when there are too many: 15 a day, spread from 07:00 to 22:00 (Alimbek, 31 Dec 2026). Two of three are home news, Karakalpakstan first; every third is from the rest. The others are never posted there."""
+    c, now = P.cfg, P.io.now(); most = c.get(net + '_daily', 15); done = sum(r.get('day') == today for r in box.values()); h = now.hour + now.minute / 60
+    if h < 7 or done >= min(most, int((h - 7) * most / 15) + 1): return []
+    old = (now - D.timedelta(hours=12)).isoformat(); L = []
+    for s in names:
+        since = P.st['stories'][s]['since']
+        if since < old: continue
+        try: L.append((parse(open(f'{P.root}/_stories/{s}.md', encoding='utf-8').read())['section'], since, s))
+        except Exception: continue
+    L.sort(key=lambda x: x[1], reverse=True); L.sort(key=lambda x: (LOCAL.get(x[0], 2) < 2) if done % 3 == 2 else LOCAL.get(x[0], 2)); return [x[2] for x in L[:1]]
 def one(P, net):
     c, name = P.cfg, NETS[net]
     if c.get(net) is not True: return
     box = P.st.setdefault(net, {}); now = P.io.now(); today = now.strftime('%Y-%m-%d')
     for s, r in box.items():
         if r.get('state') == 'sending': r['state'] = 'uncertain'; P.alert(f'{s}: a run ended while posting on {name}. Look there. It will not be posted again.'); P.save(f'{s}: {name} needs a look')
-    for s in sorted((s for s, r in P.st['stories'].items() if r['state'] == 'posted' and r['since'] >= c[net + '_since'] and box.get(s, {}).get('state', 'new') in ('new', 'ready')), key=lambda s: P.st['stories'][s]['since']):
+    todo = sorted((s for s, r in P.st['stories'].items() if r['state'] == 'posted' and r['since'] >= c[net + '_since'] and box.get(s, {}).get('state', 'new') in ('new', 'ready')), key=lambda s: P.st['stories'][s]['since'])
+    for s in best(P, net, todo, box, today) if c.get(net + '_best') is True else todo:
         if sum(r.get('day') == today for r in box.values()) >= c.get(net + '_daily', 50): return
         r = box.setdefault(s, {'state': 'new', 'tries': 0}); img = f'/img/{s}-ig.jpg'
         try:
@@ -127,6 +140,7 @@ class Meta:
             except (No, RuntimeError) as x: print('Threads: not renewed now', x)
         return int((st['threads_key']['ends'] - now) // 86400)
     def ig_make(self, url, text):
+        self.ig_text = text
         n = call(f'{self.ig}/media', {'image_url': url, 'caption': text})['id']
         for _ in range(12):
             s = call(f'{n}?fields=status_code')['status_code']
@@ -134,7 +148,14 @@ class Meta:
             if s in ('ERROR', 'EXPIRED'): raise RuntimeError('Instagram could not read the picture')
             time.sleep(5)
         raise RuntimeError('Instagram is slow')
-    def ig_publish(self, n): return call(f'{self.ig}/media_publish', {'creation_id': n})['id']
+    def ig_publish(self, n):
+        try: return call(f'{self.ig}/media_publish', {'creation_id': n})['id']
+        except No as x:      # Instagram often says this (it looks like spam) and posts it all the same (31 Dec 2026): so look at the page
+            if '4/2207051' not in str(x): raise
+            time.sleep(10); key = lambda t: re.sub(r'\s+', ' ', t or '').strip()[:80]
+            for q in call(f'{self.ig}/media?fields=id,caption&limit=6').get('data', []):
+                if key(q.get('caption')) == key(self.ig_text): return q['id']
+            raise
 def check(page):
     """Looks at the key without showing it: does it work, which page and account, and until when."""
     t = os.environ['META_PAGE_TOKEN']; q = call(f'{page}?fields=name,instagram_business_account{{username}}'); d = call('debug_token?input_token=' + urllib.parse.quote(t))['data']
