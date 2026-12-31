@@ -1551,6 +1551,7 @@
   "145": "woolworths-kiberhujim",
   "146": "arsenal-fulhem",
   "147": "ipoteka-krediti",
+  "148": "migraciya-orayi",
   "15": "kubaga-soqqi",
   "16": "no story",
   "17": "benzin-importi",
@@ -2181,6 +2182,12 @@
    "message": 32,
    "since": "2026-12-29T09:07:35+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "migraciya-orayi": {
+   "proof": "2026-12-31T18:02:18+05:00",
+   "since": "2026-12-31T18:02:18+05:00",
+   "state": "page",
    "tries": 0
   },
   "mis-baji": {
