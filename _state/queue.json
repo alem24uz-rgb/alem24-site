@@ -1376,6 +1376,7 @@
   "132": "ustirt-burgilaw",
   "133": "sociallik-karta",
   "134": "qitay-avtomobil",
+  "135": "kaliforniya-dawil",
   "14": "kuba-aqsh-qatnas",
   "15": "kubaga-soqqi",
   "16": "no story",
@@ -1795,6 +1796,12 @@
    "message": 48,
    "since": "2026-12-29T18:03:32+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "kaliforniya-dawil": {
+   "proof": "2026-12-31T13:28:14+05:00",
+   "since": "2026-12-31T13:28:14+05:00",
+   "state": "page",
    "tries": 0
   },
   "karlsen-blic": {
