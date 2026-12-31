@@ -1332,7 +1332,7 @@
   "bmsh-pollard": {
    "proof": "2026-12-31T07:21:59+05:00",
    "since": "2026-12-31T07:21:59+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "bozataw-bazar": {
