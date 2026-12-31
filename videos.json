@@ -439,6 +439,9 @@
   "state": "done",
   "tries": 1,
   "day": "2026-12-31",
-  "link": "https://youtube.com/shorts/0lr68p6aqwM"
+  "link": "https://youtube.com/shorts/0lr68p6aqwM",
+  "instagram": {
+   "state": "sending"
+  }
  }
 }
