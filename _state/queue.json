@@ -1903,6 +1903,7 @@
   "173": "ayyemgi-jaziwlar",
   "174": "bitkoin-nege-tusti",
   "175": "qitay-avto-qiziq",
+  "176": "claude-jin",
   "18": "ormuz-minalar",
   "19": "kosmos-nasosi",
   "2": "before launch",
@@ -2184,6 +2185,12 @@
    "message": 119,
    "since": "2026-12-31T11:21:43+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "claude-jin": {
+   "proof": "2027-01-01T00:23:22+05:00",
+   "since": "2027-01-01T00:23:22+05:00",
+   "state": "page",
    "tries": 0
   },
   "dari-rekord": {
