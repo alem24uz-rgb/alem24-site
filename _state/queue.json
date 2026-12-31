@@ -1883,8 +1883,10 @@
    "tries": 0
   },
   "kegeyli-eshki": {
+   "cyr": true,
+   "message": 129,
    "since": "2026-12-31T15:02:16+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "kiev-raketa": {
