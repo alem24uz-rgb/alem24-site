@@ -3508,7 +3508,8 @@
   },
   "pauerbank-qagiyda": {
    "day": "2026-12-31",
-   "state": "sending",
+   "id": "18663873604017034",
+   "state": "posted",
    "tries": 0
   },
   "pensiya-qagazsiz": {
