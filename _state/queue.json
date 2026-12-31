@@ -3591,7 +3591,8 @@
   },
   "yanvar-hawa": {
    "day": "2026-12-31",
-   "state": "sending",
+   "id": "17960570895037296",
+   "state": "posted",
    "tries": 0
   }
  },
