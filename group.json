@@ -346,8 +346,9 @@
    "message": 238011
   },
   "iphone-aldaw": {
-   "state": "sending",
-   "at": "2026-12-31 21:01"
+   "state": "done",
+   "at": "2026-12-31 21:01",
+   "message": 238028
   }
  },
  "last": 1798732868
