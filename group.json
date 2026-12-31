@@ -271,8 +271,9 @@
    "message": 237738
   },
   "data-oray-injeneri": {
-   "state": "sending",
-   "at": "2026-12-31 11:01"
+   "state": "done",
+   "at": "2026-12-31 11:01",
+   "message": 237750
   }
  },
  "last": 1798696868
