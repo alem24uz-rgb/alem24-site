@@ -1422,6 +1422,7 @@
   "136": "mis-baji",
   "137": "ozin-bant-saliq",
   "138": "kegeyli-eshki",
+  "139": "nokis-sanepid",
   "14": "kuba-aqsh-qatnas",
   "15": "kubaga-soqqi",
   "16": "no story",
@@ -2053,6 +2054,12 @@
    "message": 61,
    "since": "2026-12-30T09:11:38+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "nokis-sanepid": {
+   "proof": "2026-12-31T15:02:49+05:00",
+   "since": "2026-12-31T15:02:49+05:00",
+   "state": "page",
    "tries": 0
   },
   "nokis-yarmarka": {
