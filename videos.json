@@ -357,6 +357,9 @@
   "facebook": {
    "state": "posted",
    "id": "2806255459831303"
+  },
+  "threads": {
+   "state": "sending"
   }
  }
 }
