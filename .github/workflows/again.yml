@@ -1,0 +1,58 @@
+name: Make the evening video again
+on:      # by hand: the last part once more, with the script and the voices of an earlier run
+  workflow_dispatch:
+    inputs:
+      run:
+        description: The number of the earlier run
+        required: true
+      how:
+        description: only-me sends it only to Alimbek. post puts it out at 21:00
+        type: choice
+        options: [only-me, post]
+        default: only-me
+permissions:
+  contents: write
+  actions: read
+jobs:
+  evening:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    env:
+      HOW: ${{ inputs.how }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install --quiet pyyaml pillow numpy soundfile faster-whisper
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          path: work
+          merge-multiple: true
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - run: python _tools/video/evening.py his work "$HOW"      # his own voice message, if he sends one
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: python _tools/video/evening.py make work evening.mp4
+      - if: env.HOW != 'post'
+        run: python _tools/video/evening.py show work evening.mp4
+      - if: env.HOW == 'post'
+        run: |
+          python _tools/video/evening.py wait work evening.mp4 || { s=$(( $(TZ=Asia/Tashkent date -d 21:00 +%s) - $(date +%s) )); if [ $s -gt 0 ]; then sleep $s; fi; }      # 21:00, or earlier if he presses the button
+          git pull -q origin main
+          python _tools/video/evening.py post work evening.mp4
+        env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+      - if: failure()
+        run: python _tools/video/evening.py failed - -
