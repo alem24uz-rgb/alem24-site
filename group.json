@@ -386,8 +386,9 @@
    "message": 238105
   },
   "claude-maven": {
-   "state": "sending",
-   "at": "2027-01-01 03:31"
+   "state": "done",
+   "at": "2027-01-01 03:31",
+   "message": 238109
   }
  },
  "last": 1798756274
