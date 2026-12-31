@@ -734,6 +734,10 @@
    "state": "posted",
    "tries": 0
   },
+  "bmsh-pollard": {
+   "state": "new",
+   "tries": 0
+  },
   "bozataw-bazar": {
    "day": "2026-12-30",
    "id": "18132439459921220",
