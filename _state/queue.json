@@ -414,6 +414,11 @@
    "state": "posted",
    "tries": 0
   },
+  "flydubai-sud": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "garri-potter": {
    "day": "2026-12-30",
    "id": "1617632244756449_122104287585598358",
