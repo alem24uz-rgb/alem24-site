@@ -13,9 +13,12 @@ NAME, BRAND, END = 'Kún juwmaǵı', 'Álem jigirma tórt.', 'Tolıq maǵlıwmat
 JOIN = [(r'(\S+) ushırıw maydanshasına', r'\1, ushırıwmaydanshasına')]      # words that belong together: the voice must not stop between them
 now = lambda: D.datetime.now(choose.TZ)
 key = lambda t: 'evening-' + t.strftime('%Y-%m-%d')
+def came(m, queue):      # when it went out; a story that waited for his tap has an older date
+    try: return D.datetime.fromisoformat(queue[m['slug']]['since']).astimezone(choose.TZ)
+    except (KeyError, ValueError): return D.datetime.strptime(str(m['date'])[:16], '%Y-%m-%d %H:%M').replace(tzinfo=choose.TZ)
 def pick(stories, queue, t, since=None):
     """Every story since the script of the day before (or of the last 24 hours). First Karakalpakstan, then Uzbekistan, then the world; in each part first the glad ones with a photo, the newest first, and a part never ends with a sad one if it can be."""
-    ok = [m for m in stories if queue.get(m['slug'], {}).get('state') == 'posted' and m.get('status') == 'approved' and (since or t - D.timedelta(hours=24)) <= D.datetime.strptime(str(m['date'])[:16], '%Y-%m-%d %H:%M').replace(tzinfo=choose.TZ) <= t]
+    ok = [m for m in stories if queue.get(m['slug'], {}).get('state') == 'posted' and m.get('status') == 'approved' and (since or t - D.timedelta(hours=24)) < came(m, queue) <= t]
     ok.sort(key=lambda m: (bool(m.get('image_url')), str(m['date'])), reverse=True); out = []; sad = lambda m: film.mood(m) == 'serious'; home = ('Qaraqalpaqstan', 'Ózbekstan')
     for part in (*home, None):
         A = [m for m in ok if m['section'] == part or part is None and m['section'] not in home]; glad = [m for m in A if not sad(m)]; h = (len(glad) + 1) // 2; out += glad[:h] + [m for m in A if sad(m)] + glad[h:]
@@ -33,10 +36,11 @@ def plan(w):
         old = [x['at'] for k, x in choose.read()[0].items() if k.startswith('evening-') and k != key(t) and x.get('at')]
         if old and t.timestamp() - max(old) < 30 * 3600: since = D.datetime.fromtimestamp(max(old), choose.TZ)
     except (Exception, SystemExit) as x: print('the last 24 hours:', type(x).__name__)
-    S = pick([film.load(f[:-3]) for f in os.listdir(ROOT + '/_stories') if f.endswith('.md')], json.load(open(ROOT + '/_state/queue.json'))['stories'], t, since)
+    S = pick(*stories(), t, since)
     if len(S) < LEAST: raise SystemExit('Too few stories for the evening video')
     json.dump({'day': t.strftime('%Y-%m-%d'), 'at': int(t.timestamp()), 'slugs': [m['slug'] for m in S]}, open(w + '/evening.json', 'w'))
     L = [say(x) for x in script(S, t)] + [BRAND, say(END)]; json.dump(L, open(w + '/lines.json', 'w'), ensure_ascii=False, indent=1); print(*L, sep='\n')
+TAGS = '#күнжуўмағы #жаңалықлар #қарақалпақстан #өзбекстан #дүнья #alem24'
 LAST = (20, 50)      # his voice message must be here by then
 def ask(w, how):
     """The script goes to him. He may read it aloud and send it back as one voice message."""
@@ -48,7 +52,7 @@ def ask(w, how):
         if len(parts[-1]) + len(x) > 3600: parts.append('')
         parts[-1] += ('\n\n' if parts[-1] else '') + x
     until = '20:50' if how == 'post' else (now() + D.timedelta(minutes=25)).strftime('%H:%M')
-    bot('sendMessage', {'chat_id': owner(), 'text': ('🎙 The script for tonight' if how == 'post' else '🎙 A test script, only for you') + f'. Read all of it aloud and send it here as one voice message before {until}. Read every line, in this order, quickly and with energy, with a short stop between the lines. It is {len(S)} lines, about {max(1, round(len(" ".join(L)) / 14 / 60))} minutes.\nIf you send nothing, the computer voice reads it.'})
+    bot('sendMessage', {'chat_id': owner(), 'text': ('🎙 The script for tonight' if how == 'post' else '🎙 A test script, only for you') + f'. Read all of it aloud and send it here as one voice message before {until}. Read every line, in this order, quickly and with energy, with a short stop between the lines. It is {len(S)} lines, about {max(1, round(len(" ".join(L)) / 14 / 60))} minutes.\nIf you send nothing, the computer voice reads it.\nStories that come later are shown at the end of the video, without a voice.'})
     for x in parts: bot('sendMessage', {'chat_id': owner(), 'text': x})
     j['asked'] = int(time.time()); json.dump(j, open(f, 'w')); print('the script was sent')
 def kept(w, order, cutter):
@@ -101,22 +105,29 @@ def wait(w, out, nap=15):
     if mine:
         try: bot('editMessageReplyMarkup', {'chat_id': mine['chat']['id'], 'message_id': mine['message_id']})
         except SystemExit: pass
+def stories(): return [film.load(f[:-3]) for f in os.listdir(ROOT + '/_stories') if f.endswith('.md')], json.load(open(ROOT + '/_state/queue.json'))['stories']
+def late(w, t=None):
+    """The stories that went out after the script was sent: they come at the end, without his voice (Alimbek said yes on 31 Dec 2026)."""
+    f = w + '/evening.json'; j = json.load(open(f)); t = t or now(); subprocess.run(['git', 'pull', '-q', 'origin', 'main'], cwd=ROOT); L = []
+    try: L = [m for m in pick(*stories(), t, D.datetime.fromtimestamp(j['at'], choose.TZ)) if m['slug'] not in j['slugs']][:20]; j.update(late=[m['slug'] for m in L], until=int(t.timestamp())); json.dump(j, open(f, 'w'))
+    except Exception as x: print('no late stories:', type(x).__name__)
+    return L
 def make(w, out):
     import fast
-    j = json.load(open(w + '/evening.json')); t = D.datetime.strptime(j['day'], '%Y-%m-%d'); S = [film.load(s) for s in j['slugs']]
+    extra = late(w); j = json.load(open(w + '/evening.json')); t = D.datetime.strptime(j['day'], '%Y-%m-%d'); S = [film.load(s) for s in j['slugs']]
     if len(script(S, t)) + 2 != len(json.load(open(w + '/lines.json'))): raise SystemExit('A story was changed meanwhile')
-    fast.make(S, cyr.cyr(NAME), cyr.cyr(date(t)), w, out, 1.2 if j.get('his') is True else 1.28)
+    fast.make(S, cyr.cyr(NAME), cyr.cyr(date(t)), w, out, 1.2 if j.get('his') is True else 1.28, extra)
 def texts(day, S, real=False):
     """What stands under the video: Telegram with links; everything in Cyrillic."""
     import reels
     d = f'{int(day[8:])}-{MONTH[int(day[5:7]) - 1]}'; head = f'{NAME}: {d}'; T = [cyr.cyr(m['title'], cyr.names(m), m.get('cyr')) for m in S]; tail = 'https://alem24.uz/kr/'; note = '' if real else cyr.cyr(reels.NOTE)
-    tg, n, left = f'🎬 <b>{cyr.cyr(head)}</b>\n', len(cyr.cyr(head)) + 90, 0      # Telegram takes 1024 letters under a video: as many titles as fit, each one a link
+    tg, n, left = f'🎬 <b>{cyr.cyr(head)}</b>\n', len(cyr.cyr(head)) + 90 + len(TAGS), 0      # Telegram takes 1024 letters under a video: as many titles as fit, each one a link
     for m, x in zip(S, T):
         if left or n + len(x) + 4 > 1010: left += 1; continue
         tg += f'\n🔹 <a href="https://alem24.uz/kr/{m["slug"]}/">{html.escape(x, quote=False)}</a>'; n += len(x) + 4
-    tg += (f'\n\n👉 <a href="{tail}">{cyr.cyr(f"Jáne {left} jańalıq saytta")}</a>' if left else '') + '\n\nЖазылың: @alem24_uz'
+    tg += (f'\n\n👉 <a href="{tail}">{cyr.cyr(f"Jáne {left} jańalıq saytta")}</a>' if left else '') + f'\n\n{TAGS}\n\nЖазылың: @alem24_uz'
     def long(room, last):      # Instagram takes 2200 letters, YouTube 5000 bytes
-        a, z, more = f'{cyr.cyr(head)}\n\n', f'\n\n{last}\n\n{note}\n\n#қарақалпақша #жаңалықлар #alem24', cyr.cyr('hám basqa jańalıqlar'); r = ''
+        a, z, more = f'{cyr.cyr(head)}\n\n', f'\n\n{last}\n\n{note}\n\n{TAGS} #қарақалпақша', cyr.cyr('hám basqa jańalıqlar'); r = ''
         for x in T:
             if len(a + r + z + x) + 40 > room: r += '… ' + more; break
             r += '• ' + x + '\n'
@@ -127,13 +138,13 @@ def texts(day, S, real=False):
     clean = lambda t: re.sub(r'\n{3,}', '\n\n', t); return tg, {'instagram': long(2150, 'Толығырақ: alem24.uz'), 'facebook': long(9000, 'Толығырақ: ' + tail), 'threads': clean(f'{th}\n\n{note}\n\n{tail}')}, cyr.cyr(head), long(2200, 'Толық оқыў: ' + tail)
 def post(w, out, only_me):
     import reels, youtube
-    j = json.load(open(w + '/evening.json')); S = [film.load(s) for s in j['slugs']]; real = j.get('his') is True; tg, text, title, about_ = texts(j['day'], S, real); cfg = json.load(open(ROOT + '/_tools/config.json')); T = {'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'parse_mode': 'HTML'}
+    j = json.load(open(w + '/evening.json')); S = [film.load(s) for s in j['slugs'] + j.get('late', [])]; real = j.get('his') is True; tg, text, title, about_ = texts(j['day'], S, real); cfg = json.load(open(ROOT + '/_tools/config.json')); T = {'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'parse_mode': 'HTML'}
     from show import bot, owner
     if only_me: bot('sendVideo', T | {'chat_id': owner(), 'caption': '👀 Only for you, it is not posted anywhere.\n\n' + tg}, out); print('sent to the approver'); return
     if any(m.get('status') != 'approved' for m in S) or cfg.get('live') is not True or cfg.get('evening') is not True or j['day'] != now().strftime('%Y-%m-%d'): print('The evening video is switched off, or a story was taken back'); return
     k = 'evening-' + j['day']; v, sha = choose.read()
     if k in v: raise SystemExit('The evening video of this day was already sent. It is never sent twice.')
-    v[k] = {'state': 'sending', 'day': j['day'], 'at': j.get('at', 0)}; choose.save(v, sha, f'{k}: sending'); said = []; tell = lambda x: (print(x), said.append(x))      # saved BEFORE it is posted
+    v[k] = {'state': 'sending', 'day': j['day'], 'at': j.get('until') or j.get('at', 0)}; choose.save(v, sha, f'{k}: sending'); said = []; tell = lambda x: (print(x), said.append(x))      # saved BEFORE it is posted
     r = bot('sendVideo', T | {'chat_id': cfg['channel'], 'caption': tg}, out); v, sha = choose.read(); v[k].update(state='done', message=r['message_id']); choose.save(v, sha, f'{k}: done'); tell(f'Telegram: https://t.me/alem24_uz/{r["message_id"]}')
     if cfg.get('youtube') is True:
         try: i, _ = youtube.send(youtube.fields(title + ' | ÁLEM 24', about_ + ('' if real else '\n\n' + youtube.VOICE), ['қарақалпақша', 'жаңалықлар'], not real), out, 'public'); tell(f'YouTube: https://youtube.com/watch?v={i}')

@@ -6,19 +6,20 @@ from PIL import Image, ImageDraw, ImageFilter
 import cyr, film
 from film import FPS, H, ROOT, W, draw, dur, e, run, size
 import re
-HIT, SR, PH = 1.3, 48000, 1040; COLOR = {'Qaraqalpaqstan': '#ff9a4d', 'Ózbekstan': '#35c79a'}; WORLD = '#5fb0ff'; GAP = .12
+HIT, SR, PH = 1.3, 48000, 1040; COLOR = {'Qaraqalpaqstan': '#ff9a4d', 'Ózbekstan': '#35c79a'}; WORLD = '#5fb0ff'; OGG = os.path.dirname(os.path.abspath(__file__)) + '/'; QUIET = 2.6; GAP = .12
 def photo(m):
     f = f'{ROOT}/img/{m["slug"]}.jpg'; return f if m.get('image_url') and os.path.exists(f) else None
 def crop(m, w, h):
     im = Image.open(photo(m)).convert('RGB'); r = max(w / im.width, h / im.height); im = im.resize((math.ceil(im.width * r), math.ceil(im.height * r)), Image.LANCZOS)
     px, py = ([float(x) for x in re.findall(r'(\d+(?:\.\d+)?)%', str(m.get('image_position') or ''))] + [50, 50])[:2]; x, y = int((im.width - w) * px / 100), int((im.height - h) * py / 100); return im.crop((x, y, x + w, y + h))
-def scene(m, k, n, secs, w):
-    """One title. k of n; exactly round(secs * 30) pictures."""
+def scene(m, k, n, secs, w, late=0):
+    """One title. k of n (late: a story that came after the script, without a voice); exactly round(secs * 30) pictures."""
     p = lambda f: f'{w}/n{k}-{f}'; N = round(secs * FPS); kr = lambda x: cyr.cyr(x, cyr.names(m), m.get('cyr')); c = COLOR.get(m['section'], WORLD); title = e(kr(m['title'])); ph = photo(m); sad = film.mood(m) == 'serious'
     title = re.sub(r'(?<![\w&#])(\d+(?:[ \u00a0,.:–-]\d+)*%?)', rf'<span style="color:{c};white-space:nowrap">\1</span>', title) if not re.search(r'<span', title) else title; top = 1130 if ph else 520
+    num = f'+{late}' if late else f'{k}<span style="opacity:.6;font-size:34px"> / {n}</span>'; tag = ' · ' + cyr.cyr('sońǵı jańalıq') if late else ''
     credit = f'<i style="top:{PH - 128}px;font-size:22px;background:rgba(7,30,68,.78)">Фото: {e(m["image_author"])}. {e(kr(m.get("image_caption") or ""))}</i>' if ph else ''
-    draw(f'{credit}<div style="position:absolute;left:64px;top:{top - 92}px;background:{c};color:#07193b;font-size:38px;font-weight:800;padding:10px 24px;border-radius:12px">{e(kr(m["section"]))}</div><div style="position:absolute;right:64px;top:{top - 88}px;font-size:46px;font-weight:800">{k}<span style="opacity:.6;font-size:34px"> / {n}</span></div>'
-         f'<h1 style="position:absolute;left:64px;right:90px;top:{top + 6}px;font-size:{size(m["title"], (45, 92), (62, 78), (999, 70)) if ph else size(m["title"], (45, 128), (65, 112), (999, 96))}px">{title}</h1><div style="position:absolute;left:0;top:1580px;height:12px;width:1080px;background:#ffffff26"></div><div style="position:absolute;left:0;top:1580px;height:12px;width:{1080 * k / n:.0f}px;background:{c}"></div><b>ÁLEM 24</b><s>alem24.uz</s>', p('all.png'))
+    draw(f'{credit}<div style="position:absolute;left:64px;top:{top - 92}px;background:{c};color:#07193b;font-size:38px;font-weight:800;padding:10px 24px;border-radius:12px">{e(kr(m["section"]))}{tag}</div><div style="position:absolute;right:64px;top:{top - 88}px;font-size:46px;font-weight:800">{num}</div>'
+         f'<h1 style="position:absolute;left:64px;right:90px;top:{top + 6}px;font-size:{size(m["title"], (45, 92), (62, 78), (999, 70)) if ph else size(m["title"], (45, 128), (65, 112), (999, 96))}px">{title}</h1><div style="position:absolute;left:0;top:1580px;height:12px;width:1080px;background:#ffffff26"></div><div style="position:absolute;left:0;top:1580px;height:12px;width:{min(1080, 1080 * k / n):.0f}px;background:{c}"></div><b>ÁLEM 24</b><s>alem24.uz</s>', p('all.png'))
     a = Image.open(p('all.png')); box = (0, top + 2, W, 1576); a.crop(box).save(p('t.png')); a.paste((0, 0, 0, 0), box); g = Image.new('RGBA', (W, H))      # the title lies apart: it flies in
     if ph:
         s = np.zeros((H, W, 4), 'u1'); s[..., :3] = film.BG; s[PH - 260:PH, :, 3] = (np.linspace(0, 1, 260) ** 1.5 * 255).astype('u1')[:, None]; g = Image.fromarray(s)
@@ -70,18 +71,18 @@ def sound(w, V, C, B, E, sad, out):
         i = int(at * SR); s = max(0, -i); i = max(0, i); k = min(x.shape[1] - s, n - i)
         if k > 0: L[:, i:i + k] += x[:, s:s + k] * g
     for f, at in V: x = wav(f, 1); a = np.abs(x); x *= .13 / max(1e-3, np.sqrt(np.mean(x[a > a.max() * .06] ** 2))); put(voc, np.repeat(x, 2, 0), at, 1)      # every line equally loud
-    m = wav(p('news.wav')); a, z = int(HIT * SR), int((E if sad else B + .1) * SR); r = np.tile(m, (1, (z - a) // m.shape[1] + 1))[:, :z - a]; r[:, -int(.8 * SR):] *= np.linspace(1, 0, int(.8 * SR)); bed[:, a:z] = r * .36
-    put(bed, wav(p('open.wav')), 0, .62); W_ = {f: wav(p(f + '.wav')) for f in ('whoosh', 'pop', 'hit', 'lift')}
-    for at, kind in C:
-        put(fx, W_['whoosh'], at - .27, .07 if kind == 'soft' else .17)
-        if kind != 'soft': put(fx, W_['pop'], at, .13)
-        if kind == 'hit': put(fx, W_['hit'], at, .4)
-    if not sad: put(bed, W_['lift'], B - .9, .5)
+    m = wav(OGG + 'theme.ogg'); a, z = int((HIT + 2) * SR), int((E if sad else B + .75) * SR); r = np.tile(m, (1, (z - a) // m.shape[1] + 1))[:, :z - a]; r[:, -int(.8 * SR):] *= np.linspace(1, 0, int(.8 * SR)); bed[:, a:z] = r * .42
+    put(bed, wav(OGG + 'sting.ogg'), 0, .75); W_ = {f: wav(OGG + f + '.ogg') for f in ('whoosh', 'boom', 'last', 'ding0', 'ding1', 'ding2', 'ding3')}
+    for q, (at, kind) in enumerate(C):
+        put(fx, W_['whoosh'], at - .27, .05 if kind == 'soft' else .11)
+        if kind != 'soft': put(fx, W_[f'ding{q % 4}'], at, .17)      # a small bright bell, one step higher each time
+        if kind == 'hit': put(fx, W_['boom'], at, .45)
+    if not sad: put(bed, W_['last'], B - .9, .6)
     s = 480; v = np.sqrt(np.add.reduceat((voc ** 2).mean(0), np.arange(0, n, s)) / s) > .012; g, G = 0., np.zeros(len(v))      # the music steps back while somebody speaks
     for i, on in enumerate(v): g += ((1. if on else 0.) - g) * (.35 if on else .035); G[i] = g
     G = np.interp(np.arange(n), np.arange(len(G)) * s, G); mix = voc * 1.9 + (bed * (1 - .6 * G) + fx * (1 - .35 * G)) * .8; mix.T.astype('<f4').tofile(p('mix.raw'))
     run('-i', p('v.mp4'), '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', p('mix.raw'), '-map', '0:v', '-map', '1:a', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=9', '-t', f'{E:.3f}', '-c:v', 'copy', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', p('tmp.mp4')); os.replace(p('tmp.mp4'), out); os.remove(p('mix.raw'))
-def make(S, name, day, w, out, fast):
+def make(S, name, day, w, out, fast, late=()):
     """S: the stories. w has s0.wav (greeting), s1.wav ... (titles), then the name of the site and the last sentence. fast: how much quicker the voice may be, at most."""
     p = lambda f: f'{w}/{f}'; n = len(S); K = n + 3; raw = [p(f's{i}.wav') for i in range(K)]
     with ThreadPoolExecutor(4) as T:
@@ -91,6 +92,7 @@ def make(S, name, day, w, out, fast):
         card = HIT + .1 + brand + .1; ni = round((card + .05 + max(D[0], 1.4) + .2) * FPS); at = ni / FPS; V = [(p(f'q{n + 1}.wav'), HIT + .1), (p('a0.wav'), card + .05)]; C, jobs, old = [], [], None
         for k, m in enumerate(S, 1):
             f = round((D[k] + GAP) * FPS); home = m['section'] if m['section'] in COLOR else 'world'; C.append((at, 'soft' if film.mood(m) == 'serious' else 'hit' if home != old else 'pop')); old = home; V.append((p(f'a{k}.wav'), at + .06)); jobs.append(T.submit(scene, m, k, n, f / FPS, w)); at += f / FPS
-        subprocess.run([sys.executable, film.HERE + '/sounds.py'], cwd=w, check=True); no = round((.35 + end + .9) * FPS); film.brand(w, 1, no); opening(S, name, day, w, ni, card); files = ['i.mp4'] + [j.result() for j in jobs] + ['o.mp4']
-    open(p('l.txt'), 'w').write(''.join(f'file {f}\n' for f in files)); run('-f', 'concat', '-i', p('l.txt'), '-c', 'copy', p('v.mp4')); E = at + no / FPS; V.append((p(f'q{n + 2}.wav'), at + .35)); sad = film.mood(S[-1]) == 'serious'
-    sound(w, V, C, at, E, sad, out); print(f'{n} titles, {E:.0f} seconds, the voice {x:.2f} times as quick, {os.path.getsize(out) / 1e6:.0f} MB')
+        for q, m in enumerate(late, 1): C.append((at, 'soft' if film.mood(m) == 'serious' else 'hit' if q == 1 else 'pop')); f = round(QUIET * FPS); jobs.append(T.submit(scene, m, n + q, n, f / FPS, w, q)); at += f / FPS      # came after the script: only to read, with the music
+        no = round((.35 + end + .9) * FPS); film.brand(w, 1, no); opening(S, name, day, w, ni, card); files = ['i.mp4'] + [j.result() for j in jobs] + ['o.mp4']
+    open(p('l.txt'), 'w').write(''.join(f'file {f}\n' for f in files)); run('-f', 'concat', '-i', p('l.txt'), '-c', 'copy', p('v.mp4')); E = at + no / FPS; V.append((p(f'q{n + 2}.wav'), at + .35)); sad = film.mood((*S, *late)[-1]) == 'serious'
+    sound(w, V, C, at, E, sad, out); print(f'{n} titles and {len(late)} late ones, {E:.0f} seconds, the voice {x:.2f} times as quick, {os.path.getsize(out) / 1e6:.0f} MB')

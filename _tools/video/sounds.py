@@ -1,35 +1,80 @@
-"""The sounds of the evening video, made from nothing like all our music (Alimbek, 31 Dec 2026: better music, a better intro, more energy): news.wav (the beat), open.wav (the first 1.3 seconds and the hit), whoosh.wav, pop.wav, hit.wav."""
-from music import *
-def news(bpm=104, bars=16):
-    b = 60 / bpm; s = b / 4; end = bars * 4 * b; L, D = np.zeros((2, int((end + 4) * SR))), np.zeros((2, int((end + 4) * SR)))      # L: music, D: drums
-    ch = [[50, 57, 62, 65], [46, 53, 58, 62], [53, 57, 60, 65], [48, 55, 60, 64]]; string = lambda n, d, br: filt(saw(n, d, .06) + saw(n, d, .13), lo=160, hi=br) * env(d, .09, .25)
-    def bell(n, d=.5): t = T(d); return (np.sin(2 * np.pi * hz(n) * t + 1.4 * np.exp(-t * 14) * np.sin(2 * np.pi * hz(n) * 2 * t)) + .3 * np.sin(4 * np.pi * hz(n) * t)) * np.exp(-t * 9)
-    def kick(): t = T(.42); return np.sin(2 * np.pi * np.cumsum(46 + 110 * np.exp(-t * 38)) / SR) * np.exp(-t * 9) + .12 * filt(rng.standard_normal(len(t)), lo=1500, hi=6000) * np.exp(-t * 160)
-    def clap(): t = T(.3); return filt(rng.standard_normal(len(t)), lo=900, hi=6500) * (np.exp(-t * 22) + .6 * np.exp(-np.abs(t - .012) * 300))
-    pat = [0, 2, 1, 2, 3, 2, 1, 2, 0, 2, 1, 2, 3, 1, 2, 1]; tune = {8: [(0, 74, 3), (3, 77, 1)], 9: [(0, 74, 2.5), (2.5, 72, 1.5)], 10: [(0, 72, 3), (3, 69, 1)], 11: [(0, 67, 2), (2, 72, 2)], 12: [(0, 74, 3), (3, 77, 1)], 13: [(0, 81, 2.5), (2.5, 77, 1.5)], 14: [(0, 79, 3), (3, 77, 1)], 15: [(0, 76, 4)]}
+"""The evening music, played by real recorded instruments (FluidR3 GM by Frank Wen, MIT licence). The tune is our own. Needs fluidsynth and mido; run by hand, the results are the .ogg files here (whoosh.ogg: our own filtered noise). Alimbek asked for professional music on 31 Dec 2026."""
+import mido, subprocess, numpy as np, wave, sys
+SR = 48000; BPM = 120; B = 60 / BPM; SF = '/usr/share/sounds/sf2/FluidR3_GM.sf2'; rng = np.random.default_rng(7)
+def play(notes, prog, dur, drum=False, vol=110):
+    """notes: (start in beats, note, length in beats, strength). One instrument, recorded alone."""
+    m = mido.MidiFile(ticks_per_beat=480); t = mido.MidiTrack(); m.tracks.append(t); t.append(mido.MetaMessage('set_tempo', tempo=int(B * 1e6))); ch = 9 if drum else 0; ev = []
+    if not drum: t.append(mido.Message('program_change', channel=ch, program=prog))
+    t.append(mido.Message('control_change', channel=ch, control=7, value=vol)); t.append(mido.Message('control_change', channel=ch, control=91, value=0)); t.append(mido.Message('control_change', channel=ch, control=93, value=0))
+    for a, n, l, v in notes:
+        a = max(0, a + rng.normal(0, .006)); v = int(np.clip(v + rng.normal(0, 4), 1, 127)); ev += [(a, 1, n, v), (a + l, 0, n, 0)]      # nobody plays like a machine
+    last = 0
+    for a, on, n, v in sorted(ev): k = round(a * 480); t.append(mido.Message('note_on' if on else 'note_off', channel=ch, note=n, velocity=v, time=k - last)); last = k
+    m.save('x.mid'); subprocess.run(['fluidsynth', '-ni', '-q', '-R', '0', '-C', '0', '-g', '.5', '-r', str(SR), '-F', 'x.wav', SF, 'x.mid'], check=True, capture_output=True)
+    w = wave.open('x.wav'); x = np.frombuffer(w.readframes(w.getnframes()), '<i2').reshape(-1, 2).T / 32768; n = int(dur * SR); y = np.zeros((2, n)); k = min(n, x.shape[1]); y[:, :k] = x[:, :k]; return y
+def eq(L, lo=None, hi=None, bell=None):
+    f = np.fft.rfftfreq(L.shape[1], 1 / SR); g = np.ones_like(f)
+    if lo: g /= np.sqrt(1 + (lo / np.maximum(f, 1)) ** 4)
+    if hi: g /= np.sqrt(1 + (f / hi) ** 4)
+    if bell: c, q, db = bell; g *= 10 ** (db / 20 * np.exp(-(np.log2(np.maximum(f, 1) / c) / q) ** 2))
+    return np.fft.irfft(np.fft.rfft(L) * g, L.shape[1])
+def hall(L, d=2.2, g=.3, pre=.018):
+    n = int(d * SR); t = np.arange(n) / SR; m = L.shape[1] + n + SR // 10; out = L.copy()
+    for c in (0, 1):
+        h = eq((rng.standard_normal(n) * np.exp(-t * 6.9 / d))[None], 220, 5200)[0]; h[:int(pre * SR)] = 0; h /= np.sqrt((h ** 2).sum()); out[c] += g * np.fft.irfft(np.fft.rfft(L[c], m) * np.fft.rfft(h, m), m)[:L.shape[1]]
+    return out
+def norm(x, r): return x * r / max(1e-6, np.sqrt((x[:, np.abs(x).max(0) > 1e-3] ** 2).mean()))
+def pan(x, p): m = x.mean(0); return x * .5 + np.stack([m * (1 - max(0, p)), m * (1 + min(0, p))]) * .5
+def limit(L, peak=.89):
+    L = L / np.abs(L).max() * 1.6; return np.tanh(L) / np.tanh(1.6) * peak
+def save(L, f):
+    w = wave.open('t.wav', 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(L, -1, 1).T * 32767).astype('<i2').tobytes()); w.close(); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', 't.wav', '-c:a', 'flac', '-sample_fmt', 's16', f], check=True)
+CH = [[38, 50, 57, 62, 65, 69], [34, 46, 58, 62, 65, 70], [41, 53, 57, 60, 65, 69], [36, 48, 55, 60, 64, 67]]; CH2 = [CH[0], CH[1], [43, 55, 58, 62, 67, 70], [45, 57, 61, 64, 69, 73]]      # Dm Bb F C | Dm Bb Gm A
+TUNE = [(0, 69, .5), (.5, 74, .5), (1, 77, 1.5), (2.5, 76, .5), (3, 74, 1)], [(0, 77, 1.5), (1.5, 74, .5), (2, 70, 2)], [(0, 72, .5), (.5, 77, .5), (1, 81, 1.5), (2.5, 79, .5), (3, 77, 1)], [(0, 79, 2), (2, 76, 2)], [(0, 69, .5), (.5, 74, .5), (1, 77, 1.5), (2.5, 79, .5), (3, 81, 1)], [(0, 82, 1.5), (1.5, 81, .5), (2, 77, 2)], [(0, 79, 1), (1, 77, 1), (2, 74, 1), (3, 70, 1)], [(0, 73, 2), (2, 76, 2)]
+def theme(bars=16):
+    V, V2, C, D, HN, TB, TI, KT, P = ([] for _ in range(9))
     for k in range(bars):
-        c, at, two = ch[k % 4], k * 4 * b, k >= 8
-        put(L, pad(c + [c[1] + 12], 4 * b + .5, 1500 if two else 1000, .12, .5), at, .42)
-        for j in range(8): put(L, filt(saw(c[0] - 12, b / 2 * .92, .03), hi=420 if j % 2 == 0 else 300) * env(b / 2 * .92, .006, .07), at + j * b / 2, .5 if j % 2 == 0 else .36)      # the bass walks in eighths
-        for j, x in enumerate(pat): put(L, bell(c[x] + 12), at + j * s, (.2 if j % 4 == 0 else .13), .45 * (-1) ** j)      # the running figure of a newsroom
-        for j in (0, 1.5, 3) if two else (0, 3): put(L, pad([c[0], c[1], c[2]], .3, 2600, .006, .16), at + j * b, .34)      # short strings
-        for x, n, d in tune.get(k, []): put(L, string(n, d * b + .12, 3200), at + x * b, .3); put(L, string(n - 12, d * b + .12, 2400), at + x * b, .2)
-        for j in range(4):
-            if j in (0, 2) or two: put(D, kick(), at + j * b, .78)
-            if j in (1, 3): put(D, clap(), at + j * b, .2 if two else .13)
-        for j in range(16): put(D, hat(), at + j * s, .1 if j % 4 == 2 else .045, .3 * (-1) ** j)
-        if k in (7, 15): t = T(2 * b); put(D, filt(rng.standard_normal(len(t)), lo=1200, hi=9000) * (t / t[-1]) ** 3, at + 2 * b, .16)      # it breathes in before the next part
-        if k in (0, 8): put(D, drum(.9), at, .7)
-    t = np.arange(L.shape[1]) / SR; L *= 1 - .3 * np.exp(-(t % b) * 9)      # the music steps back a little on every beat
-    L = room(L, 1.8, .26) + room(D, .9, .1); n = int(end * SR); L[:, :L.shape[1] - n] += L[:, n:].copy(); return L[:, :n]
-save(news(), 'news.wav')
-HIT = 1.3      # the logo comes here
-O = np.zeros((2, int(3.4 * SR))); k = 0; at = 0.
-while at < HIT - .03: put(O, tick(k % 2 == 0), at, .5 + .6 * at, .3 * (-1) ** k); at += .26 / (1 + (at / HIT) ** 2 * 3); k += 1      # the clock runs faster and faster
-t = T(HIT); u = t / HIT; put(O, filt(rng.standard_normal(len(t)), lo=600, hi=9000) * u ** 3, 0, .4); put(O, np.sin(2 * np.pi * np.cumsum(110 * 2 ** (2 * u)) / SR) * u ** 2, 0, .3); put(O, pad([50, 57, 62], HIT, 2600, .5, .03), 0, .5)
-put(O, drum(), HIT, 1.8); put(O, drum(2.), HIT, .8); put(O, filt(rng.standard_normal(int(1.6 * SR)), lo=2500) * np.exp(-T(1.6) * 3.2), HIT, .22); put(O, pad([38, 50, 57, 62, 65, 69, 74], 1.9, 3600, .006, 1.5), HIT, 1.2)
-save(room(O, 1.8, .24), 'open.wav')
-def one(x, f, g=.9): L = np.zeros((2, len(x))); put(L, x, 0); save(L, f, g)
-t = T(.42); u = t / .42; one(filt(rng.standard_normal(len(t)), lo=900, hi=7000) * np.sin(np.pi * u ** 1.7) ** 2 + .25 * np.sin(2 * np.pi * np.cumsum(300 + 1300 * u) / SR) * np.sin(np.pi * u ** 1.7) ** 2, 'whoosh.wav')
-t = T(.22); one(np.sin(2 * np.pi * np.cumsum(520 + 700 * np.exp(-t * 60)) / SR) * np.exp(-t * 26) + .3 * np.sin(2 * np.pi * 1560 * t) * np.exp(-t * 40), 'pop.wav')
-one(drum(1.5), 'hit.wav')
+        a = k * 4; c = (CH if k % 8 < 4 else CH2)[k % 4]; two = k >= 8; up = [c[3], c[4], c[5], c[4]]
+        for j in range(16): V.append((a + j / 4, (up[j % 4] + (12 if two else 0)), .17, 104 if j % 4 == 0 else 74 + 8 * (j % 2 == 0)))      # violins, short strokes
+        for j in range(8): V2.append((a + j / 2, c[2] if j % 2 == 0 else c[3], .3, 92 if j % 4 == 0 else 74)); C.append((a + j / 2, c[0] + 12, .36, 108 if j in (0, 3, 6) else 84))
+        for x in (0, 1.5, 3): D.append((a + x, c[0], .8, 104))
+        for n in c[2:5]: P.append((a, n, 3.9, 62 if not two else 74))
+        if two:
+            for x, n, l in TUNE[k - 8]: HN.append((a + x, n - 12, l * .96, 102))
+            for x in (0, 2.5): TB += [(a + x, n, .45, 100) for n in (c[1], c[2], c[3])]
+        elif k % 2 == 0: HN += [(a, c[2], 3.6, 70), (a, c[3], 3.6, 66)]
+        TI += [(a, c[0] + (12 if c[0] < 38 else 0), 1.4, 112)] + ([(a + x, c[0] + (12 if c[0] < 38 else 0), .3, 70 + 9 * i) for i, x in enumerate((3, 3.25, 3.5, 3.75))] if k % 4 == 3 else [])
+        for x in (0, 1, 2, 3) if two else (0, 2): KT.append((a + x, 36, .2, 112))
+        for x in (1, 3): KT.append((a + x, 40 if two else 37, .2, 98 if two else 64))
+        for j in range(16): KT.append((a + j / 4, 42, .1, 66 if j % 4 == 2 else 38 + 10 * (j % 2 == 0)))
+        if two and k % 4 == 3: KT += [(a + 3 + i / 4, 40, .1, 74 + i * 14) for i in range(4)]
+        if k in (0, 8): KT.append((a, 49, 3, 104))
+        if k in (4, 12): KT.append((a, 57, 2, 78))
+    end = bars * 4 * B; d = end + 4; S = lambda n, p, r, q=0, lo=None, hi=None, bell=None, **o: pan(norm(eq(play(n, p, d, **o), lo, hi, bell), r), q)
+    str_ = S(V, 48, .085, -.35, 260, 11000, (3200, .8, 4)) + S(V2, 48, .055, .1, 160, 9000) + S(C, 48, .075, .35, 60, 5000, (1400, .8, 3)) + S(D, 43, .06, .2, 35, 1800) + S(P, 49, .035, 0, 200, 6000)
+    br = S(HN, 60, .085, -.15, 120, 7000, (1500, .9, 3)) + S(HN, 61, .035, .1, 200, 8500) + S(TB, 61, .05, .3, 100, 7000); ti = S(TI, 47, .075, 0, 40, 5000); kt = S(KT, 0, .085, 0, 38, 15000, drum=True)
+    t = np.arange(int(d * SR)) / SR; sub = np.zeros_like(t)
+    for k in range(bars): c = (CH if k % 8 < 4 else CH2)[k % 4]; i = slice(int(k * 4 * B * SR), int((k + 1) * 4 * B * SR)); u = t[i] - t[i][0]; sub[i] = np.sin(2 * np.pi * 440 * 2 ** ((c[0] + (0 if c[0] > 35 else 12) - 69) / 12) * u) * np.minimum(1, u / .03) * np.minimum(1, (u[-1] - u) / .05)
+    duck = 1 - .28 * np.exp(-((t % (2 * B)) * 8)); L = hall(str_, 2.4, .34) * duck + hall(br, 2.6, .36) + hall(ti, 2.2, .3) + hall(kt, .7, .08) + .05 * sub * duck
+    n = int(end * SR); L[:, :L.shape[1] - n] += L[:, n:].copy(); return limit(L[:, :n])
+def sting():
+    """1.3 seconds of rising strings and drums, then the hit with our four notes."""
+    d = 6; h = 1.3 / B; S = lambda n, p, r, q=0, lo=None, hi=None, **o: pan(norm(eq(play(n, p, d, **o), lo, hi), r), q)
+    trem = S([(0, n, h - .06, 100) for n in (57, 62, 65, 69, 74)], 44, .08, 0, 180, 9000); run = S([(h - 1.5 + i * .1875, n, .17, 80 + 5 * i) for i, n in enumerate((62, 64, 65, 67, 69, 72, 73, 74))], 48, .06, -.2, 200)
+    roll = S([(i * h / 22, 47 - 12 + 3, .15, 40 + 3.6 * i) for i in range(22)], 47, .07); t = np.arange(d * SR) / SR; r = np.minimum(1, t / 1.3) ** 1.8; cut = np.where(t < 1.29, 1, np.exp(-(t - 1.29) * 30)); L = (trem + roll) * r * cut + run * cut
+    cy = play([(0, 49, 3, 110)], 0, d, drum=True); m = int(1.3 * SR); rev = np.zeros_like(cy); rev[:, :m] = cy[:, :m][:, ::-1]; L += norm(rev, .05)
+    hit = [(h, n, 1.6, 122) for n in (38, 50, 57, 62, 65, 69)]; four = [(h, 69, .45, 118), (h + .5, 74, .45, 118), (h + 1, 77, .45, 120), (h + 1.5, 81, 2.2, 126)]
+    L += S(hit, 61, .1, 0, 60, 9000) + S(hit, 48, .09, 0, 60, 9000) + S(four, 60, .08, -.1) + S(four, 61, .06, .1) + S([(x, n + 12, l, v) for x, n, l, v in four], 48, .05, -.3) + S([(h, 38, 2, 127), (h, 50, 2, 110)], 47, .12) + S([(h, 36, 1, 127), (h, 49, 4, 120), (h, 57, 4, 90)], 0, .1, drum=True) + S([(h, 36, 2, 127)], 116, .1, 0, 30, 2500)
+    x = (t - 1.3).clip(0); L += .16 * np.sin(2 * np.pi * (41 * x + 30 * (1 - np.exp(-x * 24)) / 24)) * np.exp(-x * 3) * (t > 1.3); L = hall(L, 2.8, .4); f = np.where(t < 3.6, 1, np.exp(-(t - 3.6) * 2)); return limit(L * f)
+def last():
+    """The end: the four notes once more, and it closes in bright D major."""
+    d = 7; S = lambda n, p, r, q=0, lo=None, hi=None, **o: pan(norm(eq(play(n, p, d, **o), lo, hi), r), q); h = .9 / B
+    four = [(h, 69, .45, 112), (h + .5, 74, .45, 114), (h + 1, 78, .45, 116), (h + 1.5, 81, 3.5, 122)]; end = [(h + 1.5, n, 3.5, 112) for n in (38, 50, 57, 62, 66, 69)]
+    L = S([(0, n, h + 1.4, 84) for n in (57, 62, 66)], 44, .04, 0, 200) + S(four, 60, .09, -.1) + S(four, 61, .05, .1) + S(end, 48, .09) + S(end, 61, .07) + S([(h + 1.5, 38, 2, 124), *[(h + .75 + i / 8, 38, .1, 60 + 8 * i) for i in range(6)]], 47, .1) + S([(h + 1.5, 36, 1, 120), (h + 1.5, 49, 4, 112)], 0, .08, drum=True)
+    t = np.arange(d * SR) / SR; return limit(hall(L, 2.8, .4) * np.where(t < 4.2, 1, np.exp(-(t - 4.2) * 2.2)))
+def ding(n):
+    d = 1.6; x = norm(play([(0, n, .5, 104)], 9, d), .07) + .5 * norm(play([(0, n - 12, .5, 90)], 12, d), .07) + .7 * norm(eq(play([(0, 76, .1, 90)], 0, d, drum=True), 500), .03); L = hall(x, 1.2, .2); return L / np.abs(L).max() * .8
+def boom():
+    d = 2.4; x = norm(play([(0, 38, 1.5, 124)], 47, d), .1) + norm(play([(0, 36, 1.5, 124)], 116, d), .09) + norm(play([(0, n, .5, 116) for n in (50, 57, 62)], 61, d), .06) + .5 * norm(play([(0, 57, 2, 80)], 0, d, drum=True), .05); L = hall(x, 2, .3); return L / np.abs(L).max() * .85
+if __name__ == '__main__':
+    save(theme(), 'theme.flac'); save(sting(), 'sting.flac'); save(last(), 'last.flac'); [save(ding(n), f'ding{i}.flac') for i, n in enumerate((86, 89, 93, 98))]; save(boom(), 'boom.flac')
