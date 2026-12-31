@@ -1666,7 +1666,7 @@
   }
  },
  "key_day": "2026-12-31",
- "last_post": "2026-12-31T20:47+05:00",
+ "last_post": "2026-12-31T20:59+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -2107,7 +2107,7 @@
   },
   "haywanlar-tili": {
    "since": "2026-12-31T20:56:55+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "hizbulla-askeriy-basshisi": {
