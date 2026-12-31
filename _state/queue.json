@@ -1865,6 +1865,7 @@
   "171": "gemini-qawip",
   "172": "pauerbank-qagiyda",
   "173": "ayyemgi-jaziwlar",
+  "174": "bitkoin-nege-tusti",
   "18": "ormuz-minalar",
   "19": "kosmos-nasosi",
   "2": "before launch",
@@ -2098,6 +2099,12 @@
    "message": 88,
    "since": "2026-12-30T18:01:47+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "bitkoin-nege-tusti": {
+   "proof": "2026-12-31T22:29:47+05:00",
+   "since": "2026-12-31T22:29:47+05:00",
+   "state": "page",
    "tries": 0
   },
   "biypul-dariler": {
