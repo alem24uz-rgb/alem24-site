@@ -2101,8 +2101,10 @@
    "tries": 0
   },
   "sociallik-karta": {
+   "cyr": true,
+   "message": 123,
    "since": "2026-12-31T12:06:47+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 1
   },
   "stanciya-suwitiw": {
