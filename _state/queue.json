@@ -1177,6 +1177,7 @@
   "117": "aqsh-stavka",
   "119": "bayram-xizmetleri",
   "12": "artemis-raketa",
+  "120": "bank-qosimshalari",
   "13": "no story",
   "14": "kuba-aqsh-qatnas",
   "15": "kubaga-soqqi",
@@ -1357,6 +1358,12 @@
    "message": 71,
    "since": "2026-12-30T12:07:39+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "bank-qosimshalari": {
+   "proof": "2026-12-31T09:01:26+05:00",
+   "since": "2026-12-31T09:01:26+05:00",
+   "state": "page",
    "tries": 0
   },
   "bayram-xizmetleri": {
