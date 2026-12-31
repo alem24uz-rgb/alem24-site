@@ -1285,7 +1285,7 @@
   }
  },
  "key_day": "2026-12-31",
- "last_post": "2026-12-31T11:32+05:00",
+ "last_post": "2026-12-31T11:37+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -1641,7 +1641,7 @@
   "flydubai-sud": {
    "proof": "2026-12-31T11:36:48+05:00",
    "since": "2026-12-31T11:36:48+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "garri-potter": {
