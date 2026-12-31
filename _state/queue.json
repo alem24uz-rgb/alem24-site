@@ -1470,7 +1470,8 @@
    "tries": 0
   },
   "woolworths-kiberhujim": {
-   "state": "new",
+   "day": "2026-12-31",
+   "state": "sending",
    "tries": 0
   }
  },
