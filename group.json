@@ -229,7 +229,11 @@
    "state": "done",
    "at": "2026-12-31 04:01",
    "message": 237576
+  },
+  "koreya-maglumat": {
+   "state": "sending",
+   "at": "2026-12-31 05:01"
   }
  },
- "last": 1798671671
+ "last": 1798675273
 }
