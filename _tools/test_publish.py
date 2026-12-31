@@ -131,6 +131,12 @@ class Buttons(T):
     def test_m_his_voice(s):
         s.write(who=2, voice={'file_id': 'R'}, date=5); s.go(); s.assertNotIn('"voice"', open(s.d + '/_state/queue.json').read())
         s.write(who=1, voice={'file_id': 'V'}, date=7); s.go(); s.assertEqual(json.load(open(s.d + '/_state/queue.json')).get('voice'), {'id': 'V', 'at': 7})
+    def test_evening_list(s):
+        sys.path[:0] = [ROOT + '/_tools/video']; import choose, evening
+        t = D.datetime(2026, 12, 31, 19, 50, tzinfo=choose.TZ); m = lambda k, sec, h, title='Jańalıq', **x: {'slug': k, 'section': sec, 'title': title, 'summary': '', 'status': 'approved', 'date': (t - D.timedelta(hours=h)).strftime('%Y-%m-%d %H:%M'), **x}
+        A = [m('w', 'Dúnya', 1), m('u', 'Ózbekstan', 2), m('q', 'Qaraqalpaqstan', 3), m('old', 'Dúnya', 25), m('no', 'Dúnya', 1, status='draft'), m('wait', 'Dúnya', 1)] + [m(f'n{i}', 'Dúnya', 2, 'Uzın atama ' * 7) for i in range(60)]; Q = {x['slug']: {'state': 'posted'} for x in A if x['slug'] != 'wait'}
+        S = evening.pick(A, Q, t); s.assertEqual([x['slug'] for x in S[:2]], ['q', 'u']); s.assertEqual(len(S), 63); s.assertEqual(len(evening.pick(A, Q, t, t - D.timedelta(hours=26))), 64); s.assertEqual(len(evening.script(S, t)), 64)
+        tg, n, _, about = evening.texts('2026-12-31', S); s.assertLess(len(re.sub('<[^>]+>', '', tg)), 1024); s.assertLessEqual(len(n['instagram']), 2200); s.assertLessEqual(len(n['threads']), 500); s.assertLess(len(about.encode()), 5000)
     def test_m_evening_button(s):
         day = lambda: s.f.t.strftime('%Y-%m-%d'); q = lambda: json.load(open(s.d + '/_state/queue.json')); s.f.t = s.f.t.replace(hour=20, minute=0); s.go(1)
         s.tap('e:' + day(), who=2); s.go(1); s.assertNotIn('evening_now', q())      # only he
