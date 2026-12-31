@@ -1111,6 +1111,10 @@
    "state": "uncertain",
    "tries": 0
   },
+  "kashmir-koshkisi": {
+   "state": "new",
+   "tries": 0
+  },
   "kegeyli-eshki": {
    "day": "2026-12-31",
    "state": "refused",
