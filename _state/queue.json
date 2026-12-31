@@ -1307,6 +1307,7 @@
   "126": "data-oray-injeneri",
   "127": "no story",
   "128": "byudjet-2027",
+  "129": "tajik-bankler",
   "13": "no story",
   "14": "kuba-aqsh-qatnas",
   "15": "kubaga-soqqi",
@@ -2068,6 +2069,12 @@
    "message": 72,
    "since": "2026-12-30T12:09:02+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "tajik-bankler": {
+   "proof": "2026-12-31T11:31:41+05:00",
+   "since": "2026-12-31T11:31:41+05:00",
+   "state": "page",
    "tries": 0
   },
   "taksi-qqs": {
