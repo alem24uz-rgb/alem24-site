@@ -862,6 +862,10 @@
    "state": "refused",
    "tries": 0
   },
+  "data-oray-injeneri": {
+   "state": "new",
+   "tries": 0
+  },
   "dollar-kursi": {
    "day": "2026-12-30",
    "id": "18136591006769799",
