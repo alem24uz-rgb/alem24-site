@@ -3126,6 +3126,11 @@
    "state": "posted",
    "tries": 0
   },
+  "bitkoin-nege-tusti": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "biypul-dariler": {
    "day": "2026-12-31",
    "id": "17926347750531778",
