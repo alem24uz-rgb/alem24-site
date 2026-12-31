@@ -1664,6 +1664,10 @@
    "state": "posted",
    "tries": 0
   },
+  "winrust": {
+   "state": "new",
+   "tries": 0
+  },
   "woolworths-kiberhujim": {
    "day": "2026-12-31",
    "state": "refused",
