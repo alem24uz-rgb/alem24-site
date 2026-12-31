@@ -3200,6 +3200,11 @@
    "state": "posted",
    "tries": 0
   },
+  "gemini-qawip": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "greciya-ibadatxana": {
    "day": "2026-12-30",
    "id": "18116516651303208",
