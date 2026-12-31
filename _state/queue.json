@@ -2638,7 +2638,8 @@
   },
   "tajik-bankler": {
    "day": "2026-12-31",
-   "state": "sending",
+   "id": "18002002152119372",
+   "state": "posted",
    "tries": 0
   },
   "taksi-qqs": {
