@@ -2175,6 +2175,11 @@
    "state": "posted",
    "tries": 0
   },
+  "dari-rekord": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "dollar-kursi": {
    "day": "2026-12-30",
    "id": "18480250972140967",
