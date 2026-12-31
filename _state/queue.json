@@ -2397,7 +2397,8 @@
  "threads": {
   "amiwdarya-rezervat": {
    "day": "2026-12-31",
-   "state": "sending",
+   "id": "18097468196206401",
+   "state": "posted",
    "tries": 0
   },
   "aqsh-boran": {
