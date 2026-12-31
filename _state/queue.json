@@ -1484,6 +1484,7 @@
   "14": "kuba-aqsh-qatnas",
   "140": "amiwdarya-rezervat",
   "141": "kashmir-koshkisi",
+  "142": "somali-pul",
   "15": "kubaga-soqqi",
   "16": "no story",
   "17": "benzin-importi",
@@ -2300,6 +2301,12 @@
    "since": "2026-12-31T12:06:47+05:00",
    "state": "posted",
    "tries": 1
+  },
+  "somali-pul": {
+   "proof": "2026-12-31T15:29:15+05:00",
+   "since": "2026-12-31T15:29:15+05:00",
+   "state": "page",
+   "tries": 0
   },
   "stanciya-suwitiw": {
    "cyr": true,
