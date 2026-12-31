@@ -1237,7 +1237,8 @@
    "tries": 0
   },
   "sociallik-karta": {
-   "state": "new",
+   "day": "2026-12-31",
+   "state": "sending",
    "tries": 0
   },
   "stanciya-suwitiw": {
