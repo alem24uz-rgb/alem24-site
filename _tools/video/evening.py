@@ -80,7 +80,7 @@ def his(w, how):
         if q.get('at', 0) >= j['asked'] and q['id'] != tried:
             tried = q['id']
             try:
-                gone = []; g = bot('getFile', {'file_id': tried}); open('/tmp/voice.in', 'wb').write(urllib.request.urlopen(f'https://api.telegram.org/file/bot{T}/{g["file_path"]}', timeout=120).read()); os.makedirs('/tmp/hisown', exist_ok=True); bad = cutter.split('/tmp/voice.in', [L[i] for i in order], '/tmp/hisown', gone=gone)
+                gone = []; fetch(tried, '/tmp/voice.in'); os.makedirs('/tmp/hisown', exist_ok=True); bad = cutter.split('/tmp/voice.in', [L[i] for i in order], '/tmp/hisown', gone=gone)
             except (Exception, SystemExit) as x: bad = f'a problem with the file ({type(x).__name__})'      # never show the address: it holds the token
             if not bad:
                 for k, i in enumerate(order):
@@ -92,7 +92,12 @@ def his(w, how):
 def fetch(i, to):
     import urllib.request
     from show import T, bot
-    g = bot('getFile', {'file_id': i}); open(to, 'wb').write(urllib.request.urlopen(f'https://api.telegram.org/file/bot{T}/{g["file_path"]}', timeout=120).read())
+    for turn in range(7):
+        try: g = bot('getFile', {'file_id': i}); d = urllib.request.urlopen(f'https://api.telegram.org/file/bot{T}/{g["file_path"]}', timeout=60).read(); break
+        except (Exception, SystemExit) as x:
+            if turn == 6: raise SystemExit(f'the file did not come ({type(x).__name__})') from None
+            time.sleep(3 + 3 * turn)
+    open(to, 'wb').write(d)
 def model(w):
     """The clearest lines of the voice message become the example for the computer voice, 9 to 15 seconds. The man said yes to it (31 Dec 2026). The example goes only to Alimbek's own chat with the bot: here only its number is passed on, never the sound."""
     import base64, his as cutter, numpy as np, soundfile as sf
@@ -104,7 +109,7 @@ def model(w):
     for k in good:
         if t < 9 and t + long(k) <= 15: use.append(k); t += long(k)
     use.sort(); hz = sf.info(f'/tmp/hisown/s{use[0]}.wav').samplerate; x = np.concatenate([y for k in use for y in (sf.read(f'/tmp/hisown/s{k}.wav', dtype='float32')[0], np.zeros(int(.3 * hz), 'f4'))]); sf.write('/tmp/example.wav', x, hz)
-    r = bot('sendDocument', {'chat_id': owner(), 'caption': 'The example of the voice for the AI copy. Only for you.'}, '/tmp/example.wav', 'document'); i = (r.get('document') or r.get('audio') or r.get('voice'))['file_id']; print(f'{len(use)} lines, {t:.1f} seconds')
+    r = bot('sendDocument', {'chat_id': owner(), 'caption': 'The example of the voice for the AI copy. Only for you.'}, '/tmp/example.wav', 'document', True); i = (r.get('document') or r.get('audio') or r.get('voice'))['file_id']; print(f'{len(use)} lines, {t:.1f} seconds')
     open(os.environ['GITHUB_OUTPUT'], 'a').write(f'example={i}\nsaid={" ".join(L[order[k]] for k in use)}\n')
 def wait(w, out, nap=15):
     """Until 21:00. If he read it himself, he gets the finished video with a button: one press puts it out at once. Without a press it goes out at 21:00 (Alimbek, 30 Dec 2026)."""
@@ -112,7 +117,7 @@ def wait(w, out, nap=15):
     from show import bot, owner
     j = json.load(open(w + '/evening.json')); end = now().replace(hour=20, minute=59, second=30, microsecond=0); left = lambda: (end - now()).total_seconds(); mine = None
     if (j.get('his') is True or os.environ.get('BUTTON') == 'yes') and left() > 90:
-        try: mine = bot('sendVideo', {'chat_id': owner(), 'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'caption': '🎬 Your evening video is ready. Press the button to post it now. If you do not press, it goes out by itself at 21:00.', 'reply_markup': json.dumps({'inline_keyboard': [[{'text': '▶️ Post now', 'callback_data': 'e:' + j['day']}]]})}, out)
+        try: mine = bot('sendVideo', {'chat_id': owner(), 'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'caption': '🎬 Your evening video is ready. Press the button to post it now. If you do not press, it goes out by itself at 21:00.', 'reply_markup': json.dumps({'inline_keyboard': [[{'text': '▶️ Post now', 'callback_data': 'e:' + j['day']}]]})}, out, again=True); j['file'] = mine['video']['file_id']; json.dump(j, open(w + '/evening.json', 'w'))      # the channel gets this same file: nothing is uploaded at 21:00
         except SystemExit as x: print('no button:', x)      # then simply 21:00
     while left() > 0:
         if mine:
@@ -158,12 +163,12 @@ def post(w, out, only_me):
     import reels, youtube
     j = json.load(open(w + '/evening.json')); S = [film.load(s) for s in j['slugs'] + j.get('late', [])]; real = j.get('his') is True and not j.get('filled'); tg, text, title, about_ = texts(j['day'], S, real); cfg = json.load(open(ROOT + '/_tools/config.json')); T = {'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'parse_mode': 'HTML'}
     from show import bot, owner
-    if only_me: bot('sendVideo', T | {'chat_id': owner(), 'caption': '👀 Only for you, it is not posted anywhere.\n\n' + tg}, out); print('sent to the approver'); return
+    if only_me: bot('sendVideo', T | {'chat_id': owner(), 'caption': '👀 Only for you, it is not posted anywhere.\n\n' + tg}, out, again=True); print('sent to the approver'); return
     if any(m.get('status') != 'approved' for m in S) or cfg.get('live') is not True or cfg.get('evening') is not True or j['day'] != now().strftime('%Y-%m-%d'): print('The evening video is switched off, or a story was taken back'); return
     k = 'evening-' + j['day']; v, sha = choose.read()
     if k in v: print('The evening video of this day was already sent. It is never sent twice.'); return
     v[k] = {'state': 'sending', 'day': j['day'], 'at': j.get('until') or j.get('at', 0)}; choose.save(v, sha, f'{k}: sending'); said = []; tell = lambda x: (print(x), said.append(x))      # saved BEFORE it is posted
-    r = bot('sendVideo', T | {'chat_id': cfg['channel'], 'caption': tg}, out); v, sha = choose.read(); v[k].update(state='done', message=r['message_id']); choose.save(v, sha, f'{k}: done'); tell(f'Telegram: https://t.me/alem24_uz/{r["message_id"]}')
+    r = bot('sendVideo', T | {'chat_id': cfg['channel'], 'caption': tg} | ({'video': j['file']} if j.get('file') else {}), None if j.get('file') else out); v, sha = choose.read(); v[k].update(state='done', message=r['message_id']); choose.save(v, sha, f'{k}: done'); tell(f'Telegram: https://t.me/alem24_uz/{r["message_id"]}')
     if cfg.get('youtube') is True:
         try: i, _ = youtube.send(youtube.fields(title + ' | ÁLEM 24', about_ + ('' if real else '\n\n' + youtube.VOICE), ['қарақалпақша', 'жаңалықлар'], not real), out, 'public'); tell(f'YouTube: https://youtube.com/watch?v={i}')
         except SystemExit as x: tell(f'⚠️ {x}. Tell Claude, please.')

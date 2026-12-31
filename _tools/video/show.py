@@ -1,13 +1,18 @@
 """Shows a finished video to Alimbek, only in his private chat with the bot: python3 show.py SLUG FILE.mp4"""
-import json, os, sys, urllib.request, uuid
+import json, os, sys, time, urllib.error, urllib.request, uuid
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import film
 T = os.environ['TELEGRAM_BOT_TOKEN']; cfg = json.load(open(film.ROOT + '/_tools/config.json'))
-def bot(method, fields, file=None, what='video'):
+def bot(method, fields, file=None, what='video', again=False):
+    """A request that broke off before all of it was sent did nothing, so it may be sent again. One without an answer may have worked: only with again (his own chat, where twice does no harm)."""
     b = uuid.uuid4().hex; body = b''.join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in fields.items())
     if file: body += f'--{b}\r\nContent-Disposition: form-data; name="{what}"; filename="{os.path.basename(file)}"\r\nContent-Type: {"image/png" if what == "photo" else "video/mp4"}\r\n\r\n'.encode() + open(file, 'rb').read() + b'\r\n'
-    try: return json.loads(urllib.request.urlopen(urllib.request.Request(f'https://api.telegram.org/bot{T}/{method}', body + f'--{b}--\r\n'.encode(), {'Content-Type': f'multipart/form-data; boundary={b}'}), timeout=180).read())['result']
-    except Exception as x: raise SystemExit(f'Telegram {method}: {getattr(x, "code", "no connection")}')      # never show the address: it holds the token
+    for turn in range(6):
+        try: return json.loads(urllib.request.urlopen(urllib.request.Request(f'https://api.telegram.org/bot{T}/{method}', body + f'--{b}--\r\n'.encode(), {'Content-Type': f'multipart/form-data; boundary={b}'}), timeout=240).read())['result']
+        except Exception as x:
+            code = getattr(x, 'code', None); broke = isinstance(x, urllib.error.URLError) and code is None
+            if turn == 5 or not (broke or again and (code is None or code >= 500)): raise SystemExit(f'Telegram {method}: {code or "no connection"}') from None      # never show the address: it holds the token
+            print(f'Telegram {method}: once more'); time.sleep(3 + 4 * turn)
 def owner(): return [x['user']['id'] for x in bot('getChatAdministrators', {'chat_id': cfg['channel']}) if x['status'] == 'creator'][0]
 def main(slug, f):
     m = film.load(slug); who = owner()
