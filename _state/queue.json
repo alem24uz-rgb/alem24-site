@@ -2659,6 +2659,11 @@
    "state": "posted",
    "tries": 0
   },
+  "kegeyli-eshki": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "kiev-raketa": {
    "day": "2026-12-30",
    "id": "18158057398554321",
