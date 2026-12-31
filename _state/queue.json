@@ -1617,6 +1617,7 @@
   "15": "kubaga-soqqi",
   "150": "qusxanataw-orayi",
   "151": "jasalma-intellekt-boljaw",
+  "152": "qazaqstan-saylaw",
   "16": "no story",
   "17": "benzin-importi",
   "18": "ormuz-minalar",
@@ -2373,6 +2374,12 @@
    "message": 78,
    "since": "2026-12-30T15:01:30+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "qazaqstan-saylaw": {
+   "proof": "2026-12-31T20:22:38+05:00",
+   "since": "2026-12-31T20:22:38+05:00",
+   "state": "page",
    "tries": 0
   },
   "qazaqstan-teleskop": {
