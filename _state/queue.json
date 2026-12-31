@@ -931,7 +931,8 @@
   },
   "qitay-avto-qiziq": {
    "day": "2026-12-31",
-   "state": "sending",
+   "id": "1617632244756449_122105263605598358",
+   "state": "posted",
    "tries": 0
   },
   "qitay-avtomobil": {
