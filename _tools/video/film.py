@@ -26,6 +26,8 @@ b{position:absolute;left:64px;top:1650px;font-size:58px;font-weight:800;letter-s
 e = lambda x: re.sub(r'([^\s-]+-[^\s-]+)', r'<span style="white-space:nowrap">\1</span>', html.escape(str(x), quote=False))
 size = lambda t, *L: next((s for n, s in L if len(t) < n), L[-1][1])
 TRIM = 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse'
+# The voice of a radio studio (Alimbek, 31 Dec 2026): no rumble, warm and deep below, no boxy middle, clear above, every word equally strong, soft s
+RADIO = 'loudnorm=I=-20:TP=-3:LRA=11,aresample=48000,highpass=f=75,equalizer=f=130:t=q:w=0.9:g=4,equalizer=f=380:t=q:w=1.1:g=-3.5,acompressor=threshold=-26dB:ratio=3.5:attack=6:release=110:makeup=2.2,equalizer=f=3300:t=q:w=1:g=3.5,highshelf=f=9000:g=3,deesser=i=0.45:m=0.5:f=0.5,acompressor=threshold=-14dB:ratio=6:attack=2:release=60,alimiter=limit=0.9'
 def said(m): return [spoken.spoken(x) for x in spoken.lines(m)]
 def scene(m, L, wavs, w, tag='', first_caption=False):
     """One story: its photo, the title, the captions and the voice files a0.wav, a1.wav ... Gives the number of pictures and the time of each sentence."""
@@ -41,7 +43,7 @@ def scene(m, L, wavs, w, tag='', first_caption=False):
     for k, t in enumerate(caps): draw(f'<div class="c{"" if photo else " low"}" style="font-size:{size(t, (95, 58), (150, 50), (999, 43))}px">{e(t)}</div>', p(f'c{k}.png'))
     # ---- the news
     t0, cues = 0, []
-    for k in range(K): run('-i', wavs[k], '-af', TRIM + ',apad=pad_dur=0.4', '-ar', '48000', '-ac', '1', p(f'a{k}.wav')); d = dur(p(f'a{k}.wav')); cues.append((t0, t0 + d)); t0 += d
+    for k in range(K): run('-i', wavs[k], '-af', TRIM + ',' + RADIO + ',apad=pad_dur=0.4', '-ar', '48000', '-ac', '1', p(f'a{k}.wav')); d = dur(p(f'a{k}.wav')); cues.append((t0, t0 + d)); t0 += d
     N = round((t0 + .25) * FPS); ins = ['-loop', '1', '-framerate', '30', '-i', p('base.png')]; F, last, first = '', '0:v', 1
     if photo:
         ins += ['-i', p('photo.jpg'), '-i', p('credit.png')]; F = f"[1:v]zoompan=z='1+0.09*on/{N}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={N}:s=1080x720:fps=30[p];[0:v][p]overlay=0:540[v0];[v0][2:v]overlay[b];"; last, first = 'b', 3
@@ -58,7 +60,7 @@ def sound(w, S, A, B, E, md, out):
 def make(slug, w, out):
     m = load(slug); L = spoken.lines(m); K = len(L); p = lambda f: f'{w}/{f}'
     subprocess.run([sys.executable, HERE + '/music.py'], cwd=w, check=True)
-    run('-i', p('brand.wav'), '-af', TRIM, '-ar', '48000', '-ac', '1', p('vb.wav')); run('-i', p('end.wav'), '-af', TRIM, '-ar', '48000', '-ac', '1', p('ve.wav'))
+    run('-i', p('brand.wav'), '-af', TRIM + ',' + RADIO, '-ar', '48000', '-ac', '1', p('vb.wav')); run('-i', p('end.wav'), '-af', TRIM + ',' + RADIO, '-ar', '48000', '-ac', '1', p('ve.wav'))
     ni, no = round(max(2.4, 1.05 + dur(p('vb.wav')) + .2) * FPS), round(max(3.4, .35 + dur(p('ve.wav')) + .9) * FPS); A = ni / FPS
     N, cues = scene(m, L, [p(f's{k}.wav') for k in range(K)], w); photo = os.path.exists(p('photo.jpg')); B = A + N / FPS; E = B + no / FPS
     brand(w, ni, no); open(p('l.txt'), 'w').write('file i.mp4\nfile m.mp4\nfile o.mp4\n'); run('-f', 'concat', '-i', p('l.txt'), '-c', 'copy', p('v.mp4'))
