@@ -1372,8 +1372,10 @@
    "tries": 0
   },
   "bank-qosimshalari": {
+   "cyr": true,
+   "message": 111,
    "since": "2026-12-31T09:01:26+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "bayram-xizmetleri": {
