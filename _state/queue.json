@@ -1746,7 +1746,7 @@
   }
  },
  "key_day": "2026-12-31",
- "last_post": "2026-12-31T22:02+05:00",
+ "last_post": "2026-12-31T22:03+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -2798,7 +2798,7 @@
   "sparc-reaktor": {
    "proof": "2026-12-31T21:58:51+05:00",
    "since": "2026-12-31T21:58:51+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "stanciya-suwitiw": {
