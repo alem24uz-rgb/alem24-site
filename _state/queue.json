@@ -2050,9 +2050,11 @@
    "tries": 0
   },
   "ayyemgi-jaziwlar": {
+   "cyr": true,
+   "message": 163,
    "proof": "2026-12-31T22:25:09+05:00",
    "since": "2026-12-31T22:25:09+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "bajixana-tolemi": {
