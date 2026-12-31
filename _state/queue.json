@@ -1363,6 +1363,7 @@
   "130": "flydubai-sud",
   "132": "ustirt-burgilaw",
   "133": "sociallik-karta",
+  "134": "qitay-avtomobil",
   "14": "kuba-aqsh-qatnas",
   "15": "kubaga-soqqi",
   "16": "no story",
@@ -2037,6 +2038,12 @@
    "message": 84,
    "since": "2026-12-30T15:40:12+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "qitay-avtomobil": {
+   "proof": "2026-12-31T13:21:42+05:00",
+   "since": "2026-12-31T13:21:42+05:00",
+   "state": "page",
    "tries": 0
   },
   "qitay-bajlari": {
