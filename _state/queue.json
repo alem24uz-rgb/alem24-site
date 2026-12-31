@@ -1947,7 +1947,8 @@
   },
   "aqsh-stavka": {
    "day": "2026-12-31",
-   "state": "sending",
+   "id": "18111009578006449",
+   "state": "posted",
    "tries": 0
   },
   "aqterek-baqsha": {
