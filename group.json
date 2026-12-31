@@ -311,8 +311,9 @@
    "message": 237868
   },
   "kegeyli-eshki": {
-   "state": "sending",
-   "at": "2026-12-31 16:31"
+   "state": "done",
+   "at": "2026-12-31 16:31",
+   "message": 237884
   }
  },
  "last": 1798716673
