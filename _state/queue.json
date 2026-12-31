@@ -2982,6 +2982,11 @@
    "state": "posted",
    "tries": 0
   },
+  "iphone-aldaw": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "ipoteka-krediti": {
    "day": "2026-12-31",
    "id": "18135881134842722",
