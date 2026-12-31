@@ -1938,9 +1938,11 @@
    "tries": 0
   },
   "quyash-atiliwi": {
+   "cyr": true,
+   "message": 117,
    "proof": "2026-12-31T09:40:37+05:00",
    "since": "2026-12-31T09:40:37+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "quyash-subsidiya": {
