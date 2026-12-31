@@ -326,8 +326,9 @@
    "message": 237951
   },
   "qusxanataw-orayi": {
-   "state": "sending",
-   "at": "2026-12-31 18:31"
+   "state": "done",
+   "at": "2026-12-31 18:31",
+   "message": 237971
   }
  },
  "last": 1798723882
