@@ -2092,8 +2092,10 @@
    "tries": 0
   },
   "ozin-bant-saliq": {
+   "cyr": true,
+   "message": 128,
    "since": "2026-12-31T15:01:43+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "pensiya-qagazsiz": {
