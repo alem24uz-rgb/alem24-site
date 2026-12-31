@@ -2674,7 +2674,8 @@
   },
   "qitay-avtomobil": {
    "day": "2026-12-31",
-   "state": "sending",
+   "id": "18107811809400944",
+   "state": "posted",
    "tries": 0
   },
   "qitay-bajlari": {
