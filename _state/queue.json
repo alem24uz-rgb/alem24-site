@@ -1360,6 +1360,10 @@
    "state": "refused",
    "tries": 0
   },
+  "somali-pul": {
+   "state": "new",
+   "tries": 0
+  },
   "stanciya-suwitiw": {
    "day": "2026-12-30",
    "id": "17881611612583199",
