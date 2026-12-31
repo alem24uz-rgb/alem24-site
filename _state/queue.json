@@ -1526,7 +1526,7 @@
   "amiwdarya-rezervat": {
    "proof": "2026-12-31T15:03:21+05:00",
    "since": "2026-12-31T15:03:21+05:00",
-   "state": "page",
+   "state": "queued",
    "tries": 0
   },
   "aqsh-boran": {
