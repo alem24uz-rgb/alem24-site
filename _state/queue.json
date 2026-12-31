@@ -1330,9 +1330,11 @@
    "tries": 0
   },
   "bmsh-pollard": {
+   "cyr": true,
+   "message": 107,
    "proof": "2026-12-31T07:21:59+05:00",
    "since": "2026-12-31T07:21:59+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "bozataw-bazar": {
