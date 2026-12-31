@@ -1,0 +1,30 @@
+"""The page /statistika/ (Alimbek, 31 Dec 2026: a statistics page, not private): how many stories there are, by day, section, district and topic. Made again with every new story."""
+import collections, datetime as D, html
+from story import districts, tag_slug, SECTIONS, DISTRICTS
+from weather import MO
+PATH = '/statistika/'; e = html.escape; lab = lambda t: f'{t.day}-{MO[t.month-1]}'
+CSS = '''<style>.sx{max-width:1040px;padding-bottom:56px}.sx h1{margin-bottom:10px}.sx .in{font-size:19px;line-height:1.5;color:var(--mut);margin:0 0 26px;max-width:62ch}.sx :is(dl,.cols,.bars,h2,.rd){font-family:"Libre Franklin",Arial,sans-serif}
+.sx dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 44px;background:var(--mast);color:#fff;border-radius:4px;padding:26px 10px}.sx dl div{padding:0 20px;border-left:1px solid #ffffff38}.sx dl div:first-child{border:0}.sx dt{font-size:15px;line-height:1.3;color:#d5e1f5}.sx dd{font-size:44px;font-weight:800;line-height:1.1;letter-spacing:-.03em}
+.sx section{margin:0 0 44px}.sx h2{font-size:26px;margin:0 0 16px}.sx .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+.sx .cols{display:flex;align-items:flex-end;gap:10px;max-width:calc(var(--n)*106px - 10px);border-bottom:1px solid var(--line);padding-top:4px}.sx .cols li{flex:1;text-align:center;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}.sx .cols i{display:block;margin-top:5px;background:var(--blue);border-radius:4px 4px 0 0}.sx .cols li:last-child i{background:var(--or)}.sx .days{display:flex;gap:10px;max-width:calc(var(--n)*106px - 10px);font:14px "Libre Franklin",Arial,sans-serif;color:var(--mut)}.sx .days li{flex:1;text-align:center;padding-top:7px;line-height:1.25}
+.sx .bars a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 14px;padding:9px 0;min-height:44px;font-size:17px;font-weight:600}.sx .bars a:hover span{text-decoration:underline;text-underline-offset:.15em}.sx .bars b{font-variant-numeric:tabular-nums}.sx .bars i{grid-column:1/-1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--line) 55%,transparent);overflow:hidden}.sx .bars i::before{content:"";display:block;height:100%;width:var(--v);background:var(--blue);border-radius:4px}
+.sx .more{font-size:17px;color:var(--mut);margin-top:14px}.sx .more a{color:var(--blue);text-decoration:underline;text-underline-offset:.15em}.sx .rd{counter-reset:n}.sx .rd li{counter-increment:n;display:grid;grid-template-columns:34px minmax(0,1fr);padding:12px 0;border-bottom:1px solid var(--line);font-size:18px;font-weight:700;line-height:1.35}.sx .rd li::before{content:counter(n);color:var(--or)}
+@media(max-width:720px){.sx .duo{grid-template-columns:minmax(0,1fr)}.sx dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 0;padding:22px 4px}.sx dl div:nth-child(3){border:0}.sx dd{font-size:36px}.sx .cols,.sx .days{gap:5px}.sx .cols li{font-size:14px}.sx .days{font-size:12px}}</style>'''
+# the most read stories come from the same counter as on the front page; without an answer the part stays hidden
+JS = '''<script>(function(){var s=document.getElementById("eng"),N=document.getElementById("nm");if(!s||!N)return;fetch("https://alem24-xabar.alem24-uz.workers.dev/site.json").then(function(r){return r.json()}).then(function(j){var u=s.querySelector("ol");(j.top||[]).forEach(function(x){var l=N.querySelector('[data-s="'+x[0]+'"]');if(l)u.append(l)});s.hidden=!u.children.length}).catch(function(){})})()</script>'''
+def bars(rows):
+    top = max((n for _, n, _ in rows), default=1); return '<ul class="bars">' + ''.join(f'<li><a href="{to}"><span>{e(a)}</span><b>{n}</b><i style="--v:{n / top * 100:.1f}%"></i></a></li>' for a, n, to in rows) + '</ul>'
+def body(X, today):
+    t = D.date.fromisoformat(today); day = collections.Counter(x['date'][:10] for x in X); start = min(D.date.fromisoformat(d) for d in day); n = min(10, (t - start).days + 1); span = [t - D.timedelta(days=i) for i in range(n)][::-1]
+    most = max(max(day[str(d)] for d in span), 1); sec = collections.Counter(x['section'] for x in X); dis = collections.Counter(d for x in X for d in districts(x)); top = collections.Counter(a for x in X for a in x['topics'])
+    s = [(a, k, f'/{SECTIONS[a][0]}/') for a, k in sec.most_common()]; r = [(a, k, f'/{SECTIONS["Qaraqalpaqstan"][0]}/{DISTRICTS[a]}/') for a, k in dis.most_common()]; h = [(a, k, f'/tema/{tag_slug(a)}/') for a, k in top.most_common(10)]
+    fact = lambda a, b: f'<div><dt>{a}</dt><dd>{b}</dd></div>'
+    names = ''.join(f'<li data-s="{x["slug"]}"><a href="/{x["slug"]}/">{e(x["title"])}</a></li>' for x in X[:200])      # only the ones that are read most are shown
+    return CSS + f'''<main id="main" class="w pg sx"><h1>ÁLEM 24 sanlarda</h1><p class="in">Saytımızda neshe jańalıq bar hám olar ne haqqında. Sanlar hár jańa jańalıqtan keyin ózi jańalanadı.</p>
+<dl>{fact("Barlıq jańalıq", len(X))}{fact("Búgin shıqqanı", day[today])}{fact("Kúnine ortasha", round(len(X) / ((t - start).days + 1)))}{fact("Rayon hám qalalar", len(dis))}</dl>
+<section><h2>Kúnler boyınsha</h2><ul class="cols" style="--n:{n}">{"".join(f'<li>{day[str(d)]}<i style="height:{max(3, round(day[str(d)] / most * 170))}px"></i></li>' for d in span)}</ul><ul class="days" style="--n:{n}">{"".join(f"<li>{lab(d)}</li>" for d in span)}</ul></section>
+<section id="eng" hidden><h2>Eń kóp oqılıp atırǵanlar</h2><ol class="rd"></ol></section>
+<div class="duo"><section><h2>Bólimler</h2>{bars(s)}</section><section><h2>Eń kóp jazılǵan temalar</h2>{bars(h)}<p class="more"><a href="/tema/">Barlıq temalar</a></p></section></div>
+''' + (f'<section><h2>Qaraqalpaqstan: rayon hám qalalar</h2>{bars(r)}<p class="more">Rayonıńız dizimde joq pa? <a href="/janaliq-jiberiw/">Bizge jańalıq jiberiń</a>.</p></section>' if r else '') + f'<ul id="nm" hidden>{names}</ul></main>' + JS
+def add(root, X, out, page, today):
+    if X: out[PATH] = page(PATH, 'ÁLEM 24 sanlarda: statistika', 'ÁLEM 24 saytında neshe jańalıq bar: kúnler, bólimler, temalar hám Qaraqalpaqstan rayonları boyınsha.', body(X, today), today)

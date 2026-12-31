@@ -86,7 +86,7 @@ def joined(k, rest, own):
 def names(m):
     """What stays Latin in this story: photographers and foreign newsrooms. What stands in brackets too, for example (NPR); Karakalpak words there are changed like other words (Alimbek, 29 Dec 2026)."""
     k = [y.strip() for x in m.get('sources') or [] for n in [str(x.get('name', ''))] for y in (n, n.split(' (')[0], *re.findall(r'\(([^)]*)\)', n))] + [str(m.get('image_author') or '').strip()]
-    return [x for x in k if x and not re.search(r'[áǵıńóúÁǴÍŃÓÚ]|[Qq]araqalpaq', x)]
+    return [x for x in k if x and not re.search(r'[áǵıńóúÁǴÍŃÓÚ]|[Qq]araqalpaq|^\d+-[a-z]', x)]      # a date in brackets is not a name
 
 def cyr(text, keep=(), own=None):
     """keep: names that stay exactly as they are (photographers, English newsrooms). own: the words of this story."""
