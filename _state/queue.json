@@ -1945,6 +1945,11 @@
    "state": "posted",
    "tries": 0
   },
+  "aqsh-stavka": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "aqterek-baqsha": {
    "day": "2026-12-30",
    "id": "18104688152442796",
