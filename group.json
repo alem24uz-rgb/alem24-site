@@ -361,8 +361,9 @@
    "message": 238053
   },
   "pauerbank-qagiyda": {
-   "state": "sending",
-   "at": "2026-12-31 22:31"
+   "state": "done",
+   "at": "2026-12-31 22:31",
+   "message": 238055
   }
  },
  "last": 1798738267
