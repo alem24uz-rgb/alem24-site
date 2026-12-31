@@ -2638,6 +2638,11 @@
    "state": "posted",
    "tries": 0
   },
+  "mis-baji": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "mongoliya-bogd": {
    "day": "2026-12-30",
    "id": "18095591510265093",
