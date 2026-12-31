@@ -1081,6 +1081,7 @@
   "11": "hasina-shegarada",
   "110": "no story",
   "111": "no story",
+  "112": "tutqin-almasiw",
   "12": "artemis-raketa",
   "13": "no story",
   "14": "kuba-aqsh-qatnas",
@@ -1780,6 +1781,12 @@
    "message": 85,
    "since": "2026-12-30T17:21:23+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "tutqin-almasiw": {
+   "proof": "2026-12-31T06:21:49+05:00",
+   "since": "2026-12-31T06:21:49+05:00",
+   "state": "page",
    "tries": 0
   },
   "ukraina-soqqi": {
