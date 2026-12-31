@@ -689,6 +689,10 @@
    "state": "posted",
    "tries": 0
   },
+  "aqsh-stavka": {
+   "state": "new",
+   "tries": 0
+  },
   "aqterek-baqsha": {
    "day": "2026-12-30",
    "state": "refused",
