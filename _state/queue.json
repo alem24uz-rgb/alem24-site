@@ -2476,9 +2476,11 @@
    "tries": 0
   },
   "woolworths-kiberhujim": {
+   "cyr": true,
+   "message": 136,
    "proof": "2026-12-31T17:31:35+05:00",
    "since": "2026-12-31T17:31:35+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   }
  },
