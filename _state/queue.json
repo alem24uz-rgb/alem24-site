@@ -836,7 +836,8 @@
  "hello": "42ae91a8827a",
  "instagram": {
   "amiwdarya-rezervat": {
-   "state": "new",
+   "day": "2026-12-31",
+   "state": "sending",
    "tries": 0
   },
   "aqsh-boran": {
