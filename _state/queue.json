@@ -1691,7 +1691,7 @@
   }
  },
  "key_day": "2026-12-31",
- "last_post": "2026-12-31T21:00+05:00",
+ "last_post": "2026-12-31T21:08+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -2838,7 +2838,7 @@
   },
   "yanvar-hawa": {
    "since": "2026-12-31T21:05:31+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   }
  },
