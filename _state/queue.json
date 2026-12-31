@@ -2693,6 +2693,11 @@
    "state": "posted",
    "tries": 0
   },
+  "sociallik-karta": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "stanciya-suwitiw": {
    "day": "2026-12-30",
    "id": "18322601614304065",
