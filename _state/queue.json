@@ -2796,7 +2796,7 @@
   "sparc-reaktor": {
    "proof": "2026-12-31T21:58:51+05:00",
    "since": "2026-12-31T21:58:51+05:00",
-   "state": "page",
+   "state": "queued",
    "tries": 0
   },
   "stanciya-suwitiw": {
