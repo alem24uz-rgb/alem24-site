@@ -3032,6 +3032,11 @@
    "state": "posted",
    "tries": 0
   },
+  "haywanlar-tili": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "hynix-yad": {
    "day": "2026-12-29",
    "id": "17996474778073265",
