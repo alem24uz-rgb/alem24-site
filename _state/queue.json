@@ -850,7 +850,8 @@
   },
   "san-2027": {
    "day": "2026-12-31",
-   "state": "sending",
+   "id": "1617632244756449_122105176329598358",
+   "state": "posted",
    "tries": 0
   },
   "sauran-stanciya": {
