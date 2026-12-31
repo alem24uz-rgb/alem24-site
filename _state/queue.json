@@ -2985,6 +2985,11 @@
    "state": "posted",
    "tries": 0
   },
+  "migraciya-orayi": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "mis-baji": {
    "day": "2026-12-31",
    "id": "18125187631786011",
