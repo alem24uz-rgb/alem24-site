@@ -1483,7 +1483,7 @@
   }
  },
  "key_day": "2026-12-31",
- "last_post": "2026-12-31T17:32+05:00",
+ "last_post": "2026-12-31T17:42+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -1692,7 +1692,7 @@
   },
   "arsenal-fulhem": {
    "since": "2026-12-31T17:36:39+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 1
   },
   "artemis-raketa": {
