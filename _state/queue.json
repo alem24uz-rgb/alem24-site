@@ -1812,6 +1812,7 @@
   "165": "yanvar-hawa",
   "166": "biypul-dariler",
   "167": "shigindi-qarizi",
+  "168": "turkiya-avtobus",
   "169": "kuba-kim-basqaradi",
   "17": "benzin-importi",
   "170": "ilim-tekseriw",
@@ -2837,6 +2838,12 @@
    "message": 44,
    "since": "2026-12-29T17:23:31+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "turkiya-avtobus": {
+   "proof": "2026-12-31T21:52:35+05:00",
+   "since": "2026-12-31T21:52:35+05:00",
+   "state": "page",
    "tries": 0
   },
   "turkiya-s400": {
