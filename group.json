@@ -306,8 +306,9 @@
    "message": 237858
   },
   "nokis-sanepid": {
-   "state": "sending",
-   "at": "2026-12-31 16:01"
+   "state": "done",
+   "at": "2026-12-31 16:01",
+   "message": 237868
   }
  },
  "last": 1798714874
