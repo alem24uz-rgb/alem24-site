@@ -1088,7 +1088,7 @@
   }
  },
  "key_day": "2026-12-31",
- "last_post": "2026-12-31T06:24+05:00",
+ "last_post": "2026-12-31T06:33+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -1564,7 +1564,7 @@
   "kuba-soylesiw": {
    "proof": "2026-12-31T06:32:21+05:00",
    "since": "2026-12-31T06:32:21+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "kubaga-soqqi": {
