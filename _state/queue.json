@@ -1374,7 +1374,7 @@
   "bank-qosimshalari": {
    "proof": "2026-12-31T09:01:26+05:00",
    "since": "2026-12-31T09:01:26+05:00",
-   "state": "page",
+   "state": "queued",
    "tries": 0
   },
   "bayram-xizmetleri": {
