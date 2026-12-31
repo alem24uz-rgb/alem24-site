@@ -16,6 +16,8 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      go: ${{ steps.needed.outputs.go }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,9 +27,13 @@ jobs:
           python-version: "3.12"
       - run: |
           pip install --quiet pyyaml pillow
+          python _tools/video/evening.py needed - "$HOW" | tee -a "$GITHUB_OUTPUT"
+          if grep -q go=no "$GITHUB_OUTPUT"; then mkdir -p work; echo no > work/no.txt; exit 0; fi      # today's script was already sent
           python _tools/video/evening.py plan work -
           python _tools/video/evening.py ask work "$HOW"
+        id: needed
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           HOW: ${{ inputs.how }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       - uses: actions/upload-artifact@v4
@@ -35,13 +41,14 @@ jobs:
           name: plan
           path: work
           retention-days: 1
-  voice:      # six computers speak at the same time
+  voice:      # twelve computers speak at the same time
     needs: plan
+    if: needs.plan.outputs.go == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       matrix:
-        part: [0, 1, 2, 3, 4, 5]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     env:
       HF_HOME: ${{ github.workspace }}/../hf
     steps:
@@ -66,7 +73,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: |      # his voice lies in the private repository, never here
           curl -sSf -H "Authorization: Bearer $DRAFTS_READ_TOKEN" -H "Accept: application/vnd.github.raw+json" -o "$RUNNER_TEMP/his.wav" "https://api.github.com/repos/alem24uz-rgb/alem24/contents/voice/ref.wav?ref=voice"
-          python _tools/video/evening.py voice work "$RUNNER_TEMP/his.wav" ${{ matrix.part }} 6
+          python _tools/video/evening.py voice work "$RUNNER_TEMP/his.wav" ${{ matrix.part }} 12
           rm -f "$RUNNER_TEMP/his.wav" /tmp/ref.wav
         env:
           DRAFTS_READ_TOKEN: ${{ secrets.DRAFTS_READ_TOKEN }}
@@ -76,10 +83,10 @@ jobs:
           path: work/s*.wav
           retention-days: 1
   evening:
-    needs: voice
-    if: always()
+    needs: [plan, voice]
+    if: always() && needs.plan.outputs.go != 'no'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 200
     env:
       HOW: ${{ inputs.how }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
