@@ -1439,9 +1439,11 @@
    "tries": 0
   },
   "karlsen-blic": {
+   "cyr": true,
+   "message": 104,
    "proof": "2026-12-31T06:22:15+05:00",
    "since": "2026-12-31T06:22:15+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "kashmir-qar": {
