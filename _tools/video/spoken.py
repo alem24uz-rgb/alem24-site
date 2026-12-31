@@ -23,10 +23,11 @@ def spoken(t):
     t = re.sub(r'(\d)[ \u00a0](?=\d{3}(?!\d))', r'\1', t.replace('«', '').replace('»', ''))
     def full(m):
         a, e = m[1], m[2] or ''; f = FULL[a]
-        return f + (END.get(e, e) if ' ' in f else e)
+        x = END.get(e, e) if ' ' in f else e; return f + (x.replace('a', 'e').replace('ı', 'i') if f.endswith('kemi') else x)      # Shólkemi + ne, not na
     t = re.sub(r'\b(' + '|'.join(FULL) + r')([a-zıáǵńóú]*)', full, t)
     t = re.sub(r'\b([IVX]{1,4})\b(?= [a-zıáǵńóú])', lambda m: order({'I': 1, 'II': 2, 'III': 3, 'IV': 4, 'V': 5, 'VI': 6, 'VII': 7, 'VIII': 8, 'IX': 9, 'X': 10}.get(m[1], 0)) if m[1] in ('II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX') else m[0], t)
     t = re.sub(r'\b(\d{1,2}):(\d\d)\b', lambda m: words(m[1]) + ('' if m[2] == '00' else ' ' + words(m[2])), t)
+    t = re.sub(r'(?<![\d:])(\d{1,2}):(\d)(?![\d:])', r'\1 \2', t)      # the score of a match
     t = re.sub(r'\b(\d+)[–-](\d+)-(?=[a-zıáǵńóú])', lambda m: f'{order(m[1])} hám {order(m[2])} ', t)
     t = re.sub(r'\b(\d+)[–-](\d+) gradus\b(?!\w)', lambda m: f'{words(m[1])} gradustan {words(m[2])} gradusqa shekem', t)      # 10-15 gradus
     t = re.sub(r'\b(\d+)[–-](\d+)\b', lambda m: f'{words(m[1])} {words(m[2])}', t)
