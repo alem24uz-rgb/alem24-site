@@ -1691,8 +1691,10 @@
    "tries": 0
   },
   "arsenal-fulhem": {
+   "cyr": true,
+   "message": 137,
    "since": "2026-12-31T17:36:39+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 1
   },
   "artemis-raketa": {
