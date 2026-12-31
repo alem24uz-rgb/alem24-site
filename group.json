@@ -331,8 +331,9 @@
    "message": 237971
   },
   "qaraqalpaq-bajixana": {
-   "state": "sending",
-   "at": "2026-12-31 19:01"
+   "state": "done",
+   "at": "2026-12-31 19:01",
+   "message": 237985
   }
  },
  "last": 1798725673
