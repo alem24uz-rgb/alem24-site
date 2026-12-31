@@ -1436,7 +1436,7 @@
   }
  },
  "key_day": "2026-12-31",
- "last_post": "2026-12-31T15:25+05:00",
+ "last_post": "2026-12-31T15:31+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -2313,7 +2313,7 @@
   },
   "somali-pul": {
    "since": "2026-12-31T15:29:15+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "stanciya-suwitiw": {
