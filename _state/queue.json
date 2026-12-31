@@ -1738,7 +1738,7 @@
   }
  },
  "key_day": "2026-12-31",
- "last_post": "2026-12-31T21:46+05:00",
+ "last_post": "2026-12-31T21:53+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -2843,7 +2843,7 @@
   "turkiya-avtobus": {
    "proof": "2026-12-31T21:52:35+05:00",
    "since": "2026-12-31T21:52:35+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "turkiya-s400": {
