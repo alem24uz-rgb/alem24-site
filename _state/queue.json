@@ -1377,8 +1377,10 @@
    "tries": 0
   },
   "bayram-xizmetleri": {
+   "cyr": true,
+   "message": 110,
    "since": "2026-12-31T09:01:07+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "benzin-importi": {
