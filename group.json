@@ -241,8 +241,9 @@
    "message": 237615
   },
   "kuba-soylesiw": {
-   "state": "sending",
-   "at": "2026-12-31 07:01"
+   "state": "done",
+   "at": "2026-12-31 07:01",
+   "message": 237626
   }
  },
  "last": 1798682472
