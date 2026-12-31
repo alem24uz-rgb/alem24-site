@@ -139,7 +139,7 @@ def make(w, out):
     import fast
     extra = late(w); j = json.load(open(w + '/evening.json')); t = D.datetime.strptime(j['day'], '%Y-%m-%d'); S = [film.load(s) for s in j['slugs']]
     if len(script(S, t)) + 2 != len(json.load(open(w + '/lines.json'))): raise SystemExit('A story was changed meanwhile')
-    fast.make(S, cyr.cyr(NAME), cyr.cyr(date(t)), w, out, 1.0 if j.get('his') is True else 1.28, extra)
+    fast.make(S, cyr.cyr(NAME), cyr.cyr(date(t)), w, out, 1.0, extra)      # no voice is made quicker, the computer's neither (Alimbek, 31 Dec 2026)
 def texts(day, S, real=False):
     """What stands under the video: Telegram with links; everything in Cyrillic."""
     import reels
