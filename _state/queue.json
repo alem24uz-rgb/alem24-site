@@ -1553,6 +1553,7 @@
   "146": "arsenal-fulhem",
   "147": "ipoteka-krediti",
   "148": "migraciya-orayi",
+  "149": "qaraqalpaq-bajixana",
   "15": "kubaga-soqqi",
   "16": "no story",
   "17": "benzin-importi",
@@ -2273,6 +2274,12 @@
    "message": 41,
    "since": "2026-12-29T15:00:34+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "qaraqalpaq-bajixana": {
+   "proof": "2026-12-31T18:02:53+05:00",
+   "since": "2026-12-31T18:02:53+05:00",
+   "state": "page",
    "tries": 0
   },
   "qazaqstan-bitkoin": {
