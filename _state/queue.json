@@ -2088,7 +2088,8 @@
   },
   "bank-qosimshalari": {
    "day": "2026-12-31",
-   "state": "sending",
+   "id": "18134964887511143",
+   "state": "posted",
    "tries": 0
   },
   "bayram-xizmetleri": {
