@@ -1155,7 +1155,7 @@
   }
  },
  "key_day": "2026-12-31",
- "last_post": "2026-12-31T09:03+05:00",
+ "last_post": "2026-12-31T09:04+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -1373,7 +1373,7 @@
   },
   "bank-qosimshalari": {
    "since": "2026-12-31T09:01:26+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "bayram-xizmetleri": {
