@@ -536,6 +536,10 @@
    "state": "posted",
    "tries": 0
   },
+  "gemini-qawip": {
+   "state": "new",
+   "tries": 0
+  },
   "greciya-ibadatxana": {
    "day": "2026-12-30",
    "id": "1617632244756449_122103853305598358",
