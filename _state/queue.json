@@ -1418,6 +1418,7 @@
   "134": "qitay-avtomobil",
   "135": "kaliforniya-dawil",
   "136": "mis-baji",
+  "137": "ozin-bant-saliq",
   "14": "kuba-aqsh-qatnas",
   "15": "kubaga-soqqi",
   "16": "no story",
@@ -2064,6 +2065,12 @@
    "message": 20,
    "since": "2026-12-29T00:32:34+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "ozin-bant-saliq": {
+   "proof": "2026-12-31T15:01:43+05:00",
+   "since": "2026-12-31T15:01:43+05:00",
+   "state": "page",
    "tries": 0
   },
   "pensiya-qagazsiz": {
