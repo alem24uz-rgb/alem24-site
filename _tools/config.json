@@ -63,6 +63,7 @@
  "prayer": true,
  "days": true,
  "jobs": true,
+ "rank": true,
  "evening": true,
  "post_again": ["koreya-kripto"],
  "group": true,

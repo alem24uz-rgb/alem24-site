@@ -2,7 +2,7 @@
 import datetime as D, html, json, os, glob, re, urllib.parse as U
 import cyr
 import roundup      # ROUNDUP
-import weather, tipform, money, prayer, days, phones, jobs, advert
+import weather, tipform, money, prayer, days, phones, jobs, advert, rank
 from story import districts, parse, tag_slug, topics, SECTIONS, DISTRICTS, TOPICS
 SITE = 'https://alem24.uz'; e = html.escape
 MO = 'yanvar fevral mart aprel may iyun iyul avgust sentyabr oktyabr noyabr dekabr'.split()
@@ -60,6 +60,7 @@ ICONS = {'/tema/': _I('<path d="M12.7 3.8H19a1.2 1.2 0 0 1 1.2 1.2v6.3a2 2 0 0 1
          '/namaz-waqitlari/': _I('<path d="M20 14.200A8.300 8.300 0 0 1 9.800 4a8.300 8.300 0 1 0 10.200 10.200z"/>'),
          '/dem-alis-kunleri/': _I('<rect x="3.800" y="5" width="16.400" height="15.200" rx="2"/><path d="M3.800 9.800h16.400M8.300 2.900v4M15.700 2.900v4M8 13.700h.01M12 13.700h.01M16 13.700h.01M8 17h.01M12 17h.01"/>'),
          '/jumis/': _I('<rect x="3.500" y="7.500" width="17" height="12.300" rx="2"/><path d="M8.800 7.500V5.800A1.800 1.800 0 0 1 10.600 4h2.800a1.800 1.800 0 0 1 1.800 1.800v1.700M3.500 12.800h17M12 11.800v2"/>'),
+         '/reyting/': _I('<path d="M9 20V5.200h6V20M9 11H3.500v9h17v-6H15"/>'),
          '/paydali-nomerler/': _I('<path d="M8.700 4.200 6.300 3.900A2.200 2.200 0 0 0 3.900 6c0 7.800 6.300 14.100 14.100 14.100a2.200 2.200 0 0 0 2.100-2.400l-.3-2.400a1.500 1.500 0 0 0-1.200-1.300l-2.400-.5a1.500 1.500 0 0 0-1.400.4l-1.200 1.200a12 12 0 0 1-4.700-4.700l1.200-1.200a1.500 1.500 0 0 0 .4-1.400L10 5.400a1.500 1.500 0 0 0-1.300-1.200z"/>'),
          '/biz-haqqimizda/': _I('<circle cx="12" cy="12" r="8.700"/><path d="M12 11.300v5M12 7.700h.01"/>'),
          TG: _I('<path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>', 'full'),
@@ -86,10 +87,10 @@ PRIVACY = '<main id="main"><article class="story"><h1>Qupıyalıq</h1><div class
     'Xabarshı bolıp jazılsańız, atıńız, rayonıńız hám ballarıńız botta saqlanadı. Atıńızdı saytta tek ruqsatıńız benen kórsetemiz. Dizimnen shıqsańız, bular óshiriledi.',
     'Instagram hám Facebook ushın islengen baǵdarlamamız tek ÁLEM 24 jańalıqların óz betlerimizge jaylastıradı. Ol oqırmanlar haqqında maǵlıwmat jıynamaydı.',
     'Sorawıńız bolsa yamasa maǵlıwmatlarıńızdı óshiriwdi qáleseńiz, bizge jazıń: <a href="mailto:info@alem24.uz">info@alem24.uz</a>')) + '</div></article></main>'
-JOBS = False
+JOBS = RANK = False      # these two stand in the menu only while their pages exist
 def page(path, title, desc, body, today, cur=None, home=False, img='/img/alem24.jpg', kind='website', extra=''):
     c = SITE + path; d, m, y = int(today[8:10]), MO[int(today[5:7])-1], today[:4]; t = 'h1' if home else 'p'
-    nav = NAV(cur); job = '<li><a href="/jumis/">Jumıs orınları</a></li>' if JOBS else ''; foot = FOOT.replace('<li><a href="/paydali-nomerler/">', job + '<li><a href="/paydali-nomerler/">', 1)
+    nav = NAV(cur); job = '<li><a href="/jumis/">Jumıs orınları</a></li>' if JOBS else ''; job += '<li><a href="/reyting/">Kanallar reytingi</a></li>' if RANK else ''; foot = FOOT.replace('<li><a href="/paydali-nomerler/">', job + '<li><a href="/paydali-nomerler/">', 1)
     service = f'''<ul><li><a href="/tema/">Temalar</a></li><li><a href="/keyin-oqiw/">Keyin oqıw</a></li><li><a href="/juwmaq/">Kún juwmaǵı</a></li><li><a href="/hawa-rayi/">Hawa rayı</a></li><li><a href="/valyuta/">Valyuta kursı</a></li><li><a href="/namaz-waqitlari/">Namaz waqıtları</a></li><li><a href="/dem-alis-kunleri/">Dem alıs kúnleri</a></li>{job}<li><a href="/paydali-nomerler/">Paydalı nómerler</a></li><li><a href="/biz-haqqimizda/">Biz haqqımızda</a></li><li><a href="{TG}">Telegram</a></li><li><a href="/janaliq-jiberiw/">Jańalıq jiberiw</a></li></ul>'''
     im = img if img.startswith('http') else SITE + img
     return f'''<!DOCTYPE html>
@@ -150,7 +151,7 @@ def side(root, xs):
     if not xs: return ''
     return '<aside class="side" aria-label="Basqa jańalıqlar"><section id="most" hidden><h2>Kóp oqılǵan</h2><ol></ol></section><section><h2>Sońǵı jańalıqlar</h2><ul>' + ''.join(f'<li>{small(root, y)}<div><h3><a href="{url(y)}">{e(y["title"])}</a></h3>{tm(y)}</div></li>' for y in xs) + '</ul></section></aside>'
 def build(root, today):
-    global MENU, JOBS; JOBS = jobs.have(root)
+    global MENU, JOBS, RANK; JOBS = jobs.have(root); RANK = os.path.exists(root + rank.FILE)
     X = load(root); q = SECTIONS['Qaraqalpaqstan'][0]; D_ = [d for d in DISTRICTS if any(d in districts(x) for x in X)]
     MENU = f'<b>Rayonlar</b><ul>' + ''.join(f'<li><a href="/{q}/{DISTRICTS[d]}/">{d}</a></li>' for d in D_) + '</ul>' if D_ else ''
     out = {}; names = lambda x: list(dict.fromkeys(x['topics'] + x['tags'])); many = {t: [x for x in X if t in names(x)] for t in dict.fromkeys(t for x in X for t in names(x))}; many = {t: xs for t, xs in many.items() if len(xs) > 1 or t in TOPICS}      # a tag gets its page with its second story, a topic with its first
@@ -189,7 +190,7 @@ def build(root, today):
     out['/qupiyaliq/'] = page('/qupiyaliq/', 'Qupıyalıq | ÁLEM 24', 'ÁLEM 24 oqırmanlardıń jeke maǵlıwmatları menen qalay isleydi.', PRIVACY, today)
     roundup.add(root, X, out, today)      # ROUNDUP
     weather.add(root, out, page, today)
-    for m in (money, prayer, days, phones, jobs, advert): m.add(root, out, page, today)
+    for m in (money, prayer, days, phones, jobs, advert, rank): m.add(root, out, page, today)
     tipform.add(out, page, today, DISTRICTS)
     keep = {n for x in X for n in cyr.names(x)}; own = {k: v for x in reversed(X) for k, v in (x.get('cyr') or {}).items()} | {'Norway': 'Norway'}
     for path, text in out.items():
@@ -202,10 +203,10 @@ def build(root, today):
     return X
 
 def fresh_weather(root, today):
-    global JOBS; JOBS = jobs.have(root)
+    global JOBS, RANK; JOBS = jobs.have(root); RANK = os.path.exists(root + rank.FILE)
     """Every hour only the weather page is written again, not the whole site."""
     out = {}
-    for m in (weather, money, prayer, days, jobs): m.add(root, out, page, today)
+    for m in (weather, money, prayer, days, jobs, rank): m.add(root, out, page, today)
     for path, text in out.items():
         for to, t in ((path, text), ('/kr' + path, cyrillic(text, path, {}, {'Norway': 'Norway'}))): os.makedirs(root + to, exist_ok=True); open(root + to + 'index.html', 'w', encoding='utf-8').write(t)
 

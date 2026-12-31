@@ -5,7 +5,7 @@ from PIL import Image
 import pages, roundup
 from publish import Publisher, Refused, TZ
 import social, cyr
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FULL = json.load(open(ROOT + '/_tools/config.json')); CFG = {k: v for k, v in FULL.items() if k not in ('seed', 'bot', 'auto_sections', 'auto_daily', 'change_old_posts', 'roundup')}; CFG.update(open_hour=8, close_hour=22, first_gap=90, gap=60); OLD = dict(CFG, seed={k: v for k, v in FULL['seed'].items() if k != 'update_first'}); S = os.environ['STORIES']
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FULL = json.load(open(ROOT + '/_tools/config.json')); CFG = {k: v for k, v in FULL.items() if k not in ('seed', 'bot', 'auto_sections', 'auto_daily', 'change_old_posts', 'roundup', 'rank')}; CFG.update(open_hour=8, close_hour=22, first_gap=90, gap=60); OLD = dict(CFG, seed={k: v for k, v in FULL['seed'].items() if k != 'update_first'}); S = os.environ['STORIES']
 def jpg(w=1200, h=800): b = io.BytesIO(); Image.new('RGB', (w, h), '#456').save(b, 'JPEG'); return b.getvalue()
 class Fake:
     def __init__(s): s.t = D.datetime(2026, 12, 28, 10, 0, tzinfo=TZ); s.pulls = []; s.sent = []; s.pushes = []; s.photo = jpg(); s.page = True; s.tg = 'ok'; s.files = {}; s.push_fails = False
@@ -215,6 +215,25 @@ class Buttons(T):
         for m in (prayer, days): s.assertTrue(m.update(r, None, now)); s.assertFalse(m.update(r, None, now)); s.assertTrue(m.update(r, None, now + D.timedelta(days=1)))
         s.assertEqual([sum(v in ('', 'x') for v in days.off(w).values()) for w in (5, 6)], [248, 296])      # 252 and 304 working days without the decree
         for t in (D.date(2026, 12, 30), D.date(2027, 12, 31), D.date(2028, 2, 1)): days.body(t)
+    def test_w_rank(s):
+        import rank, pages, tempfile, urllib.error; r = tempfile.mkdtemp(); now = D.datetime(2026, 12, 31, 7, tzinfo=rank.TZ); H = D.timedelta(hours=1); keep = rank.LIST; rank.LIST = r + '/list.json'; s.addCleanup(setattr, rank, 'LIST', keep)
+        chan = {'a': (60, 1, lambda i: 1000 + i), 'b': (12, 30, lambda i: 90000 if i == 11 else 50), 'few': (3, 30, lambda i: 70)}; gone = set()
+        put = lambda *u: open(rank.LIST, 'w').write(json.dumps([{'u': x, 'c': 'news', 'd': {'kr': 'Ҳ', 'lt': 'H'}, **({'nopic': 1} if x == 'b' else {})} for x in u]))
+        def get(u):
+            if 'x.jpg' in u:
+                from PIL import Image; import io; o = io.BytesIO(); Image.new('RGB', (320, 320), (200, 30, 30)).save(o, 'JPEG'); return o.getvalue()
+            name = u.split('?')[0].split('/')[-1]; n, gap, v = chan[name]
+            if name in gone: raise urllib.error.HTTPError(u, 404, 'x', {}, None)
+            if '/s/' not in u: return f'<img class="tgme_page_photo_image" src="https://cdn4.telesco.pe/file/x.jpg"><div class="tgme_page_title" dir="auto"><span>{name} &amp; <b>Қ</b></span></div><div class="tgme_page_extra">1 774 subscribers</div>'.encode()
+            top = int(u.split('=')[1]) - 1 if '=' in u else n
+            return ''.join(f'<div class="tgme_widget_message_wrap js"><div data-post="{name}/{i}"><time datetime="2020-01-01T00:00:00+00:00">2:05</time>' + (f'<span class="tgme_widget_message_views">{v(i)}</span>' if i != 57 else '') + f'<a><time datetime="{(now - (n - i) * gap * H - H / 2).isoformat()}" class="time">10:00</time></a></div></div>' for i in range(max(1, top - 19), top + 1)).encode()
+        put('a', 'b', 'few'); s.assertEqual([rank.num(x) for x in ('31.7K', '1.2M', '100 774', 'x')], [31700, 1200000, 100774, None]); read = lambda: json.load(open(r + rank.FILE))
+        s.assertTrue(rank.update(r, get, now, 0)); X = read()['channels']; s.assertEqual([x['u'] for x in X], ['a', 'b']); s.assertEqual(X[0]['posts'], list(range(1027, 1037))); s.assertEqual((X[0]['t'], X[0]['subs'], X[1]['views']), ('a & Қ', 1774, 50))      # a post younger than a day is not counted, one boosted post changes nothing
+        s.assertTrue(os.path.exists(r + rank.PIC + 'a.jpg')); s.assertFalse(os.path.exists(r + rank.PIC + 'b.jpg')); s.assertFalse(rank.update(r, get, now + 5 * H, 0)); s.assertFalse(rank.update(r, get, now + 18 * H, 0))
+        gone.add('b'); s.assertTrue(rank.update(r, get, now + 24 * H, 0)); X = read()['channels']; s.assertEqual((X[0]['was'], X[1]['u'], X[1]['views']), (1, 'b', 50)); gone.update('a', 'few'); gone.update({'few'}); s.assertFalse(rank.update(r, get, now + 48 * H, 0)); s.assertEqual(len(read()['channels']), 2); s.assertFalse(rank.update(r, get, now + 48.5 * H, 0))
+        gone.clear(); put('a', 'b'); s.assertTrue(rank.update(r, get, now + 50 * H, 0)); b = rank.body(r, read()); s.assertIn('"img":"/img/tg/a.jpg"', b); s.assertIn('"img":null', b); s.assertNotIn('/*DATA*/', b); s.assertEqual(b.count('<h1'), 1)
+        out = {}; rank.add(r, out, pages.page, '2026-12-31'); k = pages.cyrillic(out['/reyting/'], '/reyting/', {}, {}); s.assertIn('"t":"a & Қ"', k); s.assertIn('Қарақалпақ телеграм каналлары рейтинги', k); s.assertIn('/img/tg/a.jpg', k)
+        for c in json.load(open(keep, encoding='utf-8')): s.assertRegex(c['u'], r'^[A-Za-z]\w{3,31}$'); s.assertTrue(c['d']['kr'] and c['d']['lt'] and c['c'])
     def test_w_jobs(s):
         import jobs, pages, tempfile; r = tempfile.mkdtemp(); now = D.datetime(2026, 12, 30, 9, tzinfo=jobs.TZ)
         one = lambda n, day, text: f'<div class="tgme_widget_message_wrap x"><div data-post="qqjumis/{n}"><div class="tgme_widget_message_text js" dir="auto">{text}</div><time datetime="2026-{day}T10:00:00+00:00"></time></div></div>'
