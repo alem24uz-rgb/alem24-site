@@ -2875,9 +2875,11 @@
    "tries": 0
   },
   "san-42": {
+   "cyr": true,
+   "message": 169,
    "proof": "2027-01-01T00:35:05+05:00",
    "since": "2027-01-01T00:35:05+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "sauran-stanciya": {
