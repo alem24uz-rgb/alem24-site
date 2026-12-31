@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 import cyr, film
-from film import FPS, H, ROOT, W, draw, dur, e, run, size
+from film import FPS, H, RADIO, ROOT, W, draw, dur, e, run, size
 import re
 HIT, SR, PH = 1.3, 48000, 1040; COLOR = {'Qaraqalpaqstan': '#ff9a4d', 'Ózbekstan': '#35c79a'}; WORLD = '#5fb0ff'; OGG = os.path.dirname(os.path.abspath(__file__)) + '/'; QUIET = 2.6; GAP = .12
 def photo(m):
@@ -88,7 +88,7 @@ def make(S, name, day, w, out, fast, late=()):
     with ThreadPoolExecutor(4) as T:
         list(T.map(lambda i: run('-i', raw[i], '-af', film.TRIM, '-ar', '48000', '-ac', '1', p(f'q{i}.wav')), range(K))); D = [dur(p(f'q{i}.wav')) for i in range(K)]; brand, end = D[n + 1], D[n + 2]; fixed = HIT + .1 + brand + .15 + .25 + .35 + end + .9 + n * GAP
         x = min(fast, max(1.06, sum(D[:n + 1]) / max(20, 176 - fixed)))      # under three minutes if it can be (a YouTube Short), but never too quick to understand
-        list(T.map(lambda i: run('-i', p(f'q{i}.wav'), '-af', f'atempo={x:.4f}', p(f'a{i}.wav')), range(n + 1))); D[:n + 1] = [dur(p(f'a{i}.wav')) for i in range(n + 1)]
+        list(T.map(lambda i: run('-i', p(f'q{i}.wav'), '-af', f'atempo={x:.4f},{RADIO}', '-ar', '48000', p(f'a{i}.wav')), range(n + 1))); list(T.map(lambda i: (run('-i', p(f'q{i}.wav'), '-af', RADIO, '-ar', '48000', p(f'r{i}.wav')), os.replace(p(f'r{i}.wav'), p(f'q{i}.wav'))), (n + 1, n + 2))); D[:n + 1] = [dur(p(f'a{i}.wav')) for i in range(n + 1)]
         card = HIT + .1 + brand + .1; ni = round((card + .05 + max(D[0], 1.4) + .2) * FPS); at = ni / FPS; V = [(p(f'q{n + 1}.wav'), HIT + .1), (p('a0.wav'), card + .05)]; C, jobs, old = [], [], None
         for k, m in enumerate(S, 1):
             f = round((D[k] + GAP) * FPS); home = m['section'] if m['section'] in COLOR else 'world'; C.append((at, 'soft' if film.mood(m) == 'serious' else 'hit' if home != old else 'pop')); old = home; V.append((p(f'a{k}.wav'), at + .06)); jobs.append(T.submit(scene, m, k, n, f / FPS, w)); at += f / FPS
