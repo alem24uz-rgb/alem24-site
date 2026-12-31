@@ -1202,6 +1202,10 @@
    "state": "posted",
    "tries": 0
   },
+  "qitay-avtomobil": {
+   "state": "new",
+   "tries": 0
+  },
   "qitay-bajlari": {
    "day": "2026-12-29",
    "id": "17973643119208847",
