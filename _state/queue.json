@@ -2073,9 +2073,11 @@
    "tries": 0
   },
   "tajik-bankler": {
+   "cyr": true,
+   "message": 120,
    "proof": "2026-12-31T11:31:41+05:00",
    "since": "2026-12-31T11:31:41+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "taksi-qqs": {
