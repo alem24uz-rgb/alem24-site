@@ -1562,9 +1562,11 @@
    "tries": 0
   },
   "kuba-soylesiw": {
+   "cyr": true,
+   "message": 105,
    "proof": "2026-12-31T06:32:21+05:00",
    "since": "2026-12-31T06:32:21+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "kubaga-soqqi": {
