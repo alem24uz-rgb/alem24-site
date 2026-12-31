@@ -1864,6 +1864,7 @@
   "170": "ilim-tekseriw",
   "171": "gemini-qawip",
   "172": "pauerbank-qagiyda",
+  "173": "ayyemgi-jaziwlar",
   "18": "ormuz-minalar",
   "19": "kosmos-nasosi",
   "2": "before launch",
@@ -2046,6 +2047,12 @@
    "message": 28,
    "since": "2026-12-29T07:30:33+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "ayyemgi-jaziwlar": {
+   "proof": "2026-12-31T22:25:09+05:00",
+   "since": "2026-12-31T22:25:09+05:00",
+   "state": "page",
    "tries": 0
   },
   "bajixana-tolemi": {
