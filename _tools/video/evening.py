@@ -118,7 +118,7 @@ def texts(day, S, real=False):
     """What stands under the video: Telegram with links; everything in Cyrillic."""
     import reels
     d = f'{int(day[8:])}-{MONTH[int(day[5:7]) - 1]}'; head = f'{NAME}: {d}'; T = [cyr.cyr(m['title'], cyr.names(m), m.get('cyr')) for m in S]; tail = 'https://alem24.uz/kr/'; note = '' if real else cyr.cyr(reels.NOTE)
-    tg = f'🎬 <b>{cyr.cyr(head)}</b>\n\n' + '\n\n'.join(f'{html.escape(x, quote=False)}\n👉 <a href="https://alem24.uz/kr/{m["slug"]}/">Оқыў</a>' for m, x in zip(S, T)) + '\n\n@alem24_uz'
+    tg = f'🎬 <b>{cyr.cyr(head)}</b>\n\n' + '\n\n'.join(f'{html.escape(x, quote=False)}\n👉 <a href="https://alem24.uz/kr/{m["slug"]}/">Оқыў</a>' for m, x in zip(S, T)) + '\n\nЖазылың: @alem24_uz'
     long = f'{cyr.cyr(head)}\n\n' + '\n'.join('• ' + x for x in T) + '\n\n{}\n\n' + note + '\n\n#қарақалпақша #жаңалықлар #alem24'; th = cyr.cyr(head) + '\n'
     for x in T:
         if len(th) + len(x) + 3 + len(note) + len(tail) + 6 <= 490: th += '\n• ' + x
