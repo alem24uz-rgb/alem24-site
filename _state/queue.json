@@ -499,6 +499,11 @@
    "state": "posted",
    "tries": 0
   },
+  "kaliforniya-dawil": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "karlsen-blic": {
    "day": "2026-12-31",
    "id": "1617632244756449_122104641393598358",
