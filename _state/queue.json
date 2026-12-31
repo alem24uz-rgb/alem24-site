@@ -2086,6 +2086,11 @@
    "state": "posted",
    "tries": 0
   },
+  "bayram-xizmetleri": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "beruniy-suw": {
    "day": "2026-12-30",
    "id": "17982073395179291",
