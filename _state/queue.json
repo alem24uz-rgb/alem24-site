@@ -1227,6 +1227,7 @@
   "120": "bank-qosimshalari",
   "121": "ellikqala-mektep",
   "122": "aral-qori",
+  "123": "dari-rekord",
   "13": "no story",
   "14": "kuba-aqsh-qatnas",
   "15": "kubaga-soqqi",
@@ -1471,6 +1472,12 @@
    "message": 73,
    "since": "2026-12-30T12:14:09+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "dari-rekord": {
+   "proof": "2026-12-31T09:20:32+05:00",
+   "since": "2026-12-31T09:20:32+05:00",
+   "state": "page",
    "tries": 0
   },
   "dollar-kursi": {
