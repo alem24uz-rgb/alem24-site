@@ -1200,7 +1200,7 @@
   }
  },
  "key_day": "2026-12-31",
- "last_post": "2026-12-31T09:04+05:00",
+ "last_post": "2026-12-31T09:21+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -1478,7 +1478,7 @@
   "dari-rekord": {
    "proof": "2026-12-31T09:20:32+05:00",
    "since": "2026-12-31T09:20:32+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "dollar-kursi": {
