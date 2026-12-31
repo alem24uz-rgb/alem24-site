@@ -2758,9 +2758,11 @@
    "tries": 0
   },
   "qitay-avto-qiziq": {
+   "cyr": true,
+   "message": 165,
    "proof": "2026-12-31T22:45:48+05:00",
    "since": "2026-12-31T22:45:48+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "qitay-avtomobil": {
