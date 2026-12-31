@@ -1420,6 +1420,7 @@
   "135": "kaliforniya-dawil",
   "136": "mis-baji",
   "137": "ozin-bant-saliq",
+  "138": "kegeyli-eshki",
   "14": "kuba-aqsh-qatnas",
   "15": "kubaga-soqqi",
   "16": "no story",
@@ -1868,6 +1869,12 @@
    "message": 10,
    "since": "2026-12-28T20:54:28+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "kegeyli-eshki": {
+   "proof": "2026-12-31T15:02:16+05:00",
+   "since": "2026-12-31T15:02:16+05:00",
+   "state": "page",
    "tries": 0
   },
   "kiev-raketa": {
