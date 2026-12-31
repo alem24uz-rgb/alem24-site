@@ -6,9 +6,9 @@ on:      # by hand: the last part once more, with the script and the voices of a
         description: The number of the earlier run
         required: true
       how:
-        description: only-me sends it only to Alimbek. post puts it out at 21:00
+        description: only-me sends it only to Alimbek. post puts it out at 21:00. text only writes the text under today's video once more
         type: choice
-        options: [only-me, post]
+        options: [only-me, post, text]
         default: only-me
       voice:
         description: his takes his recording. computer reads every line with the computer voice
@@ -43,13 +43,18 @@ jobs:
           merge-multiple: true
           run-id: ${{ inputs.run }}
           github-token: ${{ github.token }}
-      - if: inputs.voice == 'his'
+      - if: inputs.voice == 'his' && env.HOW != 'text'
         run: python _tools/video/evening.py his work "$HOW"      # his own voice message, if he sends one
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - run: python _tools/video/evening.py make work evening.mp4
-      - if: env.HOW != 'post'
+      - if: env.HOW == 'text'
+        run: python _tools/video/evening.py text work -
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - if: env.HOW != 'text'
+        run: python _tools/video/evening.py make work evening.mp4
+      - if: env.HOW == 'only-me'
         run: python _tools/video/evening.py show work evening.mp4
       - if: env.HOW == 'post'
         run: |
