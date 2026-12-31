@@ -1,6 +1,6 @@
 """The page /reyting/ (Alimbek, 31 Dec 2026): Karakalpak Telegram channels by how many people read a usual post. Once a day the numbers are read from the public pages t.me/NAME and t.me/s/NAME; nothing is guessed.
 The list of channels is rank-channels.json, the look is rank-page.html. A channel that can't be read keeps its last numbers for three days; if more than a third can't be read, nothing changes."""
-import datetime as D, html, io, json, os, re, statistics, time
+import datetime as D, hashlib, html, io, json, os, re, statistics, time
 from concurrent.futures import ThreadPoolExecutor
 TZ = D.timezone(D.timedelta(hours=5)); PATH = '/reyting/'; FILE = '/_state/rank.json'; PIC = '/img/tg/'; HERE = os.path.dirname(os.path.abspath(__file__)); LIST = HERE + '/rank-channels.json'; HTML = HERE + '/rank-page.html'
 NEED, LEAST, SUBS, PAGES, HOUR, LIMIT, PAUSE = 10, 5, 50, 6, 5, 420, .7      # posts counted, fewest posts, fewest subscribers, pages back, the hour of the day, seconds for one round, seconds between questions
@@ -75,16 +75,49 @@ def growth(S):
     """New subscribers since the same weekday a week ago (at most nine days ago): {channel: number}. Empty until there is a week of numbers."""
     H = S.get('history', {}); now = D.date.fromisoformat(S['updated'][:10]); old = [d for d in H if 7 <= (now - D.date.fromisoformat(d)).days <= 9]
     return {x['u']: x['subs'] - H[max(old)][x['u']][2] for x in S['channels'] if x['u'] in H[max(old)]} if old else {}
+def way(u): return f'{PATH}{u.lower()}/'
 def body(root, S):
     """The channels' names stay as their owners write them: they are data, not text of the page."""
     L = {c['u']: c for c in json.load(open(LIST, encoding='utf-8'))}; X = []; G = growth(S)
     for x in S['channels']:
         if x['u'] not in L: continue
         c = L[x['u']]; p = f'{PIC}{x["u"]}.jpg'; X.append({**{k: x[k] for k in ('u', 't', 'subs', 'views', 'posts', 'last', 'was') if k in x}, **({'up': G[x['u']]} if G.get(x['u'], 0) > 0 else {}), 'c': c['c'], 'd': c['d'], 'img': p if not c.get('nopic') and os.path.exists(root + p) else None})
-    return open(HTML, encoding='utf-8').read().replace('/*DATA*/', json.dumps({'updated': S['updated'], 'channels': X}, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'))
+    return open(HTML, encoding='utf-8').read().replace('<!--ROWS-->', ''.join(f'<li><a href="{way(x["u"])}"><bdi>{html.escape(x["t"])}</bdi></a></li>' for x in X)).replace('/*DATA*/', json.dumps({'updated': S['updated'], 'channels': X}, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'))
 def add(root, out, page, today):
     f = root + FILE
-    if os.path.exists(f): out[PATH] = page(PATH, 'Qaraqalpaq telegram kanalları reytingi | ÁLEM 24', 'Qaraqalpaq tilindegi telegram kanalları: qaysısı eń kóp oqıladı? Qaralıw, jazılıwshılar hám hár kanaldıń sońǵı postları, hár kúni jańalanadı.', body(root, json.load(open(f, encoding='utf-8'))), today)
+    if not os.path.exists(f): return
+    S = json.load(open(f, encoding='utf-8')); each(root, S, out, page, today); out[PATH] = page(PATH, 'Qaraqalpaq telegram kanalları reytingi | ÁLEM 24', 'Qaraqalpaq tilindegi telegram kanalları: qaysısı eń kóp oqıladı? Qaralıw, jazılıwshılar hám hár kanaldıń sońǵı postları, hár kúni jańalanadı.', body(root, S), today)
+
+# A page for every channel (Alimbek, 31 Dec 2026): its own address, numbers and description, so that Google finds it by the channel's name. The look and the script are cut out of rank-page.html, so both pages stay alike.
+CATS = {'news': 'Jańalıq', 'law': 'Huqıq', 'gov': 'Rásmiy', 'area': 'Rayonlar', 'faith': 'Din', 'sport': 'Sport', 'art': 'Mádeniyat', 'jobs': 'Jumıs', 'edu': 'Bilimlendiriw', 'health': 'Densawlıq', 'fun': 'Yumor', 'ads': 'Daǵaza'}
+MONTHS = 'yanvar fevral mart aprel may iyun iyul avgust sentyabr oktyabr noyabr dekabr'.split()
+def short(n): return str(n) if n < 1000 else (f'{n / 1000:.1f}'.replace('.0', '') if n < 1e4 else str(round(n / 1000))).replace('.', ',') + 'K'
+def face(root, x, c):
+    p = f'{PIC}{x["u"]}.jpg'; a = re.search(r'[^\W_]', x['t']); have = not c.get('nopic') and os.path.exists(root + p)
+    return '<span class="av" aria-hidden="true">' + (f'<img src="{p}" alt="">' if have else f'<bdi>{html.escape(a[0].upper()) if a else "?"}</bdi>') + '</span>', p if have else None
+def each(root, S, out, page, today):
+    """One page for every channel of the ranking. A channel that left it keeps its address, with a line that says so."""
+    H = open(HTML, encoding='utf-8').read(); css = re.search(r'<style>.*?</style>', H, re.S)[0]; dlg = re.search(r'<dialog.*?</dialog>', H, re.S)[0]; js = '\n'.join(re.findall(r'/\*SHARED\*/(.*?)/\*END\*/', H, re.S)); e = html.escape
+    v = hashlib.sha256((css + js).encode()).hexdigest()[:8]; os.makedirs(root + PATH, exist_ok=True)
+    for name, t in (('rank.css', css[7:-8]), ('rank.js', '{\n' + js + "\nt=T[L];$('mine').onclick=()=>card(D.channels[0].u);stat(D.channels[0].u);\n}")):
+        if not os.path.exists(root + PATH + name) or open(root + PATH + name, encoding='utf-8').read() != t: open(root + PATH + name, 'w', encoding='utf-8').write(t)
+    look = f'<link rel="stylesheet" href="/reyting/rank.css?{v}">'; L = {c['u']: c for c in json.load(open(LIST, encoding='utf-8'))}; X = [x for x in S['channels'] if x['u'] in L]; at = D.datetime.fromisoformat(S['updated']); day = lambda d: f'{int(d[8:10])}-{MONTHS[int(d[5:7]) - 1]}'
+    for i, x in enumerate(X, 1):
+        c = L[x['u']]; same = [(n, y) for n, y in enumerate(X, 1) if L[y['u']]['c'] == c['c']]; cr = [y['u'] for _, y in same].index(x['u']) + 1; cat = CATS[c['c']]; pic, img = face(root, x, c); mx = max(x['posts']) or 1; n = e(x['t']); u = x['u']; near = [q for q in same if q[1] is not x]; near = near[max(0, min(cr - 4, len(near) - 5)):][:5]
+        data = {'updated': S['updated'], 'channels': [{**{k: x[k] for k in ('u', 't', 'subs', 'views')}, 'c': c['c'], 'img': img, 'vr': i, 'cr': cr}]}
+        b = f'''<main id="main" class="rk rc"><section class="hero"><div class="w"><a class="back" href="{PATH}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>Kanallar reytingi</a>
+<div class="who"><div><div class="id">{pic}<div><h1><bdi>{n}</bdi></h1><p class="at"><bdi>@{u}</bdi>, telegram kanal</p></div></div><p class="ds">{e(c['d']['lt'])}</p></div>
+<div><p class="pl"><b{' class="one"' if i == 1 else ''}>{i}<small>-orın</small></b><span>«{cat}» bóliminde {cr}-orın</span></p></div></div>
+<div class="go"><a class="btn" href="https://t.me/{u}" target="_blank" rel="noopener">Kanaldı ashıw</a><button class="btn" id="mine"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M5 12v7.500h14V12"/></svg>Ornımdı bólisiw</button></div></div></section>
+<div class="w"><dl class="fx"><div><dt>Bir posttıń qaralıwı</dt><dd>{said(x['views'])}</dd></div><div><dt>Jazılıwshılar</dt><dd>{said(x['subs'])}</dd></div><div><dt>Oqılıw úlesi</dt><dd>{int(x['views'] / x['subs'] * 100 + .5)}%</dd></div><div><dt>Sońǵı post</dt><dd>{day(x['last'])}</dd></div></dl>
+<section class="bl"><h2>Sońǵı {len(x['posts'])} posttıń qaralıwı, eskisinen jańasına</h2><ul class="posts">{''.join(f'<li>{short(p)}<i style="height:{p / mx * 138:.1f}px"></i></li>' for p in x['posts'])}</ul></section>
+<section class="bl hs" id="h-{u}"></section>
+{f'''<section class="bl"><h2>«{cat}» bólimindegi basqa kanallar</h2><ul class="sib">{''.join(f'<li><a href="{way(y["u"])}"><i>{m}</i>{face(root, y, L[y["u"]])[0]}<b><bdi>{e(y["t"])}</bdi></b><span>{said(y["views"])}<small>qaralıw</small></span></a></li>' for m, y in near)}</ul></section>''' if near else ''}
+<div class="end"><a class="all" href="{PATH}">Tolıq reytingti kóriw</a><p>Sanlar kanaldıń Telegramdaǵı ashıq betinen hár kúni alınadı. Sońǵı ret: {day(S['updated'])}, {at.astimezone(TZ):%H:%M}.</p></div></div>{dlg}</main>
+<script type="application/json" id="data">{json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')}</script><script defer src="/reyting/rank.js?{v}"></script>'''
+        out[way(u)] = page(way(u), f'{x["t"]}: telegram kanal reytingi hám statistikası | ÁLEM 24', f'{x["t"]} (@{u}) telegram kanalı: qaraqalpaq kanalları arasında {i}-orın, {said(x["subs"])} jazılıwshı, bir postı ádette {said(x["views"])} ret qaraladı. {c["d"]["lt"]}', b, today, extra=look)
+    for d in sorted(os.listdir(root + PATH)):
+        if os.path.isdir(root + PATH + d) and f'{PATH}{d}/' not in out: out[f'{PATH}{d}/'] = page(f'{PATH}{d}/', f'{d}: telegram kanal reytingi | ÁLEM 24', 'Bul kanal házir qaraqalpaq telegram kanalları reytinginde joq.', f'<main id="main" class="rk rc"><section class="hero"><div class="w"><h1><bdi>@{d}</bdi></h1><p>Bul kanal házir reytingte joq.</p><p class="go"><a class="btn" href="{PATH}">Tolıq reytingti kóriw</a></p></div></section></main>', today, extra=look + '<meta name="robots" content="noindex">')
 
 # The box on the front page and the link in the top menu (Alimbek, 31 Dec 2026: "not very visible in our website").
 HOMECSS = """<style>.t5{background:var(--mast);color:#fff;margin-top:34px;padding:26px 28px 24px}.t5>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}.t5 h2{font-size:26px;line-height:1.12}.t5>div a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:#fff;color:#0b2f66;font-weight:700;font-size:16px}.t5>div a:hover{text-decoration:underline;text-underline-offset:.2em}.t5 ol{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;margin-top:20px}.t5 li a{display:flex;flex-direction:column;gap:12px;height:100%}.t5 .tt{display:flex;align-items:center;gap:14px}.t5 li i{font:800 46px/1 "Libre Franklin",Arial,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.t5 li:first-child i{color:#ff9d52}.t5 .pc{flex:none;width:64px;height:64px;border-radius:50%;border:2px solid #fff;background:#fff;color:#0b2f66;display:grid;place-items:center;font-weight:800;font-size:26px;overflow:hidden}.t5 .pc img{display:block;width:100%;height:100%;object-fit:cover}.t5 .md{display:flex;flex-direction:column;justify-content:space-between;gap:12px;flex:1;min-width:0}.t5 b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;line-height:1.28;font-weight:600;overflow-wrap:anywhere}.t5 li a:hover b{text-decoration:underline;text-underline-offset:.15em}.t5 s{display:block;height:6px;background:#ffffff26}.t5 s u{display:block;height:100%;background:#8db4f2}.t5 li:first-child s u{background:#f97316}.t5 small{font-size:15px;line-height:1.25;color:#c3d2ec}.t5 small span{font-weight:800;font-size:19px;color:#fff}@media(max-width:900px){.t5{margin:26px calc(-1*max(16px,2.5vw)) 0;padding:24px max(16px,2.5vw) 10px}.t5 h2{font-size:24px}.t5 ol{display:block;margin-top:10px}.t5 li{border-top:1px solid #4a689a}.t5 li a{flex-direction:row;align-items:center;padding:14px 0}.t5 .tt{gap:10px}.t5 li i{font-size:28px;width:24px}.t5 .pc{width:48px;height:48px;font-size:20px}.t5 .md{gap:9px}.t5 small{flex:none;text-align:right;font-size:14px}.t5 small span{display:block;font-size:18px}}</style>"""
@@ -96,7 +129,7 @@ def home(root):
     if len(X) < 5: return ''
     def one(i, x):
         p = f'{PIC}{x["u"]}.jpg'; pic = f'<img src="{p}" alt="" width="64" height="64" loading="lazy">' if not L[x['u']].get('nopic') and os.path.exists(root + p) else f'<bdi>{e(re.search(r"[^\W_]", x["t"] + "?")[0].upper()) if re.search(r"[^\W_]", x["t"]) else "?"}</bdi>'
-        return f'<li><a href="/reyting/#{x["u"]}"><span class="tt"><i>{i}</i><span class="pc" aria-hidden="true">{pic}</span></span><span class="md"><b><bdi>{e(x["t"])}</bdi></b><s aria-hidden="true"><u style="width:{x["views"] / X[0]["views"] * 100:.1f}%"></u></s></span><small><span>{said(x["views"])}</span> qaralıw</small></a></li>'
+        return f'<li><a href="{way(x["u"])}"><span class="tt"><i>{i}</i><span class="pc" aria-hidden="true">{pic}</span></span><span class="md"><b><bdi>{e(x["t"])}</bdi></b><s aria-hidden="true"><u style="width:{x["views"] / X[0]["views"] * 100:.1f}%"></u></s></span><small><span>{said(x["views"])}</span> qaralıw</small></a></li>'
     return HOMECSS + '<section class="t5"><div><h2>Eń kóp oqılatuǵın kanallar</h2><a href="/reyting/">Tolıq reyting</a></div><ol>' + ''.join(one(i + 1, x) for i, x in enumerate(X)) + '</ol></section>'
 NAVCSS = '<style>.rkl a{gap:7px}.rkl svg{width:18px;height:18px;fill:none;stroke:#ff9d52;stroke-width:2.4;stroke-linejoin:round;flex:none}.mast nav{max-width:100%}@media(min-width:641px){.mast nav ul{overflow-x:auto;scrollbar-width:none;gap:clamp(14px,calc(14px + (100vw - 1200px)*.045),23px)}}@media(max-width:640px){.mast .rkl{order:-1}}</style>'
 def link(path): return f'<li class="rkl"><a href="{PATH}"{" aria-current=page" if path == PATH else ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20V5h6v15M9 11H3.500v9h17v-6H15"/></svg>Reyting</a></li>'

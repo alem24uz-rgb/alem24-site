@@ -45,8 +45,9 @@ def cyrillic(t, path, keep, own):
         q = dict(U.parse_qsl(html.unescape(m[1]))); q['url'] = q['url'].replace(SITE + '/', SITE + '/kr/'); return 'href="' + e('https://t.me/share/url?url=' + U.quote(q['url'], safe='') + '&text=' + U.quote(cyr.cyr(q['text'], keep, own))) + '"'
     def whats(m): return 'href="https://wa.me/?text=' + U.quote(cyr.cyr(U.unquote(m[1]).replace(SITE + '/', SITE + '/kr/'), keep, own), safe='') + '"'
     a, b = t.split('<p class="abc">', 1); b = b.split('</p>', 1)[1]
+    if path.startswith(rank.PATH): keep = {*keep, *(html.unescape(x) for x in re.findall(r'<bdi>(.*?)</bdi>', b) if len(x) > 2)}      # channels keep their own names, in the title of the page too
     a, b = (cyr.page(x, keep, own) for x in (a, b)); t = a + switch(path, True) + b
-    t = re.sub(r'href="https://t\.me/share/url\?([^"]*)"', share, t); t = re.sub(r'href="https://wa\.me/\?text=([^"]*)"', whats, t); t = re.sub(r'(href|action)="/(?!img/|fonts|style\.css|icon[-.]|favicon|app\.webmanifest|kr/)', r'\1="/kr/', t)
+    t = re.sub(r'href="https://t\.me/share/url\?([^"]*)"', share, t); t = re.sub(r'href="https://wa\.me/\?text=([^"]*)"', whats, t); t = re.sub(r'(href|action)="/(?!img/|fonts|style\.css|icon[-.]|favicon|app\.webmanifest|reyting/rank\.|kr/)', r'\1="/kr/', t)
     t = t.replace(f'<a href="/kr{path}" lang="kaa-Latn"', f'<a href="{path}" lang="kaa-Latn"')
     t = t.replace(f'rel="canonical" href="{SITE}/', f'rel="canonical" href="{SITE}/kr/').replace(f'property="og:url" content="{SITE}/', f'property="og:url" content="{SITE}/kr/').replace('<html lang="kaa-Latn">', '<html lang="kaa-Cyrl">')
     return re.sub(r'(/img/(?:[a-z0-9-]+-card|alem24))\.jpg', r'\1-kr.jpg', t)
@@ -207,6 +208,7 @@ def fresh_weather(root, today):
     """Every hour only the weather page is written again, not the whole site."""
     out = {}
     for m in (weather, money, prayer, days, jobs, rank): m.add(root, out, page, today)
+    out = {p: t for p, t in out.items() if not re.match('/reyting/.', p)}      # the channels' own pages change once a day, with the whole site
     for path, text in out.items():
         for to, t in ((path, text), ('/kr' + path, cyrillic(text, path, {}, {'Norway': 'Norway'}))): os.makedirs(root + to, exist_ok=True); open(root + to + 'index.html', 'w', encoding='utf-8').write(t)
 

@@ -133,7 +133,43 @@
 
 @media(prefers-reduced-motion:no-preference){
 .rk .g i{transition:width .35s ease-out}
-}</style>
+}
+.rk .rows a{display:block;padding:12px 0;font:600 17px/1.3 var(--head);border-bottom:1px solid var(--line)}
+/* the page of one channel */
+.rc .hero{padding-block:22px 34px}.rc .hero>.w{display:block}
+.rc .back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:600 16px/1.2 var(--head);color:#fff}
+.rc .back:hover,.rc .sib a:hover b,.rc .all:hover{text-decoration:underline;text-underline-offset:.2em}
+.rc .who{display:grid;gap:26px;margin-top:14px}
+.rc .id{display:flex;gap:16px;align-items:center}.rc .id div{flex:1;min-width:0}
+.rc .id .av{width:clamp(76px,10vw,120px);height:clamp(76px,10vw,120px);font-size:40px;background:#fff;color:#0c2f66;border:3px solid #fff}
+.rc h1{font-size:clamp(25px,3.6vw,42px);line-height:1.1;overflow-wrap:anywhere}
+.rc .hero .at{font:600 16px/1.35 var(--head);margin-top:8px;color:var(--bandsoft)}
+.rc .hero .ds{margin:18px 0 0;color:#fff;max-width:52ch}
+.rc .pl{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
+.rc .pl b{color:#fff;font:800 clamp(76px,11vw,124px)/.86 var(--head);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.rc .pl b small{font-size:.3em;letter-spacing:-.01em;margin-left:.08em}
+.rc .pl b.one{color:#ff9d52}
+.rc .pl span{background:var(--hotbar);color:#1c0d02;font:800 17px/1.25 var(--head);padding:10px 18px;border-radius:24px}
+.rc .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.rc .go .btn{white-space:nowrap;background:#fff;border-color:#fff;color:#0c2f66;gap:8px;min-height:48px}
+.rc .go .btn+.btn{background:transparent;color:#fff}
+.rc .fx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:0;padding:0;margin:0}
+.rc .fx div{padding:20px 0 18px;border-bottom:1px solid var(--line)}
+.rc .fx dt{font:400 15px/1.3 var(--head);color:var(--soft)}
+.rc .fx dd{font:800 clamp(24px,3vw,34px)/1.1 var(--head);letter-spacing:-.02em;margin-top:6px;white-space:nowrap}
+.rc .bl{padding-top:38px}.rc .bl h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:18px}
+.rc .hs h3{font:800 clamp(22px,2.4vw,28px)/1.12 var(--head);margin-bottom:18px}
+.rc .posts{height:170px}
+.rc .sib a{display:grid;grid-template-columns:34px 44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.rc .sib .av{width:44px;height:44px}
+.rc .sib i{font:800 21px/1 var(--head);color:var(--blue);font-variant-numeric:tabular-nums}
+.rc .sib b{font:600 16px/1.28 var(--head);overflow-wrap:anywhere}
+.rc .sib span:last-child{font:800 18px/1.1 var(--head);white-space:nowrap;text-align:right}
+.rc .sib small{display:block;font:400 13px/1.3 var(--head);color:var(--soft)}
+.rc .all{display:inline-flex;align-items:center;min-height:48px;font:600 16px/1.2 var(--head);color:var(--blue)}
+.rc .end{padding-block:26px 48px}.rc .end p{color:var(--soft);font-size:16px;max-width:68ch}
+@media(min-width:760px){.rc .who{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:48px;align-items:center}.rc .fx{grid-template-columns:repeat(4,minmax(0,1fr))}.rc .id{gap:24px}.rc .id+.ds{margin-top:18px}.rc .two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 56px}}
+</style>
 <main id="main" class="rk">
 <section class="hero"><div class="w">
   <div><h1 data-t="h1">Qaraqalpaq telegram kanalları reytingi</h1>
@@ -149,7 +185,7 @@
     <div class="cats" id="cats" role="group" aria-label="Bólimler" data-a="topics"></div>
     <p class="hint" id="hint" aria-live="polite"></p>
   </div>
-  <ol id="list"></ol>
+  <ol id="list" class="rows"><!--ROWS--></ol>
   <p class="nn" id="none" data-t="none" hidden>Bunday kanal tabılmadı.</p>
 </section>
 <section class="add"><div class="w">
@@ -165,12 +201,13 @@
 <script type="application/json" id="data">/*DATA*/</script>
 <script>
 {
+/*SHARED*/
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const T={
 kr:{h1:'Қарақалпақ телеграм каналлары рейтинги',intro:'Қайсы канал ең көп оқылады? Каналлар бир посттың әдетте неше рет қаралатуғыны бойынша дизилген.',when:'{n} канал. Санлар оқылған ўақыт: {d}',find:'Канал излеў',order:'Тәртип',topics:'Бөлимлер',s_views:'Қаралыў',s_subs:'Жазылыўшы',s_ratio:'Оқылыў үлеси',none:'Бундай канал табылмады.',
 h_views:'Каналдың бир посты әдетте неше рет қаралады.',h_subs:'Каналға неше адам жазылған.',h_ratio:'Бир посттың қаралыўы жазылыўшылар санының неше проценти. 100 проценттен көп болса, постты канал сыртындағы адамлар да оқыған.',
 u_views:'қаралыў',u_subs:'жазылыўшы',u_ratio:'оқылыў үлеси',k:'мың',
-last:'Соңғы {n} посттың қаралыўы, ескисинен жаңасына',lastpost:'Соңғы пост',open:'Каналды ашыў',card:'Орын карточкасы',share:'Орнымды бөлисиў',whole:'улыўма дизимде {r}-орын',stat:'Күнлик статистика',nostat:'Күнлик санлар енди жыйналып атыр. График ертеңнен баслап көринеди.',send:'Сүўретти бөлисиў',among:'Қарақалпақ телеграм каналлары арасында',incat:'«{c}» бөлиминде {r}-орын',rise:'Тез өсип атырған каналлар',risep:'Соңғы 7 күнде жазылыўшылары ең тез көбейген каналлар.',place:'-орын',hold2:'Сүўретти каналыңызда бөлисиң.',
+last:'Соңғы {n} посттың қаралыўы, ескисинен жаңасына',lastpost:'Соңғы пост',open:'Каналды ашыў',card:'Орын карточкасы',share:'Орнымды бөлисиў',whole:'улыўма дизимде {r}-орын',stat:'Күнлик статистика',full:'Толық статистика',nostat:'Күнлик санлар енди жыйналып атыр. График ертеңнен баслап көринеди.',send:'Сүўретти бөлисиў',among:'Қарақалпақ телеграм каналлары арасында',incat:'«{c}» бөлиминде {r}-орын',rise:'Тез өсип атырған каналлар',risep:'Соңғы 7 күнде жазылыўшылары ең тез көбейген каналлар.',place:'-орын',hold2:'Сүўретти каналыңызда бөлисиң.',
 hold:'Сүўретти басып турып сақлаң ҳәм каналыңызда бөлисиң.',tg:'Телеграмда бөлисиў',save:'Сүўретти сақлаў',close:'Жабыў',sh:'{t}: қарақалпақ телеграм каналлары рейтингинде {r}-орын',perpost:'қаралыў әдеттеги бир постта',
 add:'Каналыңыз бул жерде жоқ па?',addp:'Канал қарақалпақ тилинде ҳәм ашық болса, атын бизге жибериң. Тексерип, рейтингке қосамыз.',addb:'Канал усыныў',how:'Қалай есаплаймыз',
 rules:['Ҳәр каналдан шыққанына кеминде бир күн болған соңғы 10 постты аламыз. Жаңа пост еле толық оқылып үлгермейди.','Олардың қаралыўын азынан көбине қарай дизип, қақ ортасындағы санды аламыз. Сонлықтан айрықша көп қаралған бир-еки пост орынды өзгертпейди.','Санлар каналлардың Телеграмдағы ашық бетлеринен алынады. Telegram үлкен санларды дөңгелеклеп көрсетеди.','Дизимде соңғы 30 күнде пост шығарған, кеминде 50 жазылыўшысы бар каналлар турады. Постлары толық ямаса бир бөлеги қарақалпақ тилинде болыўы керек.','Бул барлық қарақалпақ каналларының толық дизими емес, биз тапқан каналлар.','ÁLEM 24 каналы да усы қағыйда бойынша есапланады.'],
@@ -179,7 +216,7 @@ m:['январь','февраль','март','апрель','май','июнь'
 lt:{h1:'Qaraqalpaq telegram kanalları reytingi',intro:'Qaysı kanal eń kóp oqıladı? Kanallar bir posttıń ádette neshe ret qaralatuǵını boyınsha dizilgen.',when:'{n} kanal. Sanlar oqılǵan waqıt: {d}',find:'Kanal izlew',order:'Tártip',topics:'Bólimler',s_views:'Qaralıw',s_subs:'Jazılıwshı',s_ratio:'Oqılıw úlesi',none:'Bunday kanal tabılmadı.',
 h_views:'Kanaldıń bir postı ádette neshe ret qaraladı.',h_subs:'Kanalǵa neshe adam jazılǵan.',h_ratio:'Bir posttıń qaralıwı jazılıwshılar sanınıń neshe procenti. 100 procentten kóp bolsa, posttı kanal sırtındaǵı adamlar da oqıǵan.',
 u_views:'qaralıw',u_subs:'jazılıwshı',u_ratio:'oqılıw úlesi',k:'mıń',
-last:'Sońǵı {n} posttıń qaralıwı, eskisinen jańasına',lastpost:'Sońǵı post',open:'Kanaldı ashıw',card:'Orın kartochkası',share:'Ornımdı bólisiw',whole:'ulıwma dizimde {r}-orın',stat:'Kúnlik statistika',nostat:'Kúnlik sanlar endi jıynalıp atır. Grafik erteńnen baslap kórinedi.',send:'Súwretti bólisiw',among:'Qaraqalpaq telegram kanalları arasında',incat:'«{c}» bóliminde {r}-orın',rise:'Tez ósip atırǵan kanallar',risep:'Sońǵı 7 kúnde jazılıwshıları eń tez kóbeygen kanallar.',place:'-orın',hold2:'Súwretti kanalıńızda bólisiń.',
+last:'Sońǵı {n} posttıń qaralıwı, eskisinen jańasına',lastpost:'Sońǵı post',open:'Kanaldı ashıw',card:'Orın kartochkası',share:'Ornımdı bólisiw',whole:'ulıwma dizimde {r}-orın',stat:'Kúnlik statistika',full:'Tolıq statistika',nostat:'Kúnlik sanlar endi jıynalıp atır. Grafik erteńnen baslap kórinedi.',send:'Súwretti bólisiw',among:'Qaraqalpaq telegram kanalları arasında',incat:'«{c}» bóliminde {r}-orın',rise:'Tez ósip atırǵan kanallar',risep:'Sońǵı 7 kúnde jazılıwshıları eń tez kóbeygen kanallar.',place:'-orın',hold2:'Súwretti kanalıńızda bólisiń.',
 hold:'Súwretti basıp turıp saqlań hám kanalıńızda bólisiń.',tg:'Telegramda bólisiw',save:'Súwretti saqlaw',close:'Jabıw',sh:'{t}: qaraqalpaq telegram kanalları reytinginde {r}-orın',perpost:'qaralıw ádettegi bir postta',
 add:'Kanalıńız bul jerde joq pa?',addp:'Kanal qaraqalpaq tilinde hám ashıq bolsa, atın bizge jiberiń. Tekserip, reytingke qosamız.',addb:'Kanal usınıw',how:'Qalay esaplaymız',
 rules:['Hár kanaldan shıqqanına keminde bir kún bolǵan sońǵı 10 posttı alamız. Jańa post ele tolıq oqılıp úlgermeydi.','Olardıń qaralıwın azınan kóbine qaray dizip, qaq ortasındaǵı sandı alamız. Sonlıqtan ayrıqsha kóp qaralǵan bir-eki post orındı ózgertpeydi.','Sanlar kanallardıń Telegramdaǵı ashıq betlerinen alınadı. Telegram úlken sanlardı dóńgeleklep kórsetedi.','Dizimde sońǵı 30 kúnde post shıǵarǵan, keminde 50 jazılıwshısı bar kanallar turadı. Postları tolıq yamasa bir bólegi qaraqalpaq tilinde bolıwı kerek.','Bul barlıq qaraqalpaq kanallarınıń tolıq dizimi emes, biz tapqan kanallar.','ÁLEM 24 kanalı da usı qaǵıyda boyınsha esaplanadı.'],
@@ -197,13 +234,16 @@ const show=(c,s)=>s=='ratio'?Math.round(ratio(c)*100)+'%':num(c[s]);
 const fill=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]);
 const name=c=>esc(c.t).replace(/(қалпақ|qalpaq)(ст|st)/gi,'$1\u00AD$2');
 const av=c=>`<span class="av" aria-hidden="true">${c.img?`<img src="${esc(c.img)}" alt="">`:esc((c.t.match(/[\p{L}\p{N}]/u)||['?'])[0].toUpperCase())}</span>`;
+const my=u=>'/'+(L=='kr'?'kr/':'')+'reyting/'+u.toLowerCase()+'/';
+/*END*/
 let order=[];
 function ranks(){order=[...D.channels].sort((a,b)=>val(b,sort)-val(a,sort)||b.subs-a.subs);order.forEach((c,i)=>c.r=i+1)}
 function move(c){if(sort!='views'||!c.was||c.was==c.vr)return '';const d=c.was-c.vr;return `<i class="${d<0?'dn':''}">${d>0?'▲':'▼'}${Math.abs(d)}</i>`}
 function detail(c){const mx=Math.max(...c.posts);return `<div class="dt" id="d-${esc(c.u)}">
 <div><h3>${fill(t.last,{n:c.posts.length})}</h3><ul class="posts">${c.posts.map(p=>`<li>${kk(p)}<i style="height:${(p/mx*108).toFixed(1)}px"></i></li>`).join('')}</ul></div>
 <div style="display:grid;gap:18px;align-content:start"><p>${esc(c.d[L])}</p><dl class="facts"><div><dt>${t.u_subs}</dt><dd>${num(c.subs)}</dd></div><div><dt>${t.u_ratio}</dt><dd>${show(c,'ratio')}</dd></div><div><dt>${t.lastpost}</dt><dd>${day(c.last)}</dd></div></dl>
-<div class="acts"><a class="btn p" href="https://t.me/${encodeURIComponent(c.u)}" target="_blank" rel="noopener">${t.open}</a></div></div><div class="hs" id="h-${esc(c.u)}"></div></div>`}
+<div class="acts"><a class="btn p" href="https://t.me/${encodeURIComponent(c.u)}" target="_blank" rel="noopener">${t.open}</a><a class="btn" href="${my(c.u)}">${t.full}</a></div></div><div class="hs" id="h-${esc(c.u)}"></div></div>`}
+/*SHARED*/
 let ST;
 function line(v,days,label){
   const p=v.map((y,i)=>[Date.parse(days[i]),y,days[i]]).filter(a=>a[1]!=null);if(p.length<2)return '';
@@ -214,7 +254,8 @@ async function stat(u){
   ST=ST||fetch('/reyting/stats.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);const s=await ST,e=document.getElementById('h-'+u);if(!e||e.dataset.ok)return;e.dataset.ok=1;
   const c=s&&s.ch[u],h=c?line(c[0],s.days,t.u_subs)+line(c[1],s.days,t.u_views):'';e.innerHTML=`<h3>${t.stat}</h3>`+(h?`<div class="two2">${h}</div>`:`<p class="hint">${t.nostat}</p>`);
 }
-$('list').onpointermove=$('list').onpointerdown=e=>{const b=e.target.closest('.pl2');if(!b)return;const r=b.getBoundingClientRect(),q=(e.clientX-r.left)/r.width*100,p=JSON.parse(b.parentNode.dataset.p),n=p.reduce((a,o)=>Math.abs(o[0]-q)<Math.abs(a[0]-q)?o:a),d=b.querySelector('.dot'),i=b.querySelector('.tipp');d.style.left=n[0]+'%';d.style.top=n[1]+'%';i.hidden=false;i.textContent=n[2]+': '+n[3];i.style.left=Math.min(78,Math.max(22,n[0]))+'%'};
+document.onpointermove=document.onpointerdown=e=>{const b=e.target.closest?.('.pl2');if(!b)return;const r=b.getBoundingClientRect(),q=(e.clientX-r.left)/r.width*100,p=JSON.parse(b.parentNode.dataset.p),n=p.reduce((a,o)=>Math.abs(o[0]-q)<Math.abs(a[0]-q)?o:a),d=b.querySelector('.dot'),i=b.querySelector('.tipp');d.style.left=n[0]+'%';d.style.top=n[1]+'%';i.hidden=false;i.textContent=n[2]+': '+n[3];i.style.left=Math.min(78,Math.max(22,n[0]))+'%'};
+/*END*/
 function list(){
   const q=$('rq').value.trim().toLowerCase().replace(/^@/,''), pool=order.filter(c=>cat=='all'||c.c==cat),top=val(pool[0]||order[0],sort);pool.forEach((c,i)=>c.nr=i+1);
   const items=pool.filter(c=>(!q||[c.t,c.u,c.d.kr,c.d.lt].join(' ').toLowerCase().includes(q)));
@@ -236,11 +277,12 @@ function draw(){
   ranks();pod();rise();cats();list();
 }
 function go(u){const c=D.channels.find(c=>c.u.toLowerCase()==u.toLowerCase());if(!c)return;open=c.u;cat='all';$('rq').value='';cats();list();const e=document.getElementById(c.u);e.scrollIntoView?.({block:'start'});e.querySelector('button').focus({preventScroll:true})}
+/*SHARED*/
 function wrap(x,s,w,max){const out=[];let line='';for(const p of s.split(/\s+/)){const n=line?line+' '+p:p;if(x.measureText(n).width>w&&line){out.push(line);line=p}else line=n}out.push(line);if(out.length>max){out.length=max;out[max-1]+='…'}return out}
 async function card(u){
   const c=D.channels.find(c=>c.u==u),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),F='"Libre Franklin",Arial,sans-serif',M=W/2,first=c.vr==1;
   try{await Promise.all(['800 60px '+F,'600 40px '+F].map(f=>document.fonts.load(f,'Қ3Á')))}catch{}
-  const same=D.channels.filter(o=>o.c==c.c).sort((a,b)=>a.vr-b.vr),cr=same.indexOf(c)+1,place=fill(t.incat,{c:t.cats[c.c],r:cr});
+  const same=D.channels.filter(o=>o.c==c.c).sort((a,b)=>a.vr-b.vr),cr=c.cr||same.indexOf(c)+1,place=fill(t.incat,{c:t.cats[c.c],r:cr});
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#124091');g.addColorStop(.55,'#0b2f66');g.addColorStop(1,'#061a3b');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.fillStyle='rgba(255,255,255,.055)';[210,330,480,660,880,1130].forEach((h,i)=>x.fillRect(i*180+10,H-h,160,h));
   const text=(s,y,size,weight,color,max)=>{x.font=weight+' '+size+'px '+F;x.fillStyle=color;x.fillText(s,M,y,max||936)};
@@ -258,17 +300,20 @@ async function card(u){
   text(num(c.views)+NB+t.u_views+'   ·   '+num(c.subs)+NB+t.u_subs,1234,36,600,'#fff');
   text('alem24.uz/reyting',1302,40,800,'#ffb067');
   const url=cv.toDataURL('image/png'),line=fill(t.sh,{t:c.t,r:c.vr});$('cardimg').src=url;$('cardimg').alt=line+'. '+place;
-  $('cardnote').textContent=t.hold;$('save').href=url;$('tgshare').href='https://t.me/share/url?url='+encodeURIComponent('https://alem24.uz/'+(L=='kr'?'kr/':'')+'reyting/#'+c.u)+'&text='+encodeURIComponent(line);
+  $('cardnote').textContent=t.hold;$('save').href=url;$('tgshare').href='https://t.me/share/url?url='+encodeURIComponent('https://alem24.uz'+my(c.u))+'&text='+encodeURIComponent(line);
   $('send').hidden=true;$('dlg').showModal();$('dlg').scrollTop=0;
-  try{const f=new File([await(await fetch(url)).blob()],'alem24-reyting.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){$('send').hidden=false;$('cardnote').textContent=t.hold2;$('send').onclick=()=>navigator.share({files:[f],text:line+' https://alem24.uz/'+(L=='kr'?'kr/':'')+'reyting/'}).catch(()=>{})}}catch{}
+  try{const f=new File([await(await fetch(url)).blob()],'alem24-reyting.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){$('send').hidden=false;$('cardnote').textContent=t.hold2;$('send').onclick=()=>navigator.share({files:[f],text:line+' https://alem24.uz'+my(c.u)}).catch(()=>{})}}catch{}
 }
+/*END*/
 $('sort').onclick=e=>{const b=e.target.closest('button');if(!b)return;sort=b.dataset.s;$('sort').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));ranks();list()};
 $('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;$('cats').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));list()};
 $('rq').oninput=list;
 $('pod').onclick=$('risel').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
 $('list').onclick=e=>{const k=e.target.closest('[data-card]');if(k)return card(k.dataset.card);const b=e.target.closest('button[data-u]');if(!b)return;const u=b.dataset.u;open=open==u?null:u;list();document.getElementById(u).querySelector('button').focus({preventScroll:true})};
+/*SHARED*/
 $('close').onclick=()=>$('dlg').close();
 $('dlg').onclick=e=>{if(e.target==$('dlg'))$('dlg').close()};
+/*END*/
 const hash=()=>{const u=decodeURIComponent(location.hash.slice(1));if(u)go(u)};
 addEventListener('hashchange',hash);
 draw();hash();
