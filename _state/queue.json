@@ -1202,6 +1202,10 @@
    "state": "posted",
    "tries": 0
   },
+  "nokis-sanepid": {
+   "state": "new",
+   "tries": 0
+  },
   "nokis-yarmarka": {
    "day": "2026-12-30",
    "id": "18109584527652599",
