@@ -80,11 +80,12 @@ def his(w, how):
         if q.get('at', 0) >= j['asked'] and q['id'] != tried:
             tried = q['id']
             try:
-                g = bot('getFile', {'file_id': tried}); open('/tmp/voice.in', 'wb').write(urllib.request.urlopen(f'https://api.telegram.org/file/bot{T}/{g["file_path"]}', timeout=120).read()); os.makedirs('/tmp/hisown', exist_ok=True); bad = cutter.split('/tmp/voice.in', [L[i] for i in order], '/tmp/hisown')
+                gone = []; g = bot('getFile', {'file_id': tried}); open('/tmp/voice.in', 'wb').write(urllib.request.urlopen(f'https://api.telegram.org/file/bot{T}/{g["file_path"]}', timeout=120).read()); os.makedirs('/tmp/hisown', exist_ok=True); bad = cutter.split('/tmp/voice.in', [L[i] for i in order], '/tmp/hisown', gone=gone)
             except (Exception, SystemExit) as x: bad = f'a problem with the file ({type(x).__name__})'      # never show the address: it holds the token
             if not bad:
-                for k, i in enumerate(order): os.replace(f'/tmp/hisown/s{k}.wav', f'{w}/s{i}.wav')
-                j['his'] = True; json.dump(j, open(f, 'w')); tell('✅ Your voice is good. The video will have your real voice.'); print('his real voice'); return
+                for k, i in enumerate(order):
+                    if k not in gone: os.replace(f'/tmp/hisown/s{k}.wav', f'{w}/s{i}.wav')      # a missing line keeps the computer voice (Alimbek, 31 Dec 2026)
+                j.update(his=True, filled=len(gone)); json.dump(j, open(f, 'w')); tell('✅ Your voice is good. The video will have your real voice.' + (f' {len(gone)} lines were missing or not clear, so the computer voice reads them:\n' + '\n'.join('• ' + L[order[k]][:60] for k in gone[:20]) if gone else '')); print('his real voice'); return
             print('not used:', bad); tell(f'⚠️ I could not use this voice message: {bad}.' + (' Please read all of it once more and send it.' if time.time() < end - 120 else ' The computer voice will read it.'))
         if time.time() > end: kept(w, order, cutter) if how == 'post' else print('the copied voice'); return
         time.sleep(20)
@@ -138,7 +139,7 @@ def texts(day, S, real=False):
     clean = lambda t: re.sub(r'\n{3,}', '\n\n', t); return tg, {'instagram': long(2150, 'Толығырақ: alem24.uz'), 'facebook': long(9000, 'Толығырақ: ' + tail), 'threads': clean(f'{th}\n\n{note}\n\n{tail}')}, cyr.cyr(head), long(2200, 'Толық оқыў: ' + tail)
 def post(w, out, only_me):
     import reels, youtube
-    j = json.load(open(w + '/evening.json')); S = [film.load(s) for s in j['slugs'] + j.get('late', [])]; real = j.get('his') is True; tg, text, title, about_ = texts(j['day'], S, real); cfg = json.load(open(ROOT + '/_tools/config.json')); T = {'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'parse_mode': 'HTML'}
+    j = json.load(open(w + '/evening.json')); S = [film.load(s) for s in j['slugs'] + j.get('late', [])]; real = j.get('his') is True and not j.get('filled'); tg, text, title, about_ = texts(j['day'], S, real); cfg = json.load(open(ROOT + '/_tools/config.json')); T = {'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'parse_mode': 'HTML'}
     from show import bot, owner
     if only_me: bot('sendVideo', T | {'chat_id': owner(), 'caption': '👀 Only for you, it is not posted anywhere.\n\n' + tg}, out); print('sent to the approver'); return
     if any(m.get('status') != 'approved' for m in S) or cfg.get('live') is not True or cfg.get('evening') is not True or j['day'] != now().strftime('%Y-%m-%d'): print('The evening video is switched off, or a story was taken back'); return
