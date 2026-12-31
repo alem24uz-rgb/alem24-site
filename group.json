@@ -301,8 +301,9 @@
    "message": 237843
   },
   "ozin-bant-saliq": {
-   "state": "sending",
-   "at": "2026-12-31 15:31"
+   "state": "done",
+   "at": "2026-12-31 15:31",
+   "message": 237858
   }
  },
  "last": 1798713072
