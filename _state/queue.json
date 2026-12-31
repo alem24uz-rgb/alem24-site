@@ -1181,6 +1181,7 @@
   "12": "artemis-raketa",
   "120": "bank-qosimshalari",
   "121": "ellikqala-mektep",
+  "122": "aral-qori",
   "13": "no story",
   "14": "kuba-aqsh-qatnas",
   "15": "kubaga-soqqi",
@@ -1312,6 +1313,12 @@
    "message": 100,
    "since": "2026-12-30T21:03:25+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "aral-qori": {
+   "proof": "2026-12-31T09:02:05+05:00",
+   "since": "2026-12-31T09:02:05+05:00",
+   "state": "page",
    "tries": 0
   },
   "arqa-aral": {
