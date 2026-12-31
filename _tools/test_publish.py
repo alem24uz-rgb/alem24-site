@@ -489,5 +489,8 @@ class Instagram(T):
             s.assertEqual(k.ig_publish(k.ig_make('u', 'Sálem dúnya ek')), '7')
             with s.assertRaises(social.No): k.ig_publish(k.ig_make('u', 'Basqa'))
         finally: social.call, social.time.sleep = old, slow
+    def test_short_names(s):
+        import cyr; o = {'Jo': 'Джо', 'Jey': 'Джей', 'kor': 'корь'}
+        s.assertEqual(cyr.cyr('Joq, joqarı jol, Jo Taydi jeydi. Jeydiń korpusı', (), o), 'Жоқ, жоқары жол, Джо Тайди жейди. Джейдиң корпусы')
     def test_i_key(s): s.f.left = 60; s.assertEqual(s.go(), []); s.f.t += D.timedelta(days=1); s.f.left = 9; s.assertEqual(len(s.go()), 1); s.assertEqual(s.go(), [])
 unittest.main(verbosity=2)

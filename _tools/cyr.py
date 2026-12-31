@@ -31,7 +31,7 @@ ekshembi=екшемби ekshem=екшем eks=экс emmanuel=эммануэль
 bundibugyo=бундибугио premer=премьер gayana=гайана parrilya=паррилья mobil=мобиль kabel=кабель migel=мигель kanel=канель polsha=польша melburn=мельбурн salvador=сальвадор aviv=авив
 kultura=культура multfilm=мультфильм golf=гольф delta=дельта delfin=дельфин ansambl=ансамбль profil=профиль dizel=дизель otel=отель tonnel=тоннель kartel=картель rubl=рубль lager=лагерь
 medal=медаль modul=модуль parol=пароль asfalt=асфальт konsult=консульт rezultat=результат fakultet=факультет ultra=ультра buldozer=бульдозер bulvar=бульвар bilyard=бильярд kreml=кремль
-sevastopol=севастополь sibir=сибирь chernobil=чернобыль kalendar=календарь sekretar=секретарь spektakl=спектакль alternativ=альтернатив olga=ольга igor=игорь tatyana=татьяна
+sevastopol=севастополь sibir=сибирь chernobil=чернобыль kalendar=календарь sekretar=секретарь spektakl=спектакль alternativ=альтернатив jozef=джозеф olga=ольга igor=игорь tatyana=татьяна
 suyul=суйыл kazbek=казбек moricini=моричини sentyabir=сентябрь oktyabir=октябрь
 '''.split())
 PREFIX = sorted(WORDS, key=len, reverse=True)
@@ -66,7 +66,9 @@ def one(w, own):
     if s in own: c = own[s]
     else:
         name = lambda k: k in own and low(own[k]) == k      # a name that stays Latin (the newspaper Bild): only with its capitals and a real ending, never inside a word such as bildirdi (Alimbek saw it on 30 Dec 2026)
-        k = next((k for k in list(own) + PREFIX if s.startswith(k) and (len(k) > 3 or s == k or k in own) and (not name(k) or w.startswith(own[k]) and s[len(k):] not in ('i', 'ı') and re.fullmatch(ENDING, s[len(k):]))), '')
+        # A short name of one story (Jo = Джо) must not change other words: joq, joqarı, jol (Alimbek saw «Джоқ» on 1 Jan 2027). One or two letters: only the whole word. Three: only with a real ending, and a name only with its capital.
+        short = lambda k: len(k) > 3 or s == k and (own[k] == own[k].lower() or w[0].isupper()) or len(k) == 3 and (own[k] == own[k].lower() or w[0].isupper()) and re.fullmatch(ENDING, s[3:])
+        k = next((k for k in list(own) + PREFIX if s.startswith(k) and (len(k) > 3 or s == k or k in own and short(k)) and (not name(k) or w.startswith(own[k]) and s[len(k):] not in ('i', 'ı') and re.fullmatch(ENDING, s[len(k):]))), '')
         head, rest = own.get(k) or WORDS.get(k, ''), s[len(k):]
         if head.endswith('ь') and rest[:1] in VOWEL: head = head[:-1]
         c = head + joined(k, rest, own)
