@@ -447,6 +447,9 @@
   "facebook": {
    "state": "posted",
    "id": "2631682287322141"
+  },
+  "threads": {
+   "state": "sending"
   }
  }
 }
