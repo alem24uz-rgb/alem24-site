@@ -2972,6 +2972,11 @@
    "state": "posted",
    "tries": 0
   },
+  "biypul-dariler": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "biypul-emlew": {
    "day": "2026-12-30",
    "id": "18040308362886892",
