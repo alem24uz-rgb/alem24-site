@@ -2672,6 +2672,11 @@
    "state": "posted",
    "tries": 0
   },
+  "qitay-avtomobil": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "qitay-bajlari": {
    "day": "2026-12-29",
    "state": "uncertain",
