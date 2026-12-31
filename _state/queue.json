@@ -1844,6 +1844,7 @@
   "169": "kuba-kim-basqaradi",
   "17": "benzin-importi",
   "170": "ilim-tekseriw",
+  "171": "gemini-qawip",
   "172": "pauerbank-qagiyda",
   "18": "ormuz-minalar",
   "19": "kosmos-nasosi",
@@ -2203,6 +2204,12 @@
    "message": 57,
    "since": "2026-12-30T06:29:38+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "gemini-qawip": {
+   "proof": "2026-12-31T22:12:44+05:00",
+   "since": "2026-12-31T22:12:44+05:00",
+   "state": "page",
    "tries": 0
   },
   "greciya-ibadatxana": {
