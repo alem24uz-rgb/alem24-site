@@ -2410,9 +2410,11 @@
    "tries": 0
   },
   "kuba-kim-basqaradi": {
+   "cyr": true,
+   "message": 156,
    "proof": "2026-12-31T21:37:21+05:00",
    "since": "2026-12-31T21:37:21+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "kuba-soylesiw": {
