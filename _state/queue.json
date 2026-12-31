@@ -3613,7 +3613,8 @@
   },
   "sparc-reaktor": {
    "day": "2026-12-31",
-   "state": "sending",
+   "id": "18143217742732219",
+   "state": "posted",
    "tries": 0
   },
   "stanciya-suwitiw": {
