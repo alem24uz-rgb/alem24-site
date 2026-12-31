@@ -129,8 +129,8 @@ class Buttons(T):
         s.write(who=1, text='Raxmet', reply_to_message={**b, 'text': '✉️ A\n\n#u9 x\n\n#u77'}); s.write(who=1, text='hello'); s.write(who=1, text='x', reply_to_message={'from': {'is_bot': False}, 'text': '#u5'}); s.write(who=2, text='x', reply_to_message={**b, 'text': '#u5'}); s.go()
         s.assertEqual(s.f.carried, ['77']); s.assertEqual(len(s.f.letters), 1)
     def test_m_his_voice(s):
-        s.write(who=2, voice={'file_id': 'R'}, date=5); s.go(); s.assertNotIn('"voice"', open(s.d + '/_state/queue.json').read())
-        s.write(who=1, voice={'file_id': 'V'}, date=7); s.go(); s.assertEqual(json.load(open(s.d + '/_state/queue.json')).get('voice'), {'id': 'V', 'at': 7})
+        s.write(who=2, voice={'file_id': 'R'}, date=5); s.go(); s.assertNotIn('"recording"', open(s.d + '/_state/queue.json').read())
+        s.write(who=1, voice={'file_id': 'V'}, date=7); s.go(); s.assertEqual(json.load(open(s.d + '/_state/queue.json')).get('recording'), {'id': 'V', 'at': 7})
     def test_evening_list(s):
         sys.path[:0] = [ROOT + '/_tools/video']; import choose, evening
         t = D.datetime(2026, 12, 31, 19, 50, tzinfo=choose.TZ); m = lambda k, sec, h, title='Jańalıq', **x: {'slug': k, 'section': sec, 'title': title, 'summary': '', 'status': 'approved', 'date': (t - D.timedelta(hours=h)).strftime('%Y-%m-%d %H:%M'), **x}
