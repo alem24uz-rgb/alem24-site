@@ -3156,6 +3156,11 @@
    "state": "posted",
    "tries": 0
   },
+  "ilim-tekseriw": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "iphone-aldaw": {
    "day": "2026-12-31",
    "id": "18220740517317976",
