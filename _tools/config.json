@@ -28,7 +28,7 @@
   ]
  },
  "bot": true,
- "writer": "visitaral-uz",
+ "writers": ["visitaral-uz", "alem24uz-rgb"],
  "listen_seconds": 40,
  "auto_sections": [
   "Orta Aziya",

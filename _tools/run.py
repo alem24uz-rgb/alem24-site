@@ -31,7 +31,7 @@ class Live(Meta):
         return self.who
     def is_owner(self, x): return x['from']['id'] == self.owner() and (x.get('chat') or (x.get('message') or {}).get('chat') or {}).get('type') == 'private'
     def pull(self, n):
-        d = self.api(f'pulls/{n}'); ok = d['state'] == 'open' and d['base']['ref'] == 'main' and d['user']['login'] == cfg['writer'] and (d['head']['repo'] or {}).get('full_name') == cfg['drafts']
+        d = self.api(f'pulls/{n}'); ok = d['state'] == 'open' and d['base']['ref'] == 'main' and d['user']['login'] in cfg['writers'] and (d['head']['repo'] or {}).get('full_name') == cfg['drafts']
         return {'number': d['number'], 'head_sha': d['head']['sha'], 'files': self.api(f'pulls/{n}/files?per_page=100')} if ok else None
     def open_pulls(self): return [x for x in (self.pull(p['number']) for p in sorted(self.api('pulls?state=open&per_page=50'), key=lambda p: p['number']) if str(p['number']) not in PUB.st['pulls']) if x]
     def files_at(self, n, sha): p = self.pull(n); return p['files'] if p and p['head_sha'] == sha else None
