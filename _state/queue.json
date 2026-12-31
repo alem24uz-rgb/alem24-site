@@ -2784,9 +2784,11 @@
    "tries": 0
   },
   "winrust": {
+   "cyr": true,
+   "message": 152,
    "proof": "2026-12-31T20:57:57+05:00",
    "since": "2026-12-31T20:57:57+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "woolworths-kiberhujim": {
