@@ -625,6 +625,11 @@
    "state": "posted",
    "tries": 0
   },
+  "tramp-putin": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "tramp-tayvan": {
    "day": "2026-12-29",
    "id": "1617632244756449_122103072837598358",
