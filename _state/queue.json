@@ -2312,8 +2312,10 @@
    "tries": 1
   },
   "somali-pul": {
+   "cyr": true,
+   "message": 133,
    "since": "2026-12-31T15:29:15+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "stanciya-suwitiw": {
