@@ -724,6 +724,10 @@
    "state": "refused",
    "tries": 0
   },
+  "aral-qori": {
+   "state": "new",
+   "tries": 0
+  },
   "arqa-aral": {
    "day": "2026-12-29",
    "id": "17877159222645705",
