@@ -1083,6 +1083,7 @@
   "110": "no story",
   "111": "no story",
   "112": "tutqin-almasiw",
+  "113": "karlsen-blic",
   "12": "artemis-raketa",
   "13": "no story",
   "14": "kuba-aqsh-qatnas",
@@ -1434,6 +1435,12 @@
    "message": 48,
    "since": "2026-12-29T18:03:32+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "karlsen-blic": {
+   "proof": "2026-12-31T06:22:15+05:00",
+   "since": "2026-12-31T06:22:15+05:00",
+   "state": "page",
    "tries": 0
   },
   "kashmir-qar": {
