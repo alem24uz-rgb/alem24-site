@@ -1929,6 +1929,7 @@
   "175": "qitay-avto-qiziq",
   "176": "claude-jin",
   "177": "san-42",
+  "178": "claude-maven",
   "179": "miy-doom",
   "18": "ormuz-minalar",
   "180": "dunya-2012",
@@ -2219,6 +2220,12 @@
    "message": 166,
    "since": "2027-01-01T00:23:22+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "claude-maven": {
+   "proof": "2027-01-01T01:24:29+05:00",
+   "since": "2027-01-01T01:24:29+05:00",
+   "state": "page",
    "tries": 0
   },
   "dari-rekord": {
