@@ -1922,9 +1922,11 @@
    "tries": 0
   },
   "kashmir-koshkisi": {
+   "cyr": true,
+   "message": 132,
    "proof": "2026-12-31T15:24:31+05:00",
    "since": "2026-12-31T15:24:31+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "kashmir-qar": {
