@@ -1267,6 +1267,10 @@
    "state": "posted",
    "tries": 0
   },
+  "migraciya-orayi": {
+   "state": "new",
+   "tries": 0
+  },
   "mis-baji": {
    "day": "2026-12-31",
    "state": "refused",
