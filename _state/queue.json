@@ -1117,6 +1117,10 @@
    "state": "posted",
    "tries": 0
   },
+  "biypul-dariler": {
+   "state": "new",
+   "tries": 0
+  },
   "biypul-emlew": {
    "day": "2026-12-30",
    "state": "refused",
