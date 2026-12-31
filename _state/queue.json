@@ -1639,9 +1639,11 @@
    "tries": 0
   },
   "flydubai-sud": {
+   "cyr": true,
+   "message": 121,
    "proof": "2026-12-31T11:36:48+05:00",
    "since": "2026-12-31T11:36:48+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "garri-potter": {
