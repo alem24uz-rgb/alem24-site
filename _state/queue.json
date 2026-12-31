@@ -1261,7 +1261,7 @@
   }
  },
  "key_day": "2026-12-31",
- "last_post": "2026-12-31T10:41+05:00",
+ "last_post": "2026-12-31T11:22+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -1545,7 +1545,7 @@
   "byudjet-2027": {
    "proof": "2026-12-31T11:21:43+05:00",
    "since": "2026-12-31T11:21:43+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "dari-rekord": {
