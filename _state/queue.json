@@ -735,7 +735,8 @@
    "tries": 0
   },
   "bmsh-pollard": {
-   "state": "new",
+   "day": "2026-12-31",
+   "state": "sending",
    "tries": 0
   },
   "bozataw-bazar": {
