@@ -366,8 +366,9 @@
    "message": 238055
   },
   "qitay-avto-qiziq": {
-   "state": "sending",
-   "at": "2026-12-31 23:31"
+   "state": "done",
+   "at": "2026-12-31 23:31",
+   "message": 238068
   }
  },
  "last": 1798741866
