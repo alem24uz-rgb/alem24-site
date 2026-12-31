@@ -1490,7 +1490,8 @@
    "tries": 0
   },
   "san-2027": {
-   "state": "new",
+   "day": "2026-12-31",
+   "state": "sending",
    "tries": 0
   },
   "sauran-stanciya": {
