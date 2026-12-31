@@ -760,6 +760,10 @@
    "state": "posted",
    "tries": 0
   },
+  "bank-qosimshalari": {
+   "state": "new",
+   "tries": 0
+  },
   "bayram-xizmetleri": {
    "day": "2026-12-31",
    "state": "refused",
