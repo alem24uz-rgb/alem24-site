@@ -1688,6 +1688,10 @@
    "day": "2026-12-31",
    "state": "refused",
    "tries": 0
+  },
+  "yanvar-hawa": {
+   "state": "new",
+   "tries": 0
   }
  },
  "key_day": "2026-12-31",
