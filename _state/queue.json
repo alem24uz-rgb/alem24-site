@@ -1881,6 +1881,7 @@
   "172": "pauerbank-qagiyda",
   "173": "ayyemgi-jaziwlar",
   "174": "bitkoin-nege-tusti",
+  "175": "qitay-avto-qiziq",
   "18": "ormuz-minalar",
   "19": "kosmos-nasosi",
   "2": "before launch",
@@ -2754,6 +2755,12 @@
    "message": 84,
    "since": "2026-12-30T15:40:12+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "qitay-avto-qiziq": {
+   "proof": "2026-12-31T22:45:48+05:00",
+   "since": "2026-12-31T22:45:48+05:00",
+   "state": "page",
    "tries": 0
   },
   "qitay-avtomobil": {
