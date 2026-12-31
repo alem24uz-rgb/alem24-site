@@ -1188,6 +1188,10 @@
    "state": "failed",
    "tries": 4
   },
+  "jasalma-intellekt-boljaw": {
+   "state": "new",
+   "tries": 0
+  },
   "jer-huqiqi": {
    "day": "2026-12-31",
    "state": "refused",
