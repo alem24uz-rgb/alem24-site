@@ -934,7 +934,8 @@
    "tries": 0
   },
   "arsenal-fulhem": {
-   "state": "new",
+   "day": "2026-12-31",
+   "state": "sending",
    "tries": 0
   },
   "asir-almasiw": {
