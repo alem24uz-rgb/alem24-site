@@ -1799,6 +1799,7 @@
   "165": "yanvar-hawa",
   "166": "biypul-dariler",
   "167": "shigindi-qarizi",
+  "169": "kuba-kim-basqaradi",
   "17": "benzin-importi",
   "18": "ormuz-minalar",
   "19": "kosmos-nasosi",
@@ -2406,6 +2407,12 @@
    "message": 35,
    "since": "2026-12-29T11:33:14+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "kuba-kim-basqaradi": {
+   "proof": "2026-12-31T21:37:21+05:00",
+   "since": "2026-12-31T21:37:21+05:00",
+   "state": "page",
    "tries": 0
   },
   "kuba-soylesiw": {
