@@ -64,10 +64,11 @@ def make(slug, w, out):
     brand(w, ni, no); open(p('l.txt'), 'w').write('file i.mp4\nfile m.mp4\nfile o.mp4\n'); run('-f', 'concat', '-i', p('l.txt'), '-c', 'copy', p('v.mp4'))
     md = mood(m); sound(w, [(p('vb.wav'), 1.0, 1.25)] + [(p(f'a{k}.wav'), A + cues[k][0] + .05, 1.2) for k in range(K)] + [(p('ve.wav'), B + .35, 1.3)], A, B, E, md, out)
     print(f'{slug}: {E:.1f} seconds, {md} music, {"photo" if photo else "headline"}')
-def brand(w, ni, no):
+def brand(w, ni, no, more=''):
     p = lambda f: f'{w}/{f}'; logo = Image.open(ROOT + '/icon-512.png').convert('RGBA').resize((620, 620), Image.LANCZOS); big = Image.new('RGBA', (660, 660)); ImageDraw.Draw(big).ellipse((0, 0, 659, 659), fill='white'); big.alpha_composite(logo, (20, 20))
     g = Image.new('L', (W // 8, H // 8), 0); ImageDraw.Draw(g).ellipse((12, 70, 122, 180), fill=150); base = Image.composite(Image.new('RGB', (W, H), (28, 88, 170)), Image.new('RGB', (W, H), BG), g.filter(ImageFilter.GaussianBlur(22)).resize((W, H)))
     for f, y, z, wt, c, t in (('n', 1290, 150, 800, '#fff', 'ÁLEM 24'), ('e1', 1240, 72, 600, '#fff', 'Толық мағлыўмат'), ('e2', 1340, 150, 800, '#ffb27a', 'alem24.uz')): draw(f'<u style="top:{y}px;font-size:{z}px;font-weight:{wt};color:{c}">{t}</u>', p(f + '.png'))
+    if more: draw(f'<u style="top:1530px;font-size:58px;font-weight:700;color:#fff">{more}</u>', p('e3.png'))
     name, e1, e2 = (Image.open(p(f + '.png')) for f in ('n', 'e1', 'e2'))
     def film(out, n, frame):
         q = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
@@ -93,7 +94,7 @@ def brand(w, ni, no):
         return f
     def outro(t):
         f = base.copy(); pop(f, max(0, t - .05), 800)
-        for im, s in ((e1, .45), (e2, .75)):
+        for im, s in ((e1, .45), (e2, .75), *([(Image.open(p('e3.png')), 1.1)] if more else [])):
             k = min(1, max(0, (t - s) / .25)); k = k * k * (3 - 2 * k)
             if k: fade(f, im, k, int(40 * (1 - k)))
         return f

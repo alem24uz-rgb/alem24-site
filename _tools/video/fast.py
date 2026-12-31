@@ -93,6 +93,6 @@ def make(S, name, day, w, out, fast, late=()):
         for k, m in enumerate(S, 1):
             f = round((D[k] + GAP) * FPS); home = m['section'] if m['section'] in COLOR else 'world'; C.append((at, 'soft' if film.mood(m) == 'serious' else 'hit' if home != old else 'pop')); old = home; V.append((p(f'a{k}.wav'), at + .06)); jobs.append(T.submit(scene, m, k, n, f / FPS, w)); at += f / FPS
         for q, m in enumerate(late, 1): C.append((at, 'soft' if film.mood(m) == 'serious' else 'hit' if q == 1 else 'pop')); f = round(QUIET * FPS); jobs.append(T.submit(scene, m, n + q, n, f / FPS, w, q)); at += f / FPS      # came after the script: only to read, with the music
-        no = round((.35 + end + .9) * FPS); film.brand(w, 1, no); opening(S, name, day, w, ni, card); files = ['i.mp4'] + [j.result() for j in jobs] + ['o.mp4']
+        no = round((.35 + end + .9) * FPS); film.brand(w, 1, no, 'Жазылың: @alem24_uz'); opening(S, name, day, w, ni, card); files = ['i.mp4'] + [j.result() for j in jobs] + ['o.mp4']
     open(p('l.txt'), 'w').write(''.join(f'file {f}\n' for f in files)); run('-f', 'concat', '-i', p('l.txt'), '-c', 'copy', p('v.mp4')); E = at + no / FPS; V.append((p(f'q{n + 2}.wav'), at + .35)); sad = film.mood((*S, *late)[-1]) == 'serious'
     sound(w, V, C, at, E, sad, out); print(f'{n} titles and {len(late)} late ones, {E:.0f} seconds, the voice {x:.2f} times as quick, {os.path.getsize(out) / 1e6:.0f} MB')

@@ -9,7 +9,7 @@ import choose, cyr, film, spoken
 from film import ROOT, TRIM, dur, run
 SAID = 'Arqa aymaqlarda túnde on gradustan on bes gradusqa shekem suwıq boladı. Ayırım jerlerde duman túsip, jollar muzlawı múmkin.'      # what he says in REF.wav
 MONTH = 'yanvar fevral mart aprel may iyun iyul avgust sentyabr oktyabr noyabr dekabr'.split(); LEAST = 5
-NAME, BRAND, END = 'Kún juwmaǵı', 'Álem jigirma tórt.', 'Tolıq maǵlıwmat Álem jigirma tórt saytında.'
+NAME, BRAND, END = 'Kún juwmaǵı', 'Álem jigirma tórt.', 'Tolıq maǵlıwmat Álem jigirma tórt saytında. Álem jigirma tórtke jazılıń!'
 JOIN = [(r'(\S+) ushırıw maydanshasına', r'\1, ushırıwmaydanshasına')]      # words that belong together: the voice must not stop between them
 now = lambda: D.datetime.now(choose.TZ)
 key = lambda t: 'evening-' + t.strftime('%Y-%m-%d')
@@ -47,7 +47,7 @@ def ask(w, how):
     from show import bot, owner
     f = w + '/evening.json'; j = json.load(open(f)); cfg = json.load(open(ROOT + '/_tools/config.json')); S = script([film.load(s) for s in j['slugs']], D.datetime.strptime(j['day'], '%Y-%m-%d'))
     if how == 'post' and (cfg.get('live') is not True or cfg.get('evening') is not True): return
-    L = ['Álem 24.'] + [re.sub(r'\b(\d+)[–-](\d+) gradus\b(?!\w)', r'\1 gradustan \2 gradusqa shekem', x) for x in S] + [END.replace('Álem jigirma tórt', 'Álem 24')]; parts = ['']
+    L = ['Álem 24.'] + [re.sub(r'\b(\d+)[–-](\d+) gradus\b(?!\w)', r'\1 gradustan \2 gradusqa shekem', x) for x in S] + [END.replace('Álem jigirma tórtke', 'Álem 24 ke').replace('Álem jigirma tórt', 'Álem 24')]; parts = ['']
     for x in L:      # Telegram takes 4096 letters in one message
         if len(parts[-1]) + len(x) > 3600: parts.append('')
         parts[-1] += ('\n\n' if parts[-1] else '') + x
