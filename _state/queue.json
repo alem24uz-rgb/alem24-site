@@ -1106,6 +1106,7 @@
   "111": "no story",
   "112": "tutqin-almasiw",
   "113": "karlsen-blic",
+  "114": "kuba-soylesiw",
   "12": "artemis-raketa",
   "13": "no story",
   "14": "kuba-aqsh-qatnas",
@@ -1557,6 +1558,12 @@
    "message": 35,
    "since": "2026-12-29T11:33:14+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "kuba-soylesiw": {
+   "proof": "2026-12-31T06:32:21+05:00",
+   "since": "2026-12-31T06:32:21+05:00",
+   "state": "page",
    "tries": 0
   },
   "kubaga-soqqi": {
