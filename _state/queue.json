@@ -3277,7 +3277,8 @@
   },
   "claude-maven": {
    "day": "2027-01-01",
-   "state": "sending",
+   "id": "18108576368393885",
+   "state": "posted",
    "tries": 0
   },
   "dari-rekord": {
