@@ -55,7 +55,7 @@ class Publisher:
             first = not os.path.exists(self.root + m.PATH + 'index.html')
             try: new = m.update(self.root, self.io.download, self.io.now())
             except Exception as x: print(f'{say}: the page has a problem:', type(x).__name__); new = False
-            if new: (pages.build if first or m is pages.jobs else pages.fresh_weather)(self.root, self.io.now().strftime('%Y-%m-%d')); self.save(say)
+            if new: (pages.build if first or m in (pages.jobs, pages.rank) else pages.fresh_weather)(self.root, self.io.now().strftime('%Y-%m-%d')); self.save(say)
         for s, r in self.st['stories'].items():
             if r['state'] == 'sending':
                 r['state'] = 'uncertain'; self.alert(f'{s}: a run ended while posting. Look at the channel. It will not be posted again.'); self.save(f'{s}: needs a look')

@@ -32,7 +32,7 @@
 .rk .cats small{font:400 14px var(--head);color:var(--soft)}
 .rk .hint{color:var(--soft);font-size:16px;padding-top:12px}
 .rk .rr{border-bottom:1px solid var(--line)}
-.rk .rr>button{width:100%;display:grid;grid-template-columns:28px 42px minmax(0,1fr) auto;grid-template-areas:"r a n v" "g g g g";column-gap:10px;row-gap:11px;align-items:center;text-align:left;padding:15px 0 14px}
+.rk .rr .tp>button:first-child{width:100%;display:grid;grid-template-columns:28px 42px minmax(0,1fr) auto;grid-template-areas:"r a n v" "g g g g";column-gap:10px;row-gap:16px;align-items:center;text-align:left;padding:15px 0 19px}
 .rk .r{grid-area:r;font:800 23px/1 var(--head);color:var(--blue);font-variant-numeric:tabular-nums}
 .rk .r i{display:block;font:600 13px/1 var(--head);margin-top:5px;color:var(--up)}
 .rk .r i.dn{color:var(--hot)}
@@ -40,9 +40,35 @@
 .rk .nm{grid-area:n}
 .rk .nm b{display:block;font:600 16px/1.28 var(--head);overflow-wrap:anywhere}
 .rk .nm span{display:block;font:400 14px/1.4 var(--head);color:var(--soft);margin-top:2px}
+.rk .nm em{display:block;font-style:normal;color:var(--blue)}
+.rk .hs h3{margin-bottom:10px}
+.rk .hs .hint{padding-top:0}
+.rk .two2{display:grid;gap:26px}
+.rk .ln2{margin:0}
+.rk .ln2 figcaption{display:flex;align-items:baseline;gap:10px;font:400 14px/1.3 var(--head);color:var(--soft);padding:0 0 8px}
+.rk .ln2 b{font:800 17px/1.2 var(--head);color:var(--ink);margin-left:auto}
+.rk .ln2 i{font:600 14px/1.2 var(--head);color:var(--up)}
+.rk .ln2 i.dn{color:var(--hot)}
+.rk .pl2{position:relative;height:110px;border-bottom:1px solid var(--line);touch-action:pan-y;cursor:crosshair;margin-right:6px}
+.rk .pl2 svg{display:block;width:100%;height:100%;overflow:visible}
+.rk .pl2 .li{fill:none;stroke:var(--bar);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.rk .pl2 .ar{fill:var(--bar);opacity:.1}
+.rk .dot{position:absolute;width:11px;height:11px;margin:-5.500px 0 0 -5.500px;border-radius:50%;background:var(--hotbar);border:2px solid var(--bg);pointer-events:none}
+.rk .tipp{position:absolute;top:-4px;transform:translateX(-50%);background:var(--band);color:#fff;font:600 13px/1 var(--head);padding:6px 9px;white-space:nowrap;pointer-events:none}
+.rk .ax{display:flex;justify-content:space-between;font:400 13px/1 var(--head);color:var(--soft);padding-top:7px}
 .rk .vw{grid-area:v;text-align:right;font:800 20px/1.1 var(--head);white-space:nowrap}
 .rk .vw small{display:block;font:400 13px/1.3 var(--head);color:var(--soft)}
-.rk .g{grid-area:g;height:6px;background:var(--tint)}
+.rk .g{grid-area:g;height:6px;background:var(--tint);margin-right:162px}
+.rk .tp{position:relative}
+.rk .sh{position:absolute;right:0;bottom:0;height:44px;display:inline-flex;align-items:center;gap:7px;color:var(--blue);font-size:14px;white-space:nowrap}
+.rk .sh:hover{text-decoration:underline;text-underline-offset:.2em}
+.rk .ris{border-bottom:1px solid var(--line);padding:30px 0 26px}
+.rk .ris p{color:var(--soft);font-size:16px;margin:8px 0 16px}
+.rk .ris button{display:grid;grid-template-columns:42px minmax(0,1fr) auto;column-gap:12px;align-items:center;width:100%;text-align:left;padding:10px 0}
+.rk .ris .av{grid-row:1/3}
+.rk .ris .n{font:600 16px/1.28 var(--head);overflow-wrap:anywhere;grid-row:1/3}
+.rk .ris b{font:800 20px/1.1 var(--head);color:var(--up);text-align:right}
+.rk .ris small{font:400 13px/1.3 var(--head);color:var(--soft);text-align:right}
 .rk .g i{display:block;height:100%;background:var(--bar);min-width:2px}
 .rk .rr.top1 .g i{background:var(--hotbar)}
 .rk .rr.us{background:var(--tint);margin-inline:-16px;padding-inline:16px}
@@ -67,10 +93,10 @@
 .rk .how{padding-block:40px 48px;display:grid;gap:20px}
 .rk .how li{border-top:1px solid var(--line);padding:14px 0;max-width:68ch}
 .rk .how li:first-child{border-top:3px solid var(--blue)}
-.rk dialog{border:0;padding:0;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink)}
+.rk dialog{margin:auto;border:0;padding:0;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink)}
 .rk dialog::backdrop{background:rgba(6,14,30,.72)}
 .rk .dlg{padding:16px;display:grid;gap:14px}
-.rk .dlg img{width:100%;display:block}
+.rk .dlg img{width:100%;max-height:min(62dvh,560px);object-fit:contain;display:block}
 .rk .dlg p{font-size:16px;color:var(--soft)}
 .rk .dlg .btn{width:100%}
 
@@ -83,14 +109,22 @@
 .rk .facts dd{font-size:19px}
 .rk .tools{padding-top:34px}
 .rk .pick{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
-.rk .rr>button{grid-template-columns:46px 52px minmax(0,1.1fr) minmax(0,1fr) 124px;grid-template-areas:"r a n g v";column-gap:18px}
+.rk .rr .tp>button:first-child{grid-template-columns:46px 52px minmax(0,1.1fr) minmax(0,1fr) 124px;grid-template-areas:"r a n g v";column-gap:18px}
 .rk .av{width:52px;height:52px}
 .rk .r{font-size:28px}
 .rk .nm b{font-size:19px}
 .rk .nm span{font-size:15px}
 .rk .vw{font-size:24px}
-.rk .g{height:14px}
-.rk .rr>button:hover .nm b{text-decoration:underline;text-underline-offset:.16em}
+.rk .g{height:14px;margin-right:0}
+.rk .tp{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:26px;align-items:center}
+.rk .tp .sh{position:static;border:2px solid var(--blue);padding:0 14px}
+.rk .tp .sh:hover{background:var(--band);color:#fff;text-decoration:none}
+.rk .rr .tp>button:first-child{padding-bottom:15px}
+.rk .ris ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.rk .ris button{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.rk .rr .tp>button:first-child:hover .nm b{text-decoration:underline;text-underline-offset:.16em}
+.rk .hs{grid-column:1/-1}
+.rk .two2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px}
 .rk .dt{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;padding-left:134px;padding-bottom:32px}
 .rk .add>.w{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:40px}
 .rk .how{grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:48px}
@@ -107,6 +141,7 @@
   <p class="when" id="when"></p></div>
   <div class="pod" id="pod"></div>
 </div></section>
+<section class="w" id="rise" hidden><div class="ris"><h2 data-t="rise">Tez ósip atırǵan kanallar</h2><p data-t="risep">Sońǵı 7 kúnde jazılıwshıları eń tez kóbeygen kanallar.</p><ol id="risel"></ol></div></section>
 <section class="w">
   <div class="tools">
     <div class="pick"><label class="search"><span class="sr" data-t="find">Kanal izlew</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="rq" type="search" autocomplete="off" placeholder="Kanal izlew"></label>
@@ -126,7 +161,7 @@
   <h2 data-t="how">Qalay esaplaymız</h2>
   <ul id="rules"></ul>
 </div></section>
-<dialog id="dlg" aria-labelledby="dt"><div class="dlg"><h2 class="sr" id="dt" data-t="card">Orın kartochkası</h2><img id="cardimg" alt=""><p id="cardnote"></p><a class="btn p" id="tgshare" target="_blank" rel="noopener" data-t="tg">Telegramda bólisiw</a><a class="btn p" id="save" download="alem24-reyting.png" data-t="save">Súwretti saqlaw</a><button class="btn" id="close" data-t="close">Jabıw</button></div></dialog></main>
+<dialog id="dlg" aria-labelledby="dt"><div class="dlg"><h2 class="sr" id="dt" data-t="card">Orın kartochkası</h2><img id="cardimg" alt=""><p id="cardnote"></p><button class="btn p" id="send" data-t="send" hidden>Súwretti bólisiw</button><a class="btn p" id="tgshare" target="_blank" rel="noopener" data-t="tg">Telegramda bólisiw</a><a class="btn p" id="save" download="alem24-reyting.png" data-t="save">Súwretti saqlaw</a><button class="btn" id="close" data-t="close">Jabıw</button></div></dialog></main>
 <script type="application/json" id="data">/*DATA*/</script>
 <script>
 {
@@ -135,7 +170,7 @@ const T={
 kr:{h1:'Қарақалпақ телеграм каналлары рейтинги',intro:'Қайсы канал ең көп оқылады? Каналлар бир посттың әдетте неше рет қаралатуғыны бойынша дизилген.',when:'{n} канал. Санлар оқылған ўақыт: {d}',find:'Канал излеў',order:'Тәртип',topics:'Бөлимлер',s_views:'Қаралыў',s_subs:'Жазылыўшы',s_ratio:'Оқылыў үлеси',none:'Бундай канал табылмады.',
 h_views:'Каналдың бир посты әдетте неше рет қаралады.',h_subs:'Каналға неше адам жазылған.',h_ratio:'Бир посттың қаралыўы жазылыўшылар санының неше проценти. 100 проценттен көп болса, постты канал сыртындағы адамлар да оқыған.',
 u_views:'қаралыў',u_subs:'жазылыўшы',u_ratio:'оқылыў үлеси',k:'мың',
-last:'Соңғы {n} посттың қаралыўы, ескисинен жаңасына',lastpost:'Соңғы пост',open:'Каналды ашыў',card:'Орын карточкасы',place:'-орын',
+last:'Соңғы {n} посттың қаралыўы, ескисинен жаңасына',lastpost:'Соңғы пост',open:'Каналды ашыў',card:'Орын карточкасы',share:'Орнымды бөлисиў',whole:'улыўма дизимде {r}-орын',stat:'Күнлик статистика',nostat:'Күнлик санлар енди жыйналып атыр. График ертеңнен баслап көринеди.',send:'Сүўретти бөлисиў',among:'Қарақалпақ телеграм каналлары арасында',incat:'«{c}» бөлиминде {r}-орын',rise:'Тез өсип атырған каналлар',risep:'Соңғы 7 күнде жазылыўшылары ең тез көбейген каналлар.',place:'-орын',hold2:'Сүўретти каналыңызда бөлисиң.',
 hold:'Сүўретти басып турып сақлаң ҳәм каналыңызда бөлисиң.',tg:'Телеграмда бөлисиў',save:'Сүўретти сақлаў',close:'Жабыў',sh:'{t}: қарақалпақ телеграм каналлары рейтингинде {r}-орын',perpost:'қаралыў әдеттеги бир постта',
 add:'Каналыңыз бул жерде жоқ па?',addp:'Канал қарақалпақ тилинде ҳәм ашық болса, атын бизге жибериң. Тексерип, рейтингке қосамыз.',addb:'Канал усыныў',how:'Қалай есаплаймыз',
 rules:['Ҳәр каналдан шыққанына кеминде бир күн болған соңғы 10 постты аламыз. Жаңа пост еле толық оқылып үлгермейди.','Олардың қаралыўын азынан көбине қарай дизип, қақ ортасындағы санды аламыз. Сонлықтан айрықша көп қаралған бир-еки пост орынды өзгертпейди.','Санлар каналлардың Телеграмдағы ашық бетлеринен алынады. Telegram үлкен санларды дөңгелеклеп көрсетеди.','Дизимде соңғы 30 күнде пост шығарған, кеминде 50 жазылыўшысы бар каналлар турады. Постлары толық ямаса бир бөлеги қарақалпақ тилинде болыўы керек.','Бул барлық қарақалпақ каналларының толық дизими емес, биз тапқан каналлар.','ÁLEM 24 каналы да усы қағыйда бойынша есапланады.'],
@@ -144,7 +179,7 @@ m:['январь','февраль','март','апрель','май','июнь'
 lt:{h1:'Qaraqalpaq telegram kanalları reytingi',intro:'Qaysı kanal eń kóp oqıladı? Kanallar bir posttıń ádette neshe ret qaralatuǵını boyınsha dizilgen.',when:'{n} kanal. Sanlar oqılǵan waqıt: {d}',find:'Kanal izlew',order:'Tártip',topics:'Bólimler',s_views:'Qaralıw',s_subs:'Jazılıwshı',s_ratio:'Oqılıw úlesi',none:'Bunday kanal tabılmadı.',
 h_views:'Kanaldıń bir postı ádette neshe ret qaraladı.',h_subs:'Kanalǵa neshe adam jazılǵan.',h_ratio:'Bir posttıń qaralıwı jazılıwshılar sanınıń neshe procenti. 100 procentten kóp bolsa, posttı kanal sırtındaǵı adamlar da oqıǵan.',
 u_views:'qaralıw',u_subs:'jazılıwshı',u_ratio:'oqılıw úlesi',k:'mıń',
-last:'Sońǵı {n} posttıń qaralıwı, eskisinen jańasına',lastpost:'Sońǵı post',open:'Kanaldı ashıw',card:'Orın kartochkası',place:'-orın',
+last:'Sońǵı {n} posttıń qaralıwı, eskisinen jańasına',lastpost:'Sońǵı post',open:'Kanaldı ashıw',card:'Orın kartochkası',share:'Ornımdı bólisiw',whole:'ulıwma dizimde {r}-orın',stat:'Kúnlik statistika',nostat:'Kúnlik sanlar endi jıynalıp atır. Grafik erteńnen baslap kórinedi.',send:'Súwretti bólisiw',among:'Qaraqalpaq telegram kanalları arasında',incat:'«{c}» bóliminde {r}-orın',rise:'Tez ósip atırǵan kanallar',risep:'Sońǵı 7 kúnde jazılıwshıları eń tez kóbeygen kanallar.',place:'-orın',hold2:'Súwretti kanalıńızda bólisiń.',
 hold:'Súwretti basıp turıp saqlań hám kanalıńızda bólisiń.',tg:'Telegramda bólisiw',save:'Súwretti saqlaw',close:'Jabıw',sh:'{t}: qaraqalpaq telegram kanalları reytinginde {r}-orın',perpost:'qaralıw ádettegi bir postta',
 add:'Kanalıńız bul jerde joq pa?',addp:'Kanal qaraqalpaq tilinde hám ashıq bolsa, atın bizge jiberiń. Tekserip, reytingke qosamız.',addb:'Kanal usınıw',how:'Qalay esaplaymız',
 rules:['Hár kanaldan shıqqanına keminde bir kún bolǵan sońǵı 10 posttı alamız. Jańa post ele tolıq oqılıp úlgermeydi.','Olardıń qaralıwın azınan kóbine qaray dizip, qaq ortasındaǵı sandı alamız. Sonlıqtan ayrıqsha kóp qaralǵan bir-eki post orındı ózgertpeydi.','Sanlar kanallardıń Telegramdaǵı ashıq betlerinen alınadı. Telegram úlken sanlardı dóńgeleklep kórsetedi.','Dizimde sońǵı 30 kúnde post shıǵarǵan, keminde 50 jazılıwshısı bar kanallar turadı. Postları tolıq yamasa bir bólegi qaraqalpaq tilinde bolıwı kerek.','Bul barlıq qaraqalpaq kanallarınıń tolıq dizimi emes, biz tapqan kanallar.','ÁLEM 24 kanalı da usı qaǵıyda boyınsha esaplanadı.'],
@@ -168,14 +203,26 @@ function move(c){if(sort!='views'||!c.was||c.was==c.vr)return '';const d=c.was-c
 function detail(c){const mx=Math.max(...c.posts);return `<div class="dt" id="d-${esc(c.u)}">
 <div><h3>${fill(t.last,{n:c.posts.length})}</h3><ul class="posts">${c.posts.map(p=>`<li>${kk(p)}<i style="height:${(p/mx*108).toFixed(1)}px"></i></li>`).join('')}</ul></div>
 <div style="display:grid;gap:18px;align-content:start"><p>${esc(c.d[L])}</p><dl class="facts"><div><dt>${t.u_subs}</dt><dd>${num(c.subs)}</dd></div><div><dt>${t.u_ratio}</dt><dd>${show(c,'ratio')}</dd></div><div><dt>${t.lastpost}</dt><dd>${day(c.last)}</dd></div></dl>
-<div class="acts"><a class="btn p" href="https://t.me/${encodeURIComponent(c.u)}" target="_blank" rel="noopener">${t.open}</a><button class="btn" data-card="${esc(c.u)}">${t.card}</button></div></div></div>`}
+<div class="acts"><a class="btn p" href="https://t.me/${encodeURIComponent(c.u)}" target="_blank" rel="noopener">${t.open}</a></div></div><div class="hs" id="h-${esc(c.u)}"></div></div>`}
+let ST;
+function line(v,days,label){
+  const p=v.map((y,i)=>[Date.parse(days[i]),y,days[i]]).filter(a=>a[1]!=null);if(p.length<2)return '';
+  const lo=Math.min(...p.map(a=>a[1])),hi=Math.max(...p.map(a=>a[1])),pad=(hi-lo)*.12||Math.max(1,hi*.02),x=a=>(a[0]-p[0][0])/(p.at(-1)[0]-p[0][0])*100,y=a=>100-(a[1]-lo+pad)/(hi-lo+2*pad)*100,d=p.at(-1)[1]-p[0][1];
+  const pts=p.map(a=>x(a).toFixed(2)+','+y(a).toFixed(2)),full=n=>n.toLocaleString('ru-RU');
+  return `<figure class="ln2" data-p="${esc(JSON.stringify(p.map(a=>[+x(a).toFixed(2),+y(a).toFixed(2),day(a[2]),full(a[1])])))}"><figcaption>${label}<b>${full(p.at(-1)[1])}</b><i class="${d<0?'dn':''}">${d>0?'+':d<0?'−':''}${d?full(Math.abs(d)):''}</i></figcaption><div class="pl2"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="M0,100L${pts.join('L')}L100,100Z"/><path class="li" d="M${pts.join('L')}"/></svg><span class="dot" style="left:100%;top:${y(p.at(-1)).toFixed(2)}%"></span><span class="tipp" hidden></span></div><div class="ax"><span>${day(p[0][2])}</span><span>${day(p.at(-1)[2])}</span></div></figure>`}
+async function stat(u){
+  ST=ST||fetch('/reyting/stats.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);const s=await ST,e=document.getElementById('h-'+u);if(!e||e.dataset.ok)return;e.dataset.ok=1;
+  const c=s&&s.ch[u],h=c?line(c[0],s.days,t.u_subs)+line(c[1],s.days,t.u_views):'';e.innerHTML=`<h3>${t.stat}</h3>`+(h?`<div class="two2">${h}</div>`:`<p class="hint">${t.nostat}</p>`);
+}
+$('list').onpointermove=$('list').onpointerdown=e=>{const b=e.target.closest('.pl2');if(!b)return;const r=b.getBoundingClientRect(),q=(e.clientX-r.left)/r.width*100,p=JSON.parse(b.parentNode.dataset.p),n=p.reduce((a,o)=>Math.abs(o[0]-q)<Math.abs(a[0]-q)?o:a),d=b.querySelector('.dot'),i=b.querySelector('.tipp');d.style.left=n[0]+'%';d.style.top=n[1]+'%';i.hidden=false;i.textContent=n[2]+': '+n[3];i.style.left=Math.min(78,Math.max(22,n[0]))+'%'};
 function list(){
-  const q=$('rq').value.trim().toLowerCase().replace(/^@/,''), top=val(order[0],sort);
-  const items=order.filter(c=>(cat=='all'||c.c==cat)&&(!q||[c.t,c.u,c.d.kr,c.d.lt].join(' ').toLowerCase().includes(q)));
-  $('list').innerHTML=items.map(c=>`<li class="rr${c.r==1?' top1':''}${c.u=='alem24_uz'?' us':''}" id="${esc(c.u)}"><button aria-expanded="${open==c.u}" data-u="${esc(c.u)}"><span class="r">${c.r}${move(c)}</span>${av(c)}<span class="nm"><b>${name(c)}</b><span>${sort=='subs'?num(c.views)+NB+t.u_views:num(c.subs)+NB+t.u_subs}</span></span><span class="g"><i style="width:${(val(c,sort)/top*100).toFixed(2)}%"></i></span><span class="vw">${show(c,sort)}<small>${t['u_'+sort]}</small></span></button>${open==c.u?detail(c):''}</li>`).join('');
-  $('none').hidden=items.length>0; $('hint').textContent=t['h_'+sort];
+  const q=$('rq').value.trim().toLowerCase().replace(/^@/,''), pool=order.filter(c=>cat=='all'||c.c==cat),top=val(pool[0]||order[0],sort);pool.forEach((c,i)=>c.nr=i+1);
+  const items=pool.filter(c=>(!q||[c.t,c.u,c.d.kr,c.d.lt].join(' ').toLowerCase().includes(q)));
+  $('list').innerHTML=items.map(c=>`<li class="rr${c.nr==1?' top1':''}${c.u=='alem24_uz'?' us':''}" id="${esc(c.u)}"><div class="tp"><button aria-expanded="${open==c.u}" data-u="${esc(c.u)}"><span class="r">${c.nr}${cat=='all'?move(c):''}</span>${av(c)}<span class="nm"><b>${name(c)}</b><span>${sort=='subs'?num(c.views)+NB+t.u_views:num(c.subs)+NB+t.u_subs}${cat=='all'?'':`<em>${fill(t.whole,{r:c.r})}</em>`}</span></span><span class="g"><i style="width:${(val(c,sort)/top*100).toFixed(2)}%"></i></span><span class="vw">${show(c,sort)}<small>${t['u_'+sort]}</small></span></button><button class="sh" data-card="${esc(c.u)}" aria-label="${esc(c.t)}: ${t.share}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M5 12v7.500h14V12"/></svg>${t.share}</button></div>${open==c.u?detail(c):''}</li>`).join('');
+  $('none').hidden=items.length>0; $('hint').textContent=t['h_'+sort];if(open&&$('h-'+open))stat(open);
 }
 function pod(){const p=[...D.channels].sort((a,b)=>b.views-a.views).slice(0,3),mx=p[0].views;$('pod').innerHTML=[p[1],p[0],p[2]].map(c=>`<button data-go="${esc(c.u)}" class="${c==p[0]?'first':''}">${av(c)}<span class="n">${name(c)}</span><span class="b" style="height:${Math.round(110+110*c.views/mx)}px"><span class="v">${num(c.views)}<small>${t.u_views}</small></span><span class="k">${p.indexOf(c)+1}</span></span></button>`).join('')}
+function rise(){const p=c=>c.up/(c.subs-c.up)*100,r=D.channels.filter(c=>c.up>=10&&c.subs>=100).sort((a,b)=>p(b)-p(a)).slice(0,5);$('rise').hidden=r.length<3;$('risel').innerHTML=r.map(c=>`<li><button data-go="${esc(c.u)}">${av(c)}<span class="n">${name(c)}</span><b>+${dec(p(c).toFixed(1))}%</b><small>+${num(c.up)}${NB}${t.u_subs}</small></button></li>`).join('')}
 function cats(){const have=Object.keys(t.cats).filter(k=>k=='all'||D.channels.some(c=>c.c==k));$('cats').innerHTML=have.map(k=>`<button data-c="${k}" aria-pressed="${k==cat}">${t.cats[k]} <small>${k=='all'?D.channels.length:D.channels.filter(c=>c.c==k).length}</small></button>`).join('')}
 function draw(){
   t=T[L];
@@ -186,30 +233,39 @@ function draw(){
   $('when').innerHTML=fill(t.when,{n:D.channels.length,d:'<span style="white-space:nowrap">'+day(z.slice(0,10))+', '+z.slice(11,16)+'</span>'});
   $('rules').innerHTML=t.rules.map(r=>`<li>${esc(r)}</li>`).join('');
   [...D.channels].sort((a,b)=>b.views-a.views||b.subs-a.subs).forEach((c,i)=>c.vr=i+1);
-  ranks();pod();cats();list();
+  ranks();pod();rise();cats();list();
 }
 function go(u){const c=D.channels.find(c=>c.u.toLowerCase()==u.toLowerCase());if(!c)return;open=c.u;cat='all';$('rq').value='';cats();list();const e=document.getElementById(c.u);e.scrollIntoView?.({block:'start'});e.querySelector('button').focus({preventScroll:true})}
 function wrap(x,s,w,max){const out=[];let line='';for(const p of s.split(/\s+/)){const n=line?line+' '+p:p;if(x.measureText(n).width>w&&line){out.push(line);line=p}else line=n}out.push(line);if(out.length>max){out.length=max;out[max-1]+='…'}return out}
 async function card(u){
-  const c=D.channels.find(c=>c.u==u),cv=document.createElement('canvas');cv.width=cv.height=1080;const x=cv.getContext('2d'),F='"Libre Franklin",Arial,sans-serif';
+  const c=D.channels.find(c=>c.u==u),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),F='"Libre Franklin",Arial,sans-serif',M=W/2,first=c.vr==1;
   try{await Promise.all(['800 60px '+F,'600 40px '+F].map(f=>document.fonts.load(f,'Қ3Á')))}catch{}
-  x.fillStyle='#0c2f66';x.fillRect(0,0,1080,1080);x.fillStyle=c.vr==1?'#f97316':'#1c4585';x.fillRect(0,250,1080,430);
-  x.textBaseline='alphabetic';x.fillStyle='#fff';x.font='800 78px '+F;x.fillText('ÁLEM 24',72,122);
-  x.font='600 37px '+F;x.fillStyle='#c3d2ec';x.fillText(t.h1,72,190,936);
-  x.fillStyle=c.vr==1?'#1c0d02':'#fff';x.font='800 300px '+F;const n=String(c.vr),nw=x.measureText(n).width;x.fillText(n,64,585);x.font='800 78px '+F;x.fillText(t.place,64+nw+8,585);
-  if(c.img){const im=new Image;im.src=c.img;try{await im.decode();x.save();x.beginPath();x.arc(890,465,118,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(890,465,110,0,7);x.clip();x.drawImage(im,780,355,220,220);x.restore()}catch{}}
-  x.fillStyle='#fff';x.font='800 60px '+F;const ls=wrap(x,c.t,936,2);ls.forEach((l,i)=>x.fillText(l,72,772+i*66,936));
-  x.font='600 40px '+F;x.fillStyle='#c3d2ec';x.fillText(num(c.views)+' '+t.perpost,72,772+ls.length*66,936);
-  x.fillText('alem24.uz/reyting',72,1016);const w=day(new Date(Date.parse(D.updated)+18e6).toISOString().slice(0,10));x.fillText(w,1008-x.measureText(w).width,1016);
-  const url=cv.toDataURL('image/png');$('cardimg').src=url;$('cardimg').alt=fill(t.sh,{t:c.t,r:c.vr});
-  $('cardnote').textContent=t.hold;
-  $('save').href=url;$('tgshare').href='https://t.me/share/url?url='+encodeURIComponent('https://alem24.uz/'+(L=='kr'?'kr/':'')+'reyting/#'+c.u)+'&text='+encodeURIComponent(fill(t.sh,{t:c.t,r:c.vr}));
-  $('dlg').showModal();
+  const same=D.channels.filter(o=>o.c==c.c).sort((a,b)=>a.vr-b.vr),cr=same.indexOf(c)+1,place=fill(t.incat,{c:t.cats[c.c],r:cr});
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#124091');g.addColorStop(.55,'#0b2f66');g.addColorStop(1,'#061a3b');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(255,255,255,.055)';[210,330,480,660,880,1130].forEach((h,i)=>x.fillRect(i*180+10,H-h,160,h));
+  const text=(s,y,size,weight,color,max)=>{x.font=weight+' '+size+'px '+F;x.fillStyle=color;x.fillText(s,M,y,max||936)};
+  x.textBaseline='alphabetic';x.textAlign='left';x.font='800 66px '+F;x.fillStyle='#fff';x.fillText('ÁLEM 24',72,124);
+  x.textAlign='right';x.font='600 32px '+F;x.fillStyle='#c3d2ec';x.fillText(day(new Date(Date.parse(D.updated)+18e6).toISOString().slice(0,10)),1008,120);x.textAlign='center';
+  const cy=352,ring=(r,color)=>{x.beginPath();x.arc(M,cy,r,0,7);x.fillStyle=color;x.fill()};ring(182,'#f97316');ring(170,'#0b2f66');ring(160,'#fff');let ok=false;
+  if(c.img){const im=new Image;im.src=c.img;try{await im.decode();x.save();x.beginPath();x.arc(M,cy,152,0,7);x.clip();x.imageSmoothingQuality='high';x.drawImage(im,M-152,cy-152,304,304);x.restore();ok=true}catch{}}
+  if(!ok){x.textBaseline='middle';text((c.t.match(/[\p{L}\p{N}]/u)||['?'])[0].toUpperCase(),cy+10,170,800,'#0b2f66');x.textBaseline='alphabetic'}
+  let size=62,ls;do{x.font='800 '+size+'px '+F;ls=wrap(x,c.t.replace(/\s*\|\s*/g,' | '),930,9);size-=4}while(ls.length>2&&size>38);if(ls.length>2){ls.length=2;ls[1]+='…'}size+=4;
+  const top=ls.length>1?622:650;ls.forEach((l,i)=>text(l,top+i*(size+8),size,800,'#fff'));
+  text(t.among,764,36,600,'#c3d2ec');
+  const n=String(c.vr);x.font='800 330px '+F;const nw=x.measureText(n).width;x.font='800 92px '+F;const pw=x.measureText(t.place).width,l=M-(nw+pw+10)/2;x.textAlign='left';
+  x.fillStyle=first?'#f97316':'#fff';x.font='800 330px '+F;x.fillText(n,l,1040);x.font='800 92px '+F;x.fillText(t.place,l+nw+10,1040);x.textAlign='center';
+  x.font='800 42px '+F;const w=Math.min(936,x.measureText(place).width+84);x.fillStyle='#f97316';x.beginPath();x.moveTo(M-w/2+42,1088);x.arc(M+w/2-42,1130,42,-Math.PI/2,Math.PI/2);x.arc(M-w/2+42,1130,42,Math.PI/2,Math.PI*1.5);x.fill();text(place,1145,42,800,'#1c0d02',852);
+  text(num(c.views)+NB+t.u_views+'   ·   '+num(c.subs)+NB+t.u_subs,1234,36,600,'#fff');
+  text('alem24.uz/reyting',1302,40,800,'#ffb067');
+  const url=cv.toDataURL('image/png'),line=fill(t.sh,{t:c.t,r:c.vr});$('cardimg').src=url;$('cardimg').alt=line+'. '+place;
+  $('cardnote').textContent=t.hold;$('save').href=url;$('tgshare').href='https://t.me/share/url?url='+encodeURIComponent('https://alem24.uz/'+(L=='kr'?'kr/':'')+'reyting/#'+c.u)+'&text='+encodeURIComponent(line);
+  $('send').hidden=true;$('dlg').showModal();$('dlg').scrollTop=0;
+  try{const f=new File([await(await fetch(url)).blob()],'alem24-reyting.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){$('send').hidden=false;$('cardnote').textContent=t.hold2;$('send').onclick=()=>navigator.share({files:[f],text:line+' https://alem24.uz/'+(L=='kr'?'kr/':'')+'reyting/'}).catch(()=>{})}}catch{}
 }
 $('sort').onclick=e=>{const b=e.target.closest('button');if(!b)return;sort=b.dataset.s;$('sort').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));ranks();list()};
 $('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;$('cats').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));list()};
 $('rq').oninput=list;
-$('pod').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
+$('pod').onclick=$('risel').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
 $('list').onclick=e=>{const k=e.target.closest('[data-card]');if(k)return card(k.dataset.card);const b=e.target.closest('button[data-u]');if(!b)return;const u=b.dataset.u;open=open==u?null:u;list();document.getElementById(u).querySelector('button').focus({preventScroll:true})};
 $('close').onclick=()=>$('dlg').close();
 $('dlg').onclick=e=>{if(e.target==$('dlg'))$('dlg').close()};

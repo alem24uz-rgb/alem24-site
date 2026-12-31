@@ -105,8 +105,8 @@ def page(t, keep=(), own=None):
     """A whole page: only what people read is changed, never addresses or code."""
     c = lambda s: html.escape(cyr(html.unescape(s), keep, own)) if s.strip() else s
     out = []
-    for x in re.split(r'(<!--.*?-->|<script\b.*?</script>|<style\b.*?</style>|<[^>]*>)', t, flags=re.S):      # a "<" inside a script must not hide its end
-        if x.startswith(('<script', '<style')): out.append(x)
+    for x in re.split(r'(<!--.*?-->|<script\b.*?</script>|<style\b.*?</style>|<bdi\b.*?</bdi>|<[^>]*>)', t, flags=re.S):      # a "<" inside a script must not hide its end
+        if x.startswith(('<script', '<style', '<bdi')): out.append(x)
         elif x.startswith('<'): out.append(ATTR.sub(lambda m: m[1] + c(m[2]) + '"', x))
         else: out.append(c(x).replace('&#x27;', "'"))
     return ''.join(out)

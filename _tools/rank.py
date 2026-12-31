@@ -52,7 +52,7 @@ def update(root, get, now, pause=PAUSE):
             if pic and not c.get('nopic'): picture(root, c['u'], ask(pic))
         except Exception as e: print('Ranking, no picture:', c['u'], type(e).__name__)
         return x
-    with ThreadPoolExecutor(3) as ex: got = list(ex.map(one, L))
+    with ThreadPoolExecutor(4) as ex: got = list(ex.map(one, L))
     save = lambda d: (os.makedirs(os.path.dirname(f), exist_ok=True), json.dump(d, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')))
     if sum(x is None for x in got) > len(L) / 3:
         print('Ranking: too many channels could not be read, nothing changed')
@@ -66,15 +66,37 @@ def update(root, get, now, pause=PAUSE):
     for x in X:
         if x['u'] in prev: x['was'] = prev[x['u']][0]
     H[today] = {x['u']: [i + 1, x['views'], x['subs']] for i, x in enumerate(X)}
-    for d in sorted(H)[:-400]: del H[d]
-    save({'updated': now.isoformat(timespec='minutes'), 'tried': now.isoformat(timespec='minutes'), 'names': names, 'channels': X, 'history': H}); print(f'Ranking: {len(X)} channels, {sum(x is None for x in got)} not read'); return True
+    save({'updated': now.isoformat(timespec='minutes'), 'tried': now.isoformat(timespec='minutes'), 'names': names, 'channels': X, 'history': H}); stats(root, H, {x['u'] for x in X}); print(f'Ranking: {len(X)} channels, {sum(x is None for x in got)} not read'); return True
+def stats(root, H, names):
+    """/reyting/stats.json: the day-by-day numbers of the last year for the charts. The state file keeps every day (Alimbek, 31 Dec 2026)."""
+    days = sorted(H)[-366:]; os.makedirs(root + PATH, exist_ok=True)
+    json.dump({'days': days, 'ch': {u: [[H[d][u][k] if u in H[d] else None for d in days] for k in (2, 1)] for u in sorted(names)}}, open(root + PATH + 'stats.json', 'w'), separators=(',', ':'))
+def growth(S):
+    """New subscribers since the same weekday a week ago (at most nine days ago): {channel: number}. Empty until there is a week of numbers."""
+    H = S.get('history', {}); now = D.date.fromisoformat(S['updated'][:10]); old = [d for d in H if 7 <= (now - D.date.fromisoformat(d)).days <= 9]
+    return {x['u']: x['subs'] - H[max(old)][x['u']][2] for x in S['channels'] if x['u'] in H[max(old)]} if old else {}
 def body(root, S):
     """The channels' names stay as their owners write them: they are data, not text of the page."""
-    L = {c['u']: c for c in json.load(open(LIST, encoding='utf-8'))}; X = []
+    L = {c['u']: c for c in json.load(open(LIST, encoding='utf-8'))}; X = []; G = growth(S)
     for x in S['channels']:
         if x['u'] not in L: continue
-        c = L[x['u']]; p = f'{PIC}{x["u"]}.jpg'; X.append({**{k: x[k] for k in ('u', 't', 'subs', 'views', 'posts', 'last', 'was') if k in x}, 'c': c['c'], 'd': c['d'], 'img': p if not c.get('nopic') and os.path.exists(root + p) else None})
+        c = L[x['u']]; p = f'{PIC}{x["u"]}.jpg'; X.append({**{k: x[k] for k in ('u', 't', 'subs', 'views', 'posts', 'last', 'was') if k in x}, **({'up': G[x['u']]} if G.get(x['u'], 0) > 0 else {}), 'c': c['c'], 'd': c['d'], 'img': p if not c.get('nopic') and os.path.exists(root + p) else None})
     return open(HTML, encoding='utf-8').read().replace('/*DATA*/', json.dumps({'updated': S['updated'], 'channels': X}, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'))
 def add(root, out, page, today):
     f = root + FILE
     if os.path.exists(f): out[PATH] = page(PATH, 'Qaraqalpaq telegram kanalları reytingi | ÁLEM 24', 'Qaraqalpaq tilindegi telegram kanalları: qaysısı eń kóp oqıladı? Qaralıw, jazılıwshılar hám hár kanaldıń sońǵı postları, hár kúni jańalanadı.', body(root, json.load(open(f, encoding='utf-8'))), today)
+
+# The box on the front page and the link in the top menu (Alimbek, 31 Dec 2026: "not very visible in our website").
+HOMECSS = """<style>.t5{background:var(--mast);color:#fff;margin-top:34px;padding:26px 28px 24px}.t5>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}.t5 h2{font-size:26px;line-height:1.12}.t5>div a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:#fff;color:#0b2f66;font-weight:700;font-size:16px}.t5>div a:hover{text-decoration:underline;text-underline-offset:.2em}.t5 ol{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;margin-top:20px}.t5 li a{display:flex;flex-direction:column;gap:12px;height:100%}.t5 .tt{display:flex;align-items:center;gap:14px}.t5 li i{font:800 46px/1 "Libre Franklin",Arial,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.t5 li:first-child i{color:#ff9d52}.t5 .pc{flex:none;width:64px;height:64px;border-radius:50%;border:2px solid #fff;background:#fff;color:#0b2f66;display:grid;place-items:center;font-weight:800;font-size:26px;overflow:hidden}.t5 .pc img{display:block;width:100%;height:100%;object-fit:cover}.t5 .md{display:flex;flex-direction:column;justify-content:space-between;gap:12px;flex:1;min-width:0}.t5 b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;line-height:1.28;font-weight:600;overflow-wrap:anywhere}.t5 li a:hover b{text-decoration:underline;text-underline-offset:.15em}.t5 s{display:block;height:6px;background:#ffffff26}.t5 s u{display:block;height:100%;background:#8db4f2}.t5 li:first-child s u{background:#f97316}.t5 small{font-size:15px;line-height:1.25;color:#c3d2ec}.t5 small span{font-weight:800;font-size:19px;color:#fff}@media(max-width:900px){.t5{margin:26px calc(-1*max(16px,2.5vw)) 0;padding:24px max(16px,2.5vw) 10px}.t5 h2{font-size:24px}.t5 ol{display:block;margin-top:10px}.t5 li{border-top:1px solid #4a689a}.t5 li a{flex-direction:row;align-items:center;padding:14px 0}.t5 .tt{gap:10px}.t5 li i{font-size:28px;width:24px}.t5 .pc{width:48px;height:48px;font-size:20px}.t5 .md{gap:9px}.t5 small{flex:none;text-align:right;font-size:14px}.t5 small span{display:block;font-size:18px}}</style>"""
+def said(n): return str(round(n)) if n < 1000 else (str(round(n / 1000)) if n >= 1e5 else f'{int(n / 100 + .5) / 10}'.replace('.0', '').replace('.', ',')) + '\u00a0mıń'
+def home(root):
+    f = root + FILE
+    if not os.path.exists(f): return ''
+    L = {c['u']: c for c in json.load(open(LIST, encoding='utf-8'))}; X = [x for x in json.load(open(f, encoding='utf-8'))['channels'] if x['u'] in L][:5]; e = html.escape
+    if len(X) < 5: return ''
+    def one(i, x):
+        p = f'{PIC}{x["u"]}.jpg'; pic = f'<img src="{p}" alt="" width="64" height="64" loading="lazy">' if not L[x['u']].get('nopic') and os.path.exists(root + p) else f'<bdi>{e(re.search(r"[^\W_]", x["t"] + "?")[0].upper()) if re.search(r"[^\W_]", x["t"]) else "?"}</bdi>'
+        return f'<li><a href="/reyting/#{x["u"]}"><span class="tt"><i>{i}</i><span class="pc" aria-hidden="true">{pic}</span></span><span class="md"><b><bdi>{e(x["t"])}</bdi></b><s aria-hidden="true"><u style="width:{x["views"] / X[0]["views"] * 100:.1f}%"></u></s></span><small><span>{said(x["views"])}</span> qaralıw</small></a></li>'
+    return HOMECSS + '<section class="t5"><div><h2>Eń kóp oqılatuǵın kanallar</h2><a href="/reyting/">Tolıq reyting</a></div><ol>' + ''.join(one(i + 1, x) for i, x in enumerate(X)) + '</ol></section>'
+NAVCSS = '<style>.rkl a{gap:7px}.rkl svg{width:18px;height:18px;fill:none;stroke:#ff9d52;stroke-width:2.4;stroke-linejoin:round;flex:none}.mast nav{max-width:100%}@media(min-width:641px){.mast nav ul{overflow-x:auto;scrollbar-width:none;gap:clamp(14px,calc(14px + (100vw - 1200px)*.045),23px)}}@media(max-width:640px){.mast .rkl{order:-1}}</style>'
+def link(path): return f'<li class="rkl"><a href="{PATH}"{" aria-current=page" if path == PATH else ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20V5h6v15M9 11H3.500v9h17v-6H15"/></svg>Reyting</a></li>'
