@@ -2258,6 +2258,11 @@
    "state": "posted",
    "tries": 0
   },
+  "byudjet-2027": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "dari-rekord": {
    "day": "2026-12-31",
    "id": "17949294354124886",
