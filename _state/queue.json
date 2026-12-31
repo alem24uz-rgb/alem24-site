@@ -263,6 +263,11 @@
  "design": "dcd106bf7e97",
  "evening_now": "2026-12-30",
  "facebook": {
+  "amiwdarya-rezervat": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "aqsh-boran": {
    "day": "2026-12-30",
    "state": "uncertain",
