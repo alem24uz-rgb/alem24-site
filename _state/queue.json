@@ -1793,8 +1793,10 @@
    "tries": 0
   },
   "tutqin-almasiw": {
+   "cyr": true,
+   "message": 103,
    "since": "2026-12-31T06:21:49+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "ukraina-soqqi": {
