@@ -1489,6 +1489,10 @@
    "state": "refused",
    "tries": 0
   },
+  "san-2027": {
+   "state": "new",
+   "tries": 0
+  },
   "sauran-stanciya": {
    "day": "2026-12-29",
    "id": "18134745181888319",
