@@ -2067,9 +2067,11 @@
    "tries": 0
   },
   "nokis-sanepid": {
+   "cyr": true,
+   "message": 130,
    "proof": "2026-12-31T15:02:49+05:00",
    "since": "2026-12-31T15:02:49+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "nokis-yarmarka": {
