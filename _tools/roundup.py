@@ -64,7 +64,7 @@ def text(day, xs):
     e = lambda t: html.escape(str(t), quote=False)
     lines = [f'{SECTIONS[x["section"]][1]} <a href="https://alem24.uz/kr/{x["slug"]}/">{e(cyr.cyr(x["title"], cyr.names(x), x.get("cyr")))}</a>' for x in xs]
     c = lambda t: cyr.cyr(t, set(), None)
-    return f'☀️ <b>{c(HEAD)}</b>\n{c(said(day))}\n\n' + '\n\n'.join(lines) + f'\n\n{c("Hámmesi bir bette")}: https://alem24.uz/kr/juwmaq/{day}/\n\n@alem24_uz'
+    return f'☀️ <b>{c(HEAD)}</b>\n{c(said(day))}\n\n' + '\n\n'.join(lines) + f'\n\n{c("Hámmesi bir bette")}: https://alem24.uz/kr/juwmaq/{day}/\n\n{c("Jazılıń")}: @alem24_uz'
 def step(pub):
     """Called by the publisher in every run, after the stories."""
     import pages

@@ -347,7 +347,7 @@ class Cyrillic(T):
         n = len(self_()); s.assertGreater(len(self_(question=q)), n)      # world news: no question
         for sec in ('Ózbekstan', 'Paydalı'): s.assertEqual(self_(question=q, section=sec), self_(section=sec))
         for bad in ('Sorawsız gáp.', 'Bir? Eki?', 'a' * 130 + '?', 'Kiriń: https://x.uz ?', '<b>Qalay turıpsız</b>?'): s.assertGreater(len(self_(question=bad, section='Ózbekstan')), len(self_(section='Ózbekstan')))
-        p = story.post('x-y', {**m, 'question': q}); s.assertTrue(p.endswith('\n\n💬 Сиздиң көшеде қалай?\n\n@alem24_uz')); s.assertNotIn('💬', story.post('x-y', m)); s.assertNotIn('💬', story.telegram('x-y', {**m, 'question': q}, plain=True))
+        p = story.post('x-y', {**m, 'question': q}); s.assertTrue(p.endswith('\n\n💬 Сиздиң көшеде қалай?\n\nЖазылың: @alem24_uz')); s.assertNotIn('💬', story.post('x-y', m)); s.assertNotIn('💬', story.telegram('x-y', {**m, 'question': q}, plain=True))
     def test_comment_button_after_post(s):
         send = s.f.send; s.f.send = lambda *a: send(*a) + 26; s.f.add(1, 'kongo-ebola'); s.run_(); [s.assertIn('href="https://t.me/alem24_uz/27"', open(s.d + p + '/kongo-ebola/index.html').read()) for p in ('', '/kr')]; s.assertEqual(s.f.pushes[-1], 'kongo-ebola: button for comments'); s.assertEqual(len(s.f.sent), 1)
     def test_page_trouble_after_post(s):
@@ -393,7 +393,7 @@ class Roundup(T):
     def rs(s): return {k: r['state'] for k, r in json.load(open(s.d + '/_state/roundup.json')).items()} if os.path.exists(s.d + '/_state/roundup.json') else {}
     def test_r_once(s):
         s.day(); s.assertEqual(s.r, []); s.at(29, 7, 55); s.assertEqual(s.r, []); s.assertEqual(s.at(29, 8, 2), []); s.assertEqual(len(s.r), 1); [s.at(29, 8, m) for m in (7, 12)]; s.at(29, 9, 59); s.at(29, 20); s.assertEqual(len(s.r), 1); s.assertEqual(s.rs(), {'2026-12-28': 'posted'})
-        t = s.r[0]; s.assertEqual(t.count('<a href="https://alem24.uz/kr/'), 4); s.assertIn('Кешеги ең әҳмийетли жаңалықлар</b>\n28-декабрь', t); s.assertIn('https://alem24.uz/kr/juwmaq/2026-12-28/\n\n@alem24_uz', t); s.assertIn('Publish roundup 2026-12-28', s.f.pushes)
+        t = s.r[0]; s.assertEqual(t.count('<a href="https://alem24.uz/kr/'), 4); s.assertIn('Кешеги ең әҳмийетли жаңалықлар</b>\n28-декабрь', t); s.assertIn('https://alem24.uz/kr/juwmaq/2026-12-28/\n\nЖазылың: @alem24_uz', t); s.assertIn('Publish roundup 2026-12-28', s.f.pushes)
         a, k = open(s.d + '/juwmaq/2026-12-28/index.html').read(), open(s.d + '/kr/juwmaq/2026-12-28/index.html').read(); s.assertIn('Kún juwmaǵı: 28-dekabr 2026-jıl', a); s.assertIn('Күн жуўмағы: 28-декабрь 2026-жыл', k); s.assertIn('/kr/serbiya-saylaw/', k); s.assertIn('/juwmaq/2026-12-28/', open(s.d + '/index.html').read()); s.assertIn('kr/juwmaq/2026-12-28/', open(s.d + '/sitemap.xml').read()); s.assertIn('href="/kr/juwmaq/2026-12-28/"', open(s.d + '/kr/juwmaq/index.html').read())
         s.at(30, 8); s.assertEqual(len(s.r), 1)
     def test_r_crash(s):
