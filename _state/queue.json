@@ -1350,6 +1350,7 @@
   "13": "no story",
   "130": "flydubai-sud",
   "132": "ustirt-burgilaw",
+  "133": "sociallik-karta",
   "14": "kuba-aqsh-qatnas",
   "15": "kubaga-soqqi",
   "16": "no story",
@@ -2096,6 +2097,12 @@
    "message": 62,
    "since": "2026-12-30T09:11:46+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "sociallik-karta": {
+   "proof": "2026-12-31T12:06:47+05:00",
+   "since": "2026-12-31T12:06:47+05:00",
+   "state": "page",
    "tries": 0
   },
   "stanciya-suwitiw": {
