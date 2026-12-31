@@ -1736,6 +1736,7 @@
   "158": "miy-suwret",
   "159": "haywanlar-tili",
   "16": "no story",
+  "160": "winrust",
   "17": "benzin-importi",
   "18": "ormuz-minalar",
   "19": "kosmos-nasosi",
@@ -2780,6 +2781,12 @@
    "message": 26,
    "since": "2026-12-29T01:51:39+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "winrust": {
+   "proof": "2026-12-31T20:57:57+05:00",
+   "since": "2026-12-31T20:57:57+05:00",
+   "state": "page",
    "tries": 0
   },
   "woolworths-kiberhujim": {
