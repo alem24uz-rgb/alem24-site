@@ -1,6 +1,6 @@
 """Posts one channel story every half hour, day and night (his wish, 30 Dec 2026), in Janibek's group, from Alimbek's own account (his decision, 29 Dec 2026).
 python3 group.py post | login | check
-It does only this: one copy of a channel post to one group, with the line JOIN at its end. It reads only that one post of our own channel. Keys: TG_API_ID, TG_API_HASH, TG_SESSION (GitHub secrets that he pasted himself; never print them).
+It does only this: one real forward of a channel post to one group (his wish, 31 Dec 2026: "Forwarded from ÁLEM 24", and the views count on the channel post). It reads only that one post of our own channel. Keys: TG_API_ID, TG_API_HASH, TG_SESSION (GitHub secrets that he pasted himself; never print them).
 "stop Janibek": "group": false in config.json. The list of what was sent lives in the branch "videos" (group.json)."""
 import asyncio, base64, datetime as D, io, json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path[:0] = [HERE, HERE + '/video']
@@ -9,7 +9,6 @@ GROUP, GROUP_ID, FIRST_NEW, FILE = 'Nukus_kvartira_uy_jay_chat', 3893433195, 42,
 WAITING = ('qirgiz-elektr', 'qitay-bajlari', 'fico-moskva', 'kuba-keneste')      # were scheduled by hand for the evening of 29 Dec and taken back: the program posts them
 TOP = ('bajixana-tolemi', 'askeriy-pensiya', 'sirt-el-oqiw', 'taksi-qqs', 'dollar-kursi', 'qazaqstan-qazeta', 'beruniy-suw')      # these go first, in this order (30 Dec 2026)
 USEFUL = choose.FIRST + ('Paydalı',)      # local news and news about people's money and papers; anything else only fills an empty hour
-JOIN = '👉 Күн сайын районыңыздың жаңалықлары, өз тилиңизде. Қосылың: @alem24_uz'
 now = lambda: D.datetime.now(choose.TZ)
 def read(): f = choose.api(FILE + '?ref=videos'); return (json.loads(base64.b64decode(f['content'])), f['sha']) if f else ({'sent': {}}, None)
 def save(v, sha, say):
@@ -34,10 +33,6 @@ def client(session='', listen=False):
     from telethon import TelegramClient
     from telethon.sessions import StringSession
     return TelegramClient(StringSession(session), int(os.environ['TG_API_ID'].strip()), os.environ['TG_API_HASH'].strip(), device_model='ALEM 24 poster', system_version='GitHub', app_version='1.0', receive_updates=listen, flood_sleep_threshold=0, connection_retries=3)
-def ending(text, marks):
-    """The post's own last line, @alem24_uz, becomes the line JOIN. Marks (bold, links) that stood on it go too."""
-    text = text.rstrip().removesuffix('@alem24_uz').rstrip(); n = len(text.encode('utf-16-le')) // 2
-    return text + '\n\n' + JOIN, [m for m in marks or [] if m.offset + m.length <= n]
 async def send(message=None):
     """One post. Without a message it only looks if the login works and if he may write there."""
     c = client(os.environ['TG_SESSION'].strip()); await c.connect()
@@ -46,12 +41,10 @@ async def send(message=None):
         g = await c.get_entity(GROUP)
         if g.id != GROUP_ID: raise PermissionError('the name of the group belongs to another group now')
         if message is None: p = await c.get_permissions(g, 'me'); return 'the login works, he is ' + ('banned there' if p.is_banned else 'in the group') + (', and members may write' if not (g.default_banned_rights and g.default_banned_rights.send_messages) else ', but members may not write')
-        from telethon.tl.types import MessageMediaPhoto, MessageMediaDocument
         m = await c.get_messages('@alem24_uz', ids=message)
         if not m or not m.message: raise LookupError('the post is not in the channel')
-        text, marks = ending(m.message, m.entities)
-        if isinstance(m.media, (MessageMediaPhoto, MessageMediaDocument)): r = await c.send_file(g, m.media, caption=text, formatting_entities=marks)
-        else: r = await c.send_message(g, text, formatting_entities=marks, link_preview=False)
+        r = await c.forward_messages(g, m)      # one post, with the name of the channel on top
+        if not r or not r.fwd_from: raise RuntimeError('Telegram did not make a forward')
         return r.id
     finally: await c.disconnect()
 def post():
