@@ -2685,6 +2685,11 @@
    "state": "posted",
    "tries": 0
   },
+  "iran-eskertiw": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "iran-soylesiw": {
    "day": "2026-12-29",
    "id": "18186850264431279",
