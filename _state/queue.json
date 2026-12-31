@@ -1478,7 +1478,7 @@
   "dari-rekord": {
    "proof": "2026-12-31T09:20:32+05:00",
    "since": "2026-12-31T09:20:32+05:00",
-   "state": "page",
+   "state": "queued",
    "tries": 0
   },
   "dollar-kursi": {
