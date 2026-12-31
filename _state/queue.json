@@ -3594,6 +3594,11 @@
    "state": "posted",
    "tries": 0
   },
+  "miy-doom": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "miy-suwret": {
    "day": "2026-12-31",
    "id": "18127791922950891",
