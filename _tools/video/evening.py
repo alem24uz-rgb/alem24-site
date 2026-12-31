@@ -141,14 +141,14 @@ def make(w, out):
     if len(script(S, t)) + 2 != len(json.load(open(w + '/lines.json'))): raise SystemExit('A story was changed meanwhile')
     fast.make(S, cyr.cyr(NAME), cyr.cyr(date(t)), w, out, 1.0, extra)      # no voice is made quicker, the computer's neither (Alimbek, 31 Dec 2026)
 def texts(day, S, real=False):
-    """What stands under the video: Telegram with links; everything in Cyrillic."""
+    """What stands under the video, in Cyrillic. In Telegram without any link or @name: many groups delete posts with links (Alimbek, 31 Dec 2026)."""
     import reels
     d = f'{int(day[8:])}-{MONTH[int(day[5:7]) - 1]}'; head = f'{NAME}: {d}'; T = [cyr.cyr(m['title'], cyr.names(m), m.get('cyr')) for m in S]; tail = 'https://alem24.uz/kr/'; note = '' if real else cyr.cyr(reels.NOTE)
-    tg, n, left = f'🎬 <b>{cyr.cyr(head)}</b>\n', len(cyr.cyr(head)) + 90 + len(TAGS), 0      # Telegram takes 1024 letters under a video: as many titles as fit, each one a link
+    tg, n, left = f'🎬 <b>{cyr.cyr(head)}</b>\n', len(cyr.cyr(head)) + 90 + len(TAGS), 0      # Telegram takes 1024 letters under a video: as many titles as fit
     for m, x in zip(S, T):
         if left or n + len(x) + 4 > 1010: left += 1; continue
-        tg += f'\n🔹 <a href="https://alem24.uz/kr/{m["slug"]}/">{html.escape(x, quote=False)}</a>'; n += len(x) + 4
-    tg += (f'\n\n👉 <a href="{tail}">{cyr.cyr(f"Jáne {left} jańalıq saytta")}</a>' if left else '') + f'\n\n{TAGS}\n\nЖазылың: @alem24_uz'
+        tg += f'\n🔹 {html.escape(x, quote=False)}'; n += len(x) + 4
+    tg += (cyr.cyr(f'\n\n👉 Jáne {left} jańalıq saytta') if left else '') + f'\n\n{TAGS}\n\n' + cyr.cyr('ÁLEM 24 kanalına jazılıń!')
     def long(room, last):      # Instagram takes 2200 letters, YouTube 5000 bytes
         a, z, more = f'{cyr.cyr(head)}\n\n', f'\n\n{last}\n\n{note}\n\n{TAGS} #қарақалпақша', cyr.cyr('hám basqa jańalıqlar'); r = ''
         for x in T:
@@ -177,6 +177,11 @@ def post(w, out, only_me):
         try: reels.shelf()
         except Exception as e: print('the shelf was not emptied:', type(e).__name__)
     bot('sendMessage', {'chat_id': owner(), 'text': '🎬 The evening video is out.\n' + '\n'.join(said)})
+def text(w):
+    """Writes the text under today's video in the channel once more, with today's rules. The video itself stays."""
+    from show import bot
+    j = json.load(open(w + '/evening.json')); v = choose.read()[0]['evening-' + j['day']]; late(w, D.datetime.fromtimestamp(v['at'], choose.TZ)); j = json.load(open(w + '/evening.json')); S = [film.load(s) for s in j['slugs'] + j.get('late', [])]
+    bot('editMessageCaption', {'chat_id': json.load(open(ROOT + '/_tools/config.json'))['channel'], 'message_id': v['message'], 'caption': texts(j['day'], S)[0], 'parse_mode': 'HTML'}); print('the text is new:', len(S), 'stories')
 if __name__ == '__main__':
     do, w, out = sys.argv[1:4]
     if do == 'plan': plan(w)
@@ -186,6 +191,7 @@ if __name__ == '__main__':
         except (Exception, SystemExit): done = False
         print('go=' + ('no' if out == 'post' and (done or (now().hour, now().minute) >= LAST) else 'yes'))
     elif do == 'model': model(w)
+    elif do == 'text': text(w)
     elif do == 'his': his(w, out)
     elif do == 'voice':
         import voice
