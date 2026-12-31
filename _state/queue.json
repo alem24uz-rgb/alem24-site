@@ -1994,8 +1994,10 @@
    "tries": 0
   },
   "biypul-dariler": {
+   "cyr": true,
+   "message": 154,
    "since": "2026-12-31T21:06:24+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "biypul-emlew": {
