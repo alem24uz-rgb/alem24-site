@@ -690,7 +690,8 @@
    "tries": 0
   },
   "aqsh-stavka": {
-   "state": "new",
+   "day": "2026-12-31",
+   "state": "sending",
    "tries": 0
   },
   "aqterek-baqsha": {
