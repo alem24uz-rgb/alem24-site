@@ -1321,6 +1321,7 @@
   "128": "byudjet-2027",
   "129": "tajik-bankler",
   "13": "no story",
+  "130": "flydubai-sud",
   "14": "kuba-aqsh-qatnas",
   "15": "kubaga-soqqi",
   "16": "no story",
@@ -1634,6 +1635,12 @@
    "message": 27,
    "since": "2026-12-29T07:29:01+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "flydubai-sud": {
+   "proof": "2026-12-31T11:36:48+05:00",
+   "since": "2026-12-31T11:36:48+05:00",
+   "state": "page",
    "tries": 0
   },
   "garri-potter": {
