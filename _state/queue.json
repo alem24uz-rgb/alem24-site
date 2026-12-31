@@ -1984,6 +1984,11 @@
    "state": "posted",
    "tries": 0
   },
+  "bmsh-pollard": {
+   "day": "2026-12-31",
+   "state": "sending",
+   "tries": 0
+  },
   "bozataw-bazar": {
    "day": "2026-12-30",
    "id": "17998564545084601",
