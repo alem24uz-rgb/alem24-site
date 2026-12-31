@@ -1800,9 +1800,11 @@
    "tries": 0
   },
   "kaliforniya-dawil": {
+   "cyr": true,
+   "message": 125,
    "proof": "2026-12-31T13:28:14+05:00",
    "since": "2026-12-31T13:28:14+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "karlsen-blic": {
