@@ -1524,9 +1524,11 @@
  "seeded": "0c389379a6cee81b4239fc9b4e4df9c22655aac3",
  "stories": {
   "amiwdarya-rezervat": {
+   "cyr": true,
+   "message": 131,
    "proof": "2026-12-31T15:03:21+05:00",
    "since": "2026-12-31T15:03:21+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "aqsh-boran": {
