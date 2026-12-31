@@ -2190,7 +2190,7 @@
   "claude-jin": {
    "proof": "2027-01-01T00:23:22+05:00",
    "since": "2027-01-01T00:23:22+05:00",
-   "state": "page",
+   "state": "queued",
    "tries": 0
   },
   "dari-rekord": {
