@@ -24,6 +24,7 @@
   "tries": 0
  },
  "2026-12-30": {
+  "message": 109,
   "slugs": [
    "erkindarya-orayi",
    "dollar-kursi",
@@ -31,7 +32,7 @@
    "oqitiwshi-is-haqi",
    "qazaqstan-bitkoin"
   ],
-  "state": "sending",
+  "state": "posted",
   "tries": 0
  }
 }
