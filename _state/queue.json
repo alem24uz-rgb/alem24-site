@@ -3131,7 +3131,8 @@
   },
   "qazaqstan-saylaw": {
    "day": "2026-12-31",
-   "state": "sending",
+   "id": "18366840565217312",
+   "state": "posted",
    "tries": 0
   },
   "qazaqstan-teleskop": {
