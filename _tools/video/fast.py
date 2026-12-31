@@ -30,7 +30,7 @@ def scene(m, k, n, secs, w, late=0):
         crop(m, 2160, PH * 2).save(p('p.jpg'), quality=92); ins += ['-i', p('p.jpg')]; jump = .05 if sad else .22; flash = '' if sad else ',fade=t=in:st=0:d=0.16:color=white'
         F = f"[3:v]zoompan=z='1.03+{jump}*exp(-on/4)+0.07*on/{N}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={N}:s=1080x{PH}:fps=30{flash}[p];[0:v][p]overlay=0:0[b];"; last = 'b'
     F += f"[{last}][1:v]overlay=0:0[c];[c][2:v]overlay=x='{0 if sad else 900}*exp(-t*15)':y={box[1]}[o]"
-    run(*ins, '-filter_complex', F, '-map', '[o]', '-frames:v', str(N), '-r', '30', '-threads', '2', '-c:v', 'libx264', '-crf', '23', '-maxrate', '1700k', '-bufsize', '3400k', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', p('m.mp4'))
+    run(*ins, '-filter_complex', F, '-map', '[o]', '-frames:v', str(N), '-r', '30', '-threads', '2', '-c:v', 'libx264', '-crf', '23', '-maxrate', '1350k', '-bufsize', '2700k', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', p('m.mp4'))
     for f in ('all.png', 't.png', 'o.png', 'bg.png', 'p.jpg'):
         if os.path.exists(p(f)): os.remove(p(f))
     return f'n{k}-m.mp4'
@@ -71,8 +71,8 @@ def sound(w, V, C, B, E, sad, out):
         i = int(at * SR); s = max(0, -i); i = max(0, i); k = min(x.shape[1] - s, n - i)
         if k > 0: L[:, i:i + k] += x[:, s:s + k] * g
     for f, at in V: x = wav(f, 1); a = np.abs(x); x *= .13 / max(1e-3, np.sqrt(np.mean(x[a > a.max() * .06] ** 2))); put(voc, np.repeat(x, 2, 0), at, 1)      # every line equally loud
-    m = wav(OGG + 'theme.ogg'); a, z = int((HIT + 2) * SR), int((E if sad else B + .75) * SR); r = np.tile(m, (1, (z - a) // m.shape[1] + 1))[:, :z - a]; r[:, -int(.8 * SR):] *= np.linspace(1, 0, int(.8 * SR)); bed[:, a:z] = r * .42
-    put(bed, wav(OGG + 'sting.ogg'), 0, .75); W_ = {f: wav(OGG + f + '.ogg') for f in ('whoosh', 'boom', 'last', 'ding0', 'ding1', 'ding2', 'ding3')}
+    m = wav(OGG + 'theme.ogg'); a, z = int((HIT + 2) * SR), int((E if sad else B + .75) * SR); r = np.tile(m, (1, (z - a) // m.shape[1] + 1))[:, :z - a]; r[:, -int(.8 * SR):] *= np.linspace(1, 0, int(.8 * SR)); bed[:, a:z] = r * .3
+    put(bed, wav(OGG + 'sting.ogg'), 0, .62); W_ = {f: wav(OGG + f + '.ogg') for f in ('whoosh', 'boom', 'last', 'ding0', 'ding1', 'ding2', 'ding3')}
     for q, (at, kind) in enumerate(C):
         put(fx, W_['whoosh'], at - .27, .05 if kind == 'soft' else .11)
         if kind != 'soft': put(fx, W_[f'ding{q % 4}'], at, .17)      # a small bright bell, one step higher each time
@@ -80,18 +80,19 @@ def sound(w, V, C, B, E, sad, out):
     if not sad: put(bed, W_['last'], B - .9, .6)
     s = 480; v = np.sqrt(np.add.reduceat((voc ** 2).mean(0), np.arange(0, n, s)) / s) > .012; g, G = 0., np.zeros(len(v))      # the music steps back while somebody speaks
     for i, on in enumerate(v): g += ((1. if on else 0.) - g) * (.35 if on else .035); G[i] = g
-    G = np.interp(np.arange(n), np.arange(len(G)) * s, G); mix = voc * 1.9 + (bed * (1 - .6 * G) + fx * (1 - .35 * G)) * .8; mix.T.astype('<f4').tofile(p('mix.raw'))
+    G = np.interp(np.arange(n), np.arange(len(G)) * s, G); mix = voc * 2.3 + (bed * (1 - .6 * G) + fx * (1 - .35 * G)) * .8; mix.T.astype('<f4').tofile(p('mix.raw'))
     run('-i', p('v.mp4'), '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', p('mix.raw'), '-map', '0:v', '-map', '1:a', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=9', '-t', f'{E:.3f}', '-c:v', 'copy', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', p('tmp.mp4')); os.replace(p('tmp.mp4'), out); os.remove(p('mix.raw'))
 def make(S, name, day, w, out, fast, late=()):
     """S: the stories. w has s0.wav (greeting), s1.wav ... (titles), then the name of the site and the last sentence. fast: how much quicker the voice may be, at most."""
+    gap = .3 if fast <= 1 else GAP      # a real voice is not made quicker, and it may breathe (Alimbek, 31 Dec 2026)
     p = lambda f: f'{w}/{f}'; n = len(S); K = n + 3; raw = [p(f's{i}.wav') for i in range(K)]
     with ThreadPoolExecutor(4) as T:
-        list(T.map(lambda i: run('-i', raw[i], '-af', film.TRIM, '-ar', '48000', '-ac', '1', p(f'q{i}.wav')), range(K))); D = [dur(p(f'q{i}.wav')) for i in range(K)]; brand, end = D[n + 1], D[n + 2]; fixed = HIT + .1 + brand + .15 + .25 + .35 + end + .9 + n * GAP
+        list(T.map(lambda i: run('-i', raw[i], '-af', film.TRIM, '-ar', '48000', '-ac', '1', p(f'q{i}.wav')), range(K))); D = [dur(p(f'q{i}.wav')) for i in range(K)]; brand, end = D[n + 1], D[n + 2]; fixed = HIT + .1 + brand + .15 + .25 + .35 + end + .9 + n * gap
         x = min(fast, max(1.06, sum(D[:n + 1]) / max(20, 176 - fixed)))      # under three minutes if it can be (a YouTube Short), but never too quick to understand
         list(T.map(lambda i: run('-i', p(f'q{i}.wav'), '-af', f'atempo={x:.4f},{RADIO}', '-ar', '48000', p(f'a{i}.wav')), range(n + 1))); list(T.map(lambda i: (run('-i', p(f'q{i}.wav'), '-af', RADIO, '-ar', '48000', p(f'r{i}.wav')), os.replace(p(f'r{i}.wav'), p(f'q{i}.wav'))), (n + 1, n + 2))); D[:n + 1] = [dur(p(f'a{i}.wav')) for i in range(n + 1)]
         card = HIT + .1 + brand + .1; ni = round((card + .05 + max(D[0], 1.4) + .2) * FPS); at = ni / FPS; V = [(p(f'q{n + 1}.wav'), HIT + .1), (p('a0.wav'), card + .05)]; C, jobs, old = [], [], None
         for k, m in enumerate(S, 1):
-            f = round((D[k] + GAP) * FPS); home = m['section'] if m['section'] in COLOR else 'world'; C.append((at, 'soft' if film.mood(m) == 'serious' else 'hit' if home != old else 'pop')); old = home; V.append((p(f'a{k}.wav'), at + .06)); jobs.append(T.submit(scene, m, k, n, f / FPS, w)); at += f / FPS
+            f = round((D[k] + gap) * FPS); home = m['section'] if m['section'] in COLOR else 'world'; C.append((at, 'soft' if film.mood(m) == 'serious' else 'hit' if home != old else 'pop')); old = home; V.append((p(f'a{k}.wav'), at + .06)); jobs.append(T.submit(scene, m, k, n, f / FPS, w)); at += f / FPS
         for q, m in enumerate(late, 1): C.append((at, 'soft' if film.mood(m) == 'serious' else 'hit' if q == 1 else 'pop')); f = round(QUIET * FPS); jobs.append(T.submit(scene, m, n + q, n, f / FPS, w, q)); at += f / FPS      # came after the script: only to read, with the music
         no = round((.35 + end + .9) * FPS); film.brand(w, 1, no, 'Жазылың: @alem24_uz'); opening(S, name, day, w, ni, card); files = ['i.mp4'] + [j.result() for j in jobs] + ['o.mp4']
     open(p('l.txt'), 'w').write(''.join(f'file {f}\n' for f in files)); run('-f', 'concat', '-i', p('l.txt'), '-c', 'copy', p('v.mp4')); E = at + no / FPS; V.append((p(f'q{n + 2}.wav'), at + .35)); sad = film.mood((*S, *late)[-1]) == 'serious'

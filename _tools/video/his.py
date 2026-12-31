@@ -34,9 +34,26 @@ def edges(m, at, hole=False):
             if p[i] - p[i - 1] > .45: p = p[i:]; break
     return p[0], p[-1]
 def loud(x, h=160): return np.sqrt(np.array([np.mean(x[i:i + 2 * h] ** 2) for i in range(0, max(1, len(x) - 2 * h), h)]))      # every 0.01 seconds
+def clean(file):
+    """DeepFilterNet (AI, free licence) takes the noise and the echo of the room away. Without it the recording stays as it is."""
+    import shutil
+    if not shutil.which('deep-filter'): return file
+    try: subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', file, '-ac', '1', '-ar', '48000', '-c:a', 'pcm_s16le', '/tmp/dirty.wav'], check=True); subprocess.run(['deep-filter', '--pf', '-o', '/tmp/cleaned', '/tmp/dirty.wav'], check=True, capture_output=True, timeout=600); print('the noise was taken away'); return '/tmp/cleaned/dirty.wav'
+    except Exception as x: print('not cleaned:', type(x).__name__); return file
+def tight(y, q, hz):
+    """A stop of more than 0.35 seconds inside a line becomes 0.18 seconds."""
+    out, last, k = [], 0, None; f = int(.008 * hz); up = np.linspace(0, 1, f)
+    for i in range(len(q) + 1):
+        if i < len(q) and q[i]: k = i if k is None else k
+        elif k is not None:
+            if i - k > 35 and 0 < k and i < len(q): out.append(y[last:int((k + 9) * hz / 100)].copy()); last = int((i - 9) * hz / 100)
+            k = None
+    out.append(y[last:].copy())
+    for a, b in zip(out, out[1:]): a[-f:] *= up[::-1]; b[:f] *= up
+    return np.concatenate(out)
 def split(file, lines, out, words=None, gone=None):
     """gone: a list. Then up to 75 of 100 lines may be missing: their numbers go into it, and those files are not written."""
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', file, '-ac', '1', '-ar', '48000', '-af', 'highpass=f=70,afftdn=nr=12:nf=-35,loudnorm=I=-18:TP=-2:LRA=7,aresample=48000', '/tmp/his.wav'], check=True)
+    file = clean(file); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', file, '-ac', '1', '-ar', '48000', '-af', 'highpass=f=70,afftdn=nr=12:nf=-35,loudnorm=I=-18:TP=-2:LRA=7,aresample=48000', '/tmp/his.wav'], check=True)
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', '/tmp/his.wav', '-ar', str(SR), '/tmp/his16.wav'], check=True); x, _ = sf.read('/tmp/his16.wav', dtype='float32'); X, hz = sf.read('/tmp/his.wav', dtype='float32')
     W = words or hear(x); b, at = '', []
     for w, s, e in W:
@@ -45,7 +62,7 @@ def split(file, lines, out, words=None, gone=None):
     P = [plain(t) for t in lines]; M = match(''.join(P), b); k = 0; got = []
     for t in P: m = M[k:k + len(t)]; got.append(m); k += len(t)
     each = [float(np.mean(m >= 0)) for m in got]; all_ = float(np.mean(M >= 0)); print('heard:', ' '.join(f'{v:.2f}' for v in each), '| all', f'{all_:.2f}', flush=True)
-    bad = [i for i, v in enumerate(each) if v < .33]      # a line that is not there reaches 0.12; a line read in his own way 0.5
+    bad = [i for i, v in enumerate(each) if v < (.33 if gone is None else .58)]      # a line that is not there reaches 0.12; a line read in his own way 0.5
     if bad and gone is not None and len(bad) <= .75 * len(lines): gone += bad
     elif bad: return 'I did not hear ' + ', '.join('"' + lines[i][:40] + '..."' for i in bad[:3])
     keep = [i for i in range(len(lines)) if i not in (gone or [])]; all_ = float(np.mean(np.concatenate([got[i] for i in keep]) >= 0))
@@ -71,4 +88,4 @@ def split(file, lines, out, words=None, gone=None):
         a = begin.get(w, a)
         e = np.flatnonzero(r[int(a * 100):int(z * 100)] >= np.percentile(r, 95) * .06)
         if not len(e): return f'line {k + 1} is silent'
-        s, t = max(a, a + e[0] / 100 - .08), min(z, a + e[-1] / 100 + .14); y = X[int(s * hz):int(t * hz)].copy(); f = int(.012 * hz); y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f); sf.write(f'{out}/s{k}.wav', y / max(.05, abs(y).max()) * .8, hz)
+        s, t = max(a, a + e[0] / 100 - .08), min(z, a + e[-1] / 100 + .14); y = tight(X[int(s * hz):int(t * hz)].copy(), q[int(s * 100):int(t * 100)], hz); f = int(.012 * hz); y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f); sf.write(f'{out}/s{k}.wav', y / max(.05, abs(y).max()) * .8, hz)

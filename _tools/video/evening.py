@@ -94,7 +94,7 @@ def wait(w, out, nap=15):
     import base64
     from show import bot, owner
     j = json.load(open(w + '/evening.json')); end = now().replace(hour=20, minute=59, second=30, microsecond=0); left = lambda: (end - now()).total_seconds(); mine = None
-    if j.get('his') is True and left() > 90:
+    if (j.get('his') is True or os.environ.get('BUTTON') == 'yes') and left() > 90:
         try: mine = bot('sendVideo', {'chat_id': owner(), 'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'caption': '🎬 Your evening video is ready. Press the button to post it now. If you do not press, it goes out by itself at 21:00.', 'reply_markup': json.dumps({'inline_keyboard': [[{'text': '▶️ Post now', 'callback_data': 'e:' + j['day']}]]})}, out)
         except SystemExit as x: print('no button:', x)      # then simply 21:00
     while left() > 0:
@@ -117,7 +117,7 @@ def make(w, out):
     import fast
     extra = late(w); j = json.load(open(w + '/evening.json')); t = D.datetime.strptime(j['day'], '%Y-%m-%d'); S = [film.load(s) for s in j['slugs']]
     if len(script(S, t)) + 2 != len(json.load(open(w + '/lines.json'))): raise SystemExit('A story was changed meanwhile')
-    fast.make(S, cyr.cyr(NAME), cyr.cyr(date(t)), w, out, 1.2 if j.get('his') is True else 1.28, extra)
+    fast.make(S, cyr.cyr(NAME), cyr.cyr(date(t)), w, out, 1.0 if j.get('his') is True else 1.28, extra)
 def texts(day, S, real=False):
     """What stands under the video: Telegram with links; everything in Cyrillic."""
     import reels
