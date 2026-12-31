@@ -351,8 +351,9 @@
    "message": 238028
   },
   "yanvar-hawa": {
-   "state": "sending",
-   "at": "2026-12-31 21:31"
+   "state": "done",
+   "at": "2026-12-31 21:31",
+   "message": 238037
   }
  },
  "last": 1798734692
