@@ -1122,6 +1122,7 @@
   "113": "karlsen-blic",
   "114": "kuba-soylesiw",
   "115": "tramp-putin",
+  "116": "bmsh-pollard",
   "12": "artemis-raketa",
   "13": "no story",
   "14": "kuba-aqsh-qatnas",
@@ -1325,6 +1326,12 @@
    "message": 77,
    "since": "2026-12-30T13:33:05+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "bmsh-pollard": {
+   "proof": "2026-12-31T07:21:59+05:00",
+   "since": "2026-12-31T07:21:59+05:00",
+   "state": "page",
    "tries": 0
   },
   "bozataw-bazar": {
