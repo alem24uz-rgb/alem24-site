@@ -1476,9 +1476,11 @@
    "tries": 0
   },
   "dari-rekord": {
+   "cyr": true,
+   "message": 114,
    "proof": "2026-12-31T09:20:32+05:00",
    "since": "2026-12-31T09:20:32+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "dollar-kursi": {
