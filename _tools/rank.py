@@ -4,7 +4,7 @@ import datetime as D, hashlib, html, io, json, os, re, statistics, time
 from concurrent.futures import ThreadPoolExecutor
 TZ = D.timezone(D.timedelta(hours=5)); PATH = '/reyting/'; FILE = '/_state/rank.json'; PIC = '/img/tg/'; HERE = os.path.dirname(os.path.abspath(__file__)); LIST = HERE + '/rank-channels.json'; HTML = HERE + '/rank-page.html'
 NEED, LEAST, SUBS, PAGES, HOUR, LIMIT, PAUSE = 10, 5, 50, 6, 5, 420, .7      # posts counted, fewest posts, fewest subscribers, pages back, the hour of the day, seconds for one round, seconds between questions
-DAY = D.timedelta(days=1)
+DAY = D.timedelta(days=1); FRESH, FEW = 90, 2      # only posts of the last 90 days count (his yes, 31 Dec 2026: a quiet channel must not stand high because of old posts), and at least two of them
 def num(s):
     m = re.fullmatch(r'([\d.]+)([KM]?)', re.sub(r'[\s,\u00a0]', '', s).upper()); return round(float(m[1]) * {'': 1, 'K': 1e3, 'M': 1e6}[m[2]]) if m else None
 def posts(t):
@@ -26,8 +26,8 @@ def read(c, ask, now):
         if not got or len(all_) == size or sum(now - at >= DAY for _, at in all_.values()) >= NEED: break
         url = f'https://t.me/s/{u}?before={min(n for n, _, _ in got)}'
     if not all_: raise ValueError('no public posts')
-    old = [all_[n][0] for n in sorted(all_) if now - all_[n][1] >= DAY][-NEED:]
-    return {'u': u, 't': title, 'subs': subs, 'views': round(statistics.median(old)) if old else 0, 'posts': old, 'last': max(at for _, at in all_.values()).astimezone(TZ).strftime('%Y-%m-%d'), 'read': now.isoformat(timespec='minutes')}, pic
+    known = [all_[n] for n in sorted(all_) if now - all_[n][1] >= DAY][-NEED:]; old = [v for v, at in known if now - at <= FRESH * DAY]
+    return {'u': u, 't': title, 'subs': subs, 'views': round(statistics.median(old)) if old else 0, 'posts': old, 'n': len(known), 'last': max(at for _, at in all_.values()).astimezone(TZ).strftime('%Y-%m-%d'), 'read': now.isoformat(timespec='minutes')}, pic
 def picture(root, u, b):
     """The channel's own round picture, small; written only when it changed."""
     from PIL import Image
@@ -35,7 +35,7 @@ def picture(root, u, b):
     if not os.path.exists(f) or open(f, 'rb').read() != o.getvalue(): open(f, 'wb').write(o.getvalue())
 def update(root, get, now, pause=PAUSE):
     f = root + FILE; old = json.load(open(f, encoding='utf-8')) if os.path.exists(f) else {}; L = json.load(open(LIST, encoding='utf-8')); names = sorted(c['u'] for c in L); today = now.strftime('%Y-%m-%d')
-    if old.get('names') == names and (old['updated'][:10] == today or now.hour < HOUR): return False      # once a day, and at once when the list of channels was changed
+    if old.get('names') == names and old.get('fresh') == FRESH and (old['updated'][:10] == today or now.hour < HOUR): return False      # once a day, and at once when the list of channels was changed
     if old.get('tried') and now - D.datetime.fromisoformat(old['tried']) < D.timedelta(hours=1): return False
     end = time.monotonic() + LIMIT
     def ask(u):
@@ -61,12 +61,12 @@ def update(root, get, now, pause=PAUSE):
     kept = {x['u']: x for x in old.get('channels', [])}; X = []
     for c, x in zip(L, got):
         x = x or kept.get(c['u'])
-        if x and now - D.datetime.fromisoformat(x['read']) < 3 * DAY and len(x['posts']) >= LEAST and x['subs'] >= SUBS and now - D.datetime.fromisoformat(x['last'] + 'T12:00+05:00') < 30 * DAY: X.append({k: v for k, v in x.items() if k != 'was'})
+        if x and now - D.datetime.fromisoformat(x['read']) < 3 * DAY and x.get('n', len(x['posts'])) >= LEAST and len(x['posts']) >= FEW and x['subs'] >= SUBS and now - D.datetime.fromisoformat(x['last'] + 'T12:00+05:00') < 30 * DAY: X.append({k: v for k, v in x.items() if k != 'was'})
     X.sort(key=lambda x: (-x['views'], -x['subs'])); H = old.get('history', {}); prev = H.get(max((d for d in H if d < today), default=''), {})
     for x in X:
         if x['u'] in prev: x['was'] = prev[x['u']][0]
     H[today] = {x['u']: [i + 1, x['views'], x['subs']] for i, x in enumerate(X)}
-    save({'updated': now.isoformat(timespec='minutes'), 'tried': now.isoformat(timespec='minutes'), 'names': names, 'channels': X, 'history': H}); stats(root, H, {x['u'] for x in X}); print(f'Ranking: {len(X)} channels, {sum(x is None for x in got)} not read'); return True
+    save({'fresh': FRESH, 'updated': now.isoformat(timespec='minutes'), 'tried': now.isoformat(timespec='minutes'), 'names': names, 'channels': X, 'history': H}); stats(root, H, {x['u'] for x in X}); print(f'Ranking: {len(X)} channels, {sum(x is None for x in got)} not read'); return True
 def stats(root, H, names):
     """/reyting/stats.json: the day-by-day numbers of the last year for the charts. The state file keeps every day (Alimbek, 31 Dec 2026)."""
     days = sorted(H)[-366:]; os.makedirs(root + PATH, exist_ok=True)
