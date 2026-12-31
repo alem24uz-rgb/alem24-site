@@ -259,7 +259,11 @@
    "state": "done",
    "at": "2026-12-31 09:31",
    "message": 237682
+  },
+  "bayram-xizmetleri": {
+   "state": "sending",
+   "at": "2026-12-31 10:01"
   }
  },
- "last": 1798691467
+ "last": 1798693276
 }
