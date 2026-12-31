@@ -1761,6 +1761,7 @@
   "16": "no story",
   "160": "winrust",
   "165": "yanvar-hawa",
+  "166": "biypul-dariler",
   "17": "benzin-importi",
   "18": "ormuz-minalar",
   "19": "kosmos-nasosi",
@@ -1987,6 +1988,12 @@
    "message": 88,
    "since": "2026-12-30T18:01:47+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "biypul-dariler": {
+   "proof": "2026-12-31T21:06:24+05:00",
+   "since": "2026-12-31T21:06:24+05:00",
+   "state": "page",
    "tries": 0
   },
   "biypul-emlew": {
