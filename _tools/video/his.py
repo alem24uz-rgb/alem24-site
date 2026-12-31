@@ -24,8 +24,18 @@ def match(a, b):
         elif abs(S[i, k] - S[i - 1, k] + .5) < 1e-3: i -= 1
         else: k -= 1
     return out
+def edges(m, at, hole=False):
+    """Where a line begins and ends. hole: the next line is missing, so letters behind a jump were found in something else."""
+    p = [at[i] for i in m if i >= 0]
+    if hole and len(p) > 24:
+        for i in range(len(p) - 12, len(p)):
+            if p[i] - p[i - 1] > .45: p = p[:i]; break
+        for i in range(12, 0, -1):
+            if p[i] - p[i - 1] > .45: p = p[i:]; break
+    return p[0], p[-1]
 def loud(x, h=160): return np.sqrt(np.array([np.mean(x[i:i + 2 * h] ** 2) for i in range(0, max(1, len(x) - 2 * h), h)]))      # every 0.01 seconds
-def split(file, lines, out, words=None):
+def split(file, lines, out, words=None, gone=None):
+    """gone: a list. Then up to 40 of 100 lines may be missing: their numbers go into it, and those files are not written."""
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', file, '-ac', '1', '-ar', '48000', '-af', 'highpass=f=70,afftdn=nr=12:nf=-35,loudnorm=I=-18:TP=-2:LRA=7,aresample=48000', '/tmp/his.wav'], check=True)
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', '/tmp/his.wav', '-ar', str(SR), '/tmp/his16.wav'], check=True); x, _ = sf.read('/tmp/his16.wav', dtype='float32'); X, hz = sf.read('/tmp/his.wav', dtype='float32')
     W = words or hear(x); b, at = '', []
@@ -36,17 +46,29 @@ def split(file, lines, out, words=None):
     for t in P: m = M[k:k + len(t)]; got.append(m); k += len(t)
     each = [float(np.mean(m >= 0)) for m in got]; all_ = float(np.mean(M >= 0)); print('heard:', ' '.join(f'{v:.2f}' for v in each), '| all', f'{all_:.2f}', flush=True)
     bad = [i for i, v in enumerate(each) if v < .33]      # a line that is not there reaches 0.12; a line read in his own way 0.5
-    if bad: return 'I did not hear ' + ', '.join('"' + lines[i][:40] + '..."' for i in bad[:3])
+    if bad and gone is not None and len(bad) <= .4 * len(lines): gone += bad
+    elif bad: return 'I did not hear ' + ', '.join('"' + lines[i][:40] + '..."' for i in bad[:3])
+    keep = [i for i in range(len(lines)) if i not in (gone or [])]; all_ = float(np.mean(np.concatenate([got[i] for i in keep]) >= 0))
     if all_ < .68: return 'the words are not the same as in the script'      # the right script reaches 0.85, a wrong one 0.55
-    r = loud(x); q = r < np.percentile(r, 95) * .06; cuts = [0.]
-    for m, n in zip(got, got[1:]):      # between two sentences: the longest silence near the place where the text changes
-        a, z = at[m[m >= 0][-1]], at[n[n >= 0][0]]; lo, hi = int(max(0, min(a, z) - .5) * 100), int((max(a, z) + .5) * 100); best = (0, (a + z) / 2); s = None
+    r = loud(x); q = r < np.percentile(r, 95) * .06; cuts = [0.]; begin = {}
+    for g, j in zip(keep, keep[1:]):      # between two sentences: the longest silence near the place where the text changes
+        m, n = got[g], got[j]; a, z = edges(m, at, j > g + 1)[1], edges(n, at, j > g + 1)[0]; lo, hi = int(max(0, min(a, z) - .5) * 100), int((max(a, z) + .5) * 100); best = (0, (a + z) / 2); s = None
         for i in range(lo, min(hi, len(q) - 1) + 1):
             if q[i] and i < min(hi, len(q) - 1): s = i if s is None else s
             elif s is not None: best = max(best, (i - s, (s + i) / 200)); s = None
+        if j > g + 1 and z - a > .8:      # a line between them is not good: what he said there is left out
+            L, k = [], None
+            for t in range(int(a * 100), min(int(z * 100), len(q) - 1) + 1):
+                if q[t] and t < min(int(z * 100), len(q) - 1): k = t if k is None else k
+                elif k is not None: L += [(k, t)] if t - k >= 12 else []; k = None
+            if len(L) > 1: begin[len(cuts)] = L[-1][1] / 100 - .1; cuts.append(max(L[0][0] / 100 + .1, cuts[-1] + .2)); continue
         cuts.append(max(best[1], cuts[-1] + .2))
-    cuts.append(len(x) / SR)
-    for k, (a, z) in enumerate(zip(cuts, cuts[1:])):
+    cuts.append(len(x) / SR); still = lambda i: 0 <= i and i + 12 < len(q) and q[i:i + 12].all()
+    if keep[0] > 0:      # the first or the last line is missing: what stands there is left out
+        t = int(edges(got[keep[0]], at, True)[0] * 100); begin[0] = next((i / 100 for i in range(t, 0, -1) if still(i)), 0)
+    if keep[-1] < len(lines) - 1: t = int(edges(got[keep[-1]], at, True)[1] * 100); cuts[-1] = next((i / 100 + .1 for i in range(t, len(q)) if still(i)), cuts[-1])
+    for w, (k, a, z) in enumerate(zip(keep, cuts, cuts[1:])):
+        a = begin.get(w, a)
         e = np.flatnonzero(r[int(a * 100):int(z * 100)] >= np.percentile(r, 95) * .06)
         if not len(e): return f'line {k + 1} is silent'
         s, t = max(a, a + e[0] / 100 - .08), min(z, a + e[-1] / 100 + .14); y = X[int(s * hz):int(t * hz)].copy(); f = int(.012 * hz); y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f); sf.write(f'{out}/s{k}.wav', y / max(.05, abs(y).max()) * .8, hz)
