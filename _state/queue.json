@@ -1011,7 +1011,8 @@
    "tries": 0
   },
   "san-42": {
-   "state": "new",
+   "day": "2027-01-01",
+   "state": "sending",
    "tries": 0
   },
   "sauran-stanciya": {
