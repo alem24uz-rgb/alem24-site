@@ -2253,8 +2253,10 @@
    "tries": 0
   },
   "livan-unifil": {
+   "cyr": true,
+   "message": 144,
    "since": "2026-12-31T20:27:18+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "liverpul-villa": {
