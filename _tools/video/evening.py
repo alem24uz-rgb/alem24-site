@@ -76,7 +76,7 @@ def his(w, how):
     if not j.get('asked'): return
     end = now().replace(hour=LAST[0], minute=LAST[1], second=0).timestamp() if how == 'post' else j['asked'] + 25 * 60; tell = lambda t: bot('sendMessage', {'chat_id': owner(), 'text': t})
     while True:
-        q = json.loads(base64.b64decode(choose.api('contents/_state/queue.json?ref=main')['content'])).get('voice') or {}
+        q = json.loads(base64.b64decode(choose.api('contents/_state/queue.json?ref=main')['content'])); q = q.get('recording') or q.get('voice') or {}
         if q.get('at', 0) >= j['asked'] and q['id'] != tried:
             tried = q['id']
             try:
@@ -93,7 +93,7 @@ def wait(w, out, nap=15):
     """Until 21:00. If he read it himself, he gets the finished video with a button: one press puts it out at once. Without a press it goes out at 21:00 (Alimbek, 30 Dec 2026)."""
     import base64
     from show import bot, owner
-    j = json.load(open(w + '/evening.json')); end = now().replace(hour=21, minute=0, second=0, microsecond=0); left = lambda: (end - now()).total_seconds(); mine = None
+    j = json.load(open(w + '/evening.json')); end = now().replace(hour=20, minute=59, second=30, microsecond=0); left = lambda: (end - now()).total_seconds(); mine = None
     if j.get('his') is True and left() > 90:
         try: mine = bot('sendVideo', {'chat_id': owner(), 'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'caption': '🎬 Your evening video is ready. Press the button to post it now. If you do not press, it goes out by itself at 21:00.', 'reply_markup': json.dumps({'inline_keyboard': [[{'text': '▶️ Post now', 'callback_data': 'e:' + j['day']}]]})}, out)
         except SystemExit as x: print('no button:', x)      # then simply 21:00
@@ -144,7 +144,7 @@ def post(w, out, only_me):
     if only_me: bot('sendVideo', T | {'chat_id': owner(), 'caption': '👀 Only for you, it is not posted anywhere.\n\n' + tg}, out); print('sent to the approver'); return
     if any(m.get('status') != 'approved' for m in S) or cfg.get('live') is not True or cfg.get('evening') is not True or j['day'] != now().strftime('%Y-%m-%d'): print('The evening video is switched off, or a story was taken back'); return
     k = 'evening-' + j['day']; v, sha = choose.read()
-    if k in v: raise SystemExit('The evening video of this day was already sent. It is never sent twice.')
+    if k in v: print('The evening video of this day was already sent. It is never sent twice.'); return
     v[k] = {'state': 'sending', 'day': j['day'], 'at': j.get('until') or j.get('at', 0)}; choose.save(v, sha, f'{k}: sending'); said = []; tell = lambda x: (print(x), said.append(x))      # saved BEFORE it is posted
     r = bot('sendVideo', T | {'chat_id': cfg['channel'], 'caption': tg}, out); v, sha = choose.read(); v[k].update(state='done', message=r['message_id']); choose.save(v, sha, f'{k}: done'); tell(f'Telegram: https://t.me/alem24_uz/{r["message_id"]}')
     if cfg.get('youtube') is True:
