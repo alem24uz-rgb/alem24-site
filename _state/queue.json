@@ -2056,8 +2056,10 @@
    "tries": 0
   },
   "iphone-aldaw": {
+   "cyr": true,
+   "message": 147,
    "since": "2026-12-31T20:42:42+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "ipoteka-krediti": {
