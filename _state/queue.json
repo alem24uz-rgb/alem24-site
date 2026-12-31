@@ -2061,9 +2061,11 @@
    "tries": 0
   },
   "jasalma-intellekt-boljaw": {
+   "cyr": true,
+   "message": 142,
    "proof": "2026-12-31T19:23:23+05:00",
    "since": "2026-12-31T19:23:23+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "jer-huqiqi": {
