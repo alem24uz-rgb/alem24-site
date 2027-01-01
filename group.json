@@ -404,7 +404,11 @@
    "state": "done",
    "at": "2027-01-01 06:31",
    "message": 238129
+  },
+  "qazaqstan-ayliq": {
+   "state": "sending",
+   "at": "2027-01-01 07:31"
   }
  },
- "last": 1798767085
+ "last": 1798770666
 }
