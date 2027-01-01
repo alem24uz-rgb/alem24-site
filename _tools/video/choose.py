@@ -31,7 +31,7 @@ def best(stories, queue, seen, now, daily):
 if __name__ == '__main__':
     do = sys.argv[1]; slug = sys.argv[2] if len(sys.argv) > 2 else None; now = D.datetime.now(TZ); v, sha = read(); cfg = json.load(open(film.ROOT + '/_tools/config.json'))
     if do == 'pick':
-        if cfg.get('live') is not True or cfg.get('youtube') is not True: print('Videos are switched off'); sys.exit()
+        if cfg.get('live') is not True or cfg.get('youtube') is not True or json.load(open(film.ROOT + '/_state/queue.json')).get('paused'): print('Videos are switched off'); sys.exit()
         slug = best([film.load(f[:-3]) for f in os.listdir(film.ROOT + '/_stories') if f.endswith('.md')], json.load(open(film.ROOT + '/_state/queue.json'))['stories'], v, now, cfg['youtube_daily'])
         if not slug: print('No new story for a video now'); sys.exit()
         x = v.setdefault(slug, {'state': 'making', 'tries': 0}); x['tries'] += 1; save(v, sha, f'{slug}: making'); print('next video:', slug); open(os.environ['GITHUB_OUTPUT'], 'a').write(f'slug={slug}\n')

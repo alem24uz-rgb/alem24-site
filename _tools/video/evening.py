@@ -164,7 +164,7 @@ def post(w, out, only_me):
     j = json.load(open(w + '/evening.json')); S = [film.load(s) for s in j['slugs'] + j.get('late', [])]; real = j.get('his') is True and not j.get('filled'); tg, text, title, about_ = texts(j['day'], S, real); cfg = json.load(open(ROOT + '/_tools/config.json')); T = {'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'parse_mode': 'HTML'}
     from show import bot, owner
     if only_me: bot('sendVideo', T | {'chat_id': owner(), 'caption': '👀 Only for you, it is not posted anywhere.\n\n' + tg}, out, again=True); print('sent to the approver'); return
-    if any(m.get('status') != 'approved' for m in S) or cfg.get('live') is not True or cfg.get('evening') is not True or j['day'] != now().strftime('%Y-%m-%d'): print('The evening video is switched off, or a story was taken back'); return
+    if any(m.get('status') != 'approved' for m in S) or cfg.get('live') is not True or cfg.get('evening') is not True or j['day'] != now().strftime('%Y-%m-%d') or json.loads(base64.b64decode(choose.api('contents/_state/queue.json?ref=main')['content'])).get('paused'): print('The evening video is switched off or paused, or a story was taken back'); return
     k = 'evening-' + j['day']; v, sha = choose.read()
     if k in v: print('The evening video of this day was already sent. It is never sent twice.'); return
     v[k] = {'state': 'sending', 'day': j['day'], 'at': j.get('until') or j.get('at', 0)}; choose.save(v, sha, f'{k}: sending'); said = []; tell = lambda x: (print(x), said.append(x))      # saved BEFORE it is posted
