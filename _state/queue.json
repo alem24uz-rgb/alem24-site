@@ -2097,6 +2097,7 @@
   "19": "kosmos-nasosi",
   "190": "juldiz-jawini",
   "191": "ashiq-doretpeler",
+  "192": "mers-urimshi",
   "193": "kanada-baji",
   "2": "before launch",
   "20": "aqsh-dawil",
@@ -2899,6 +2900,13 @@
    "message": 32,
    "since": "2026-12-29T09:07:35+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "mers-urimshi": {
+   "first": true,
+   "proof": "2027-01-01T11:37:10+05:00",
+   "since": "2027-01-01T11:37:10+05:00",
+   "state": "page",
    "tries": 0
   },
   "migraciya-orayi": {
