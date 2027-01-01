@@ -3466,7 +3466,8 @@
   },
   "dron-salyut": {
    "day": "2027-01-01",
-   "state": "sending",
+   "id": "18127752367945269",
+   "state": "posted",
    "tries": 0
   },
   "duman-muzlaq": {
