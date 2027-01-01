@@ -1446,6 +1446,10 @@
    "state": "posted",
    "tries": 0
   },
+  "gurez-qurbanlar": {
+   "state": "new",
+   "tries": 0
+  },
   "haywanlar-tili": {
    "day": "2026-12-31",
    "state": "refused",
