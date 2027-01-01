@@ -106,8 +106,7 @@ def telegram(slug, m, plain=False):
     derek = f'Derek: {e(", ".join(names[:2]))}'
     if plain: return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n{photo}{derek}\nTolıq oqıw: https://alem24.uz/{slug}/\n\n@alem24_uz'      # Instagram, Facebook and Threads build on this one
     ask = f'💬 {e(str(m["question"]).strip())}\n\n' if m.get('question') else ''      # right above the comments
-    photo = f'Foto: {e(str(m["image_caption"]).rstrip(". "))}\n' if m.get('image_url') else ''      # short: the photographer and the licence stand on the page that the link opens (Alimbek, 30 Dec 2026)
-    return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n👉 <b>Tolıq oqıw: <a href="https://alem24.uz/{slug}/">alem24.uz</a></b>\n\n{photo}{derek}\n\n{ask}Jazılıń: @alem24_uz'      # "subscribe" (his yes, 31 Dec 2026); the link stands right under the news, bold (Alimbek, 30 Dec 2026)
+    return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n👉 <b>Tolıq oqıw: <a href="https://alem24.uz/{slug}/">alem24.uz</a></b>\n\n{derek}\n\n{ask}Jazılıń: @alem24_uz'      # "subscribe" (his yes, 31 Dec 2026); the link stands right under the news, bold (Alimbek, 30 Dec 2026); no photo line: it stands under the picture on the website (Alimbek, 1 Jan 2027)
 
 def post(slug, m):
     """The post as the channel gets it: Cyrillic letters, with a link to the Cyrillic page (Alimbek, 29 Dec 2026)."""
