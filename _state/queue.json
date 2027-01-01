@@ -977,7 +977,8 @@
    "tries": 0
   },
   "mahalle-qawpi": {
-   "state": "new",
+   "day": "2027-01-01",
+   "state": "sending",
    "tries": 0
   },
   "mask-kasipler": {
