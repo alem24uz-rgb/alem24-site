@@ -2099,6 +2099,7 @@
    "sha": "1ab782f4d888c626e6a7f30569aa3d76c50733e1"
   }
  },
+ "paused": true,
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
