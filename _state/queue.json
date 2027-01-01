@@ -356,7 +356,8 @@
  "evening_now": "2026-12-31",
  "facebook": {
   "altin-bahasi": {
-   "state": "new",
+   "day": "2027-01-01",
+   "state": "sending",
    "tries": 0
   },
   "amiwdarya-rezervat": {
