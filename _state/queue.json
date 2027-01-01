@@ -3789,6 +3789,11 @@
    "state": "posted",
    "tries": 0
   },
+  "kanada-baji": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "karlsen-blic": {
    "day": "2026-12-31",
    "id": "17934580887182275",
