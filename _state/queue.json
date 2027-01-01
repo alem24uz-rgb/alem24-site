@@ -3191,6 +3191,11 @@
   }
  },
  "threads": {
+  "altin-bahasi": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "amiwdarya-rezervat": {
    "day": "2026-12-31",
    "id": "18097468196206401",
