@@ -2292,6 +2292,7 @@
   "211": "no story",
   "212": "qitay-tutqish",
   "213": "greciya-jaslar",
+  "215": "beruniy-muzlaq",
   "22": "vega-joldaslar",
   "23": "no story",
   "24": "no story",
@@ -2546,6 +2547,12 @@
    "message": 21,
    "since": "2026-12-29T00:32:41+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "beruniy-muzlaq": {
+   "proof": "2027-01-01T18:03:31+05:00",
+   "since": "2027-01-01T18:03:31+05:00",
+   "state": "page",
    "tries": 0
   },
   "beruniy-suw": {
