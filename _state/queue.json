@@ -1987,6 +1987,11 @@
    "state": "posted",
    "tries": 0
   },
+  "qitay-tutqish": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "qusxanataw-orayi": {
    "day": "2026-12-31",
    "state": "refused",
