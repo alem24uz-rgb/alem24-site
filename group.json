@@ -491,8 +491,9 @@
    "message": 238522
   },
   "snapchat-kelisim": {
-   "state": "sending",
-   "at": "2027-01-01 21:01"
+   "state": "done",
+   "at": "2027-01-01 21:01",
+   "message": 238547
   }
  },
  "last": 1798819278
