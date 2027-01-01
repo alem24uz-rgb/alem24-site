@@ -3958,7 +3958,8 @@
   },
   "kongo-paytiw": {
    "day": "2027-01-01",
-   "state": "sending",
+   "id": "18143130022639388",
+   "state": "posted",
    "tries": 0
   },
   "koreya-kripto": {
