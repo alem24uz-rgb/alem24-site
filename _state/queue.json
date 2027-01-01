@@ -4299,6 +4299,11 @@
    "state": "posted",
    "tries": 0
   },
+  "jana-jil-balalar": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "jana-jil-dem-alis": {
    "day": "2026-12-29",
    "id": "18618859684069177",
