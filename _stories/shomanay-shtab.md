@@ -1,6 +1,6 @@
 ---
 title: "Shomanayda gaz, elektr hám suw boyınsha shtab telefonı 24 saat isleydi"
-summary: "Shomanay rayonı turǵınları elektr, gaz, suw hám kómir boyınsha máseleler menen rayon shtabına qońıraw ete aladı. Hákimlik telefon nomerin taǵı bir ret eslattı."
+summary: "Shomanay rayonı turǵınları elektr, gaz, suw hám kómir boyınsha máseleler menen rayon shtabına qońıraw ete aladı. Hákimlik telefon nomerin taǵı bir ret esletti."
 section: "Qaraqalpaqstan"
 district: "Shomanay"
 date: "2027-01-01 17:58"
@@ -20,7 +20,7 @@ auto: "yes"
 status: "approved"
 ---
 
-Shomanay rayonı turǵınları elektr energiyası, tábiyiy gaz, ishimlik suwı hám kómir boyınsha soraw hám múrájatlar menen rayon shtabına qońıraw ete aladı. Rayon hákimligi bul haqqında 1-yanvar kúni óziniń Telegram kanalında taǵı bir ret eslattı.
+Shomanay rayonı turǵınları elektr energiyası, tábiyiy gaz, ishimlik suwı hám kómir boyınsha soraw hám múrájatlar menen rayon shtabına qońıraw ete aladı. Rayon hákimligi bul haqqında 1-yanvar kúni óziniń Telegram kanalında taǵı bir ret esletti.
 
 Shtab telefonı: +99861 346 25 39. Hákimliktiń málimlewinshe, telefon arqalı múrájatlar 24 saat dawamında qabıllanadı.
 

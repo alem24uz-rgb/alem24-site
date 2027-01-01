@@ -3572,8 +3572,10 @@
   },
   "shomanay-shtab": {
    "cyr": true,
+   "edited": true,
    "first": true,
    "message": 208,
+   "proof": "2027-01-01T19:38:03+05:00",
    "since": "2027-01-01T18:06:59+05:00",
    "state": "posted",
    "tries": 0
