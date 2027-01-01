@@ -3837,6 +3837,11 @@
    "state": "posted",
    "tries": 0
   },
+  "britaniya-temeki": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "byudjet-2027": {
    "day": "2026-12-31",
    "id": "18083316050753470",
