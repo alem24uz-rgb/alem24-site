@@ -3240,6 +3240,11 @@
    "state": "posted",
    "tries": 0
   },
+  "bilim-jili": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "bitkoin-nege-tusti": {
    "day": "2026-12-31",
    "id": "18168714559497253",
