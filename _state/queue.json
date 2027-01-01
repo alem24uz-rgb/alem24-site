@@ -2029,6 +2029,7 @@
   "16": "no story",
   "160": "winrust",
   "161": "sparc-reaktor",
+  "162": "analog-chip",
   "163": "mask-kasipler",
   "165": "yanvar-hawa",
   "166": "biypul-dariler",
@@ -2163,6 +2164,12 @@
    "message": 131,
    "since": "2026-12-31T15:03:21+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "analog-chip": {
+   "proof": "2027-01-01T10:40:28+05:00",
+   "since": "2027-01-01T10:40:28+05:00",
+   "state": "page",
    "tries": 0
   },
   "aqsh-boran": {
