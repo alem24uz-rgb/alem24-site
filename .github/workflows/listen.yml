@@ -71,6 +71,10 @@ jobs:
     if: "!cancelled() && needs.pick.result == 'success'"      # also when there is nothing new: old sound is taken away
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+      id-token: write      # the pass for the storage of the sound (Cloudflare R2); no key is kept anywhere
     steps:
       - uses: actions/checkout@v4
         with:
@@ -91,6 +95,7 @@ jobs:
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git commit -q -m "Stories read aloud"
           for i in 1 2 3 4 5; do if git push -q; then ok=1; break; fi; sleep 3; git pull -q --rebase; done; [ -n "$ok" ]
+          python _tools/video/listen.py gone
           curl -sS -f -X POST -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/pages/builds" > /dev/null
         env:
           SLUGS: ${{ needs.pick.outputs.slugs }}
