@@ -2475,8 +2475,10 @@
    "tries": 0
   },
   "gurez-qurbanlar": {
+   "cyr": true,
+   "message": 180,
    "since": "2027-01-01T09:52:59+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "hasina-shegarada": {
