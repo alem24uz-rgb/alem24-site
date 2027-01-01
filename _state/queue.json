@@ -559,7 +559,8 @@
    "tries": 0
   },
   "dron-salyut": {
-   "state": "new",
+   "day": "2027-01-01",
+   "state": "sending",
    "tries": 0
   },
   "duman-muzlaq": {
