@@ -2421,6 +2421,7 @@
   "225": "jana-jil-balalar",
   "226": "jasil-lot",
   "227": "aral-ralli",
+  "228": "gazna-ai",
   "229": "muallim-siyliq",
   "23": "no story",
   "24": "no story",
@@ -2912,6 +2913,13 @@
    "message": 49,
    "since": "2026-12-29T20:21:08+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "gazna-ai": {
+   "first": true,
+   "proof": "2027-01-01T22:02:45+05:00",
+   "since": "2027-01-01T22:02:45+05:00",
+   "state": "page",
    "tries": 0
   },
   "gemini-kod": {
