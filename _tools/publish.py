@@ -333,7 +333,7 @@ class Publisher:
         img = f'{self.root}/img/{slug}.jpg'; img = img if os.path.exists(img) else f'{self.root}/img/{slug}-card-kr.jpg'
         if os.path.exists(f'{self.root}/img/{slug}.mp4'): img = f'{self.root}/img/{slug}.mp4'      # a video made by hand for this story (Alimbek, 1 Jan 2027)
         r['state'] = 'sending'; self.st['last_post'] = now.isoformat(timespec='minutes'); self.save(f'{slug}: sending')
-        try: r['message'] = self.io.send(img, (desk.URGENT if r.get('urgent') else '') + post(slug, m)); r['state'] = 'posted'; r['cyr'] = True
+        try: r['message'] = self.io.send(img, (desk.URGENT if r.get('urgent') else '') + post(slug, m), silent=not (r.get('urgent') and 7 <= now.hour < 22)); r['state'] = 'posted'; r['cyr'] = True      # only breaking news makes a sound, and never at night (his yes, 1 Jan 2027)
         except Refused as x: r['state'] = 'refused'; self.alert(f'{slug}: Telegram refused the post ({x})')
         except Exception as x: r['state'] = 'uncertain'; self.alert(f'{slug}: no clear answer from Telegram ({type(x).__name__}). Look at the channel. It will not be posted again.')
         self.save(f'{slug}: {r["state"]}')
