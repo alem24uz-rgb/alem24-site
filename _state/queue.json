@@ -3218,9 +3218,11 @@
    "tries": 0
   },
   "qitay-juwap": {
+   "cyr": true,
+   "message": 193,
    "proof": "2027-01-01T13:26:37+05:00",
    "since": "2027-01-01T13:26:37+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "qusxanataw-orayi": {
