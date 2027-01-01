@@ -36,6 +36,7 @@
   "tries": 0
  },
  "2026-12-31": {
+  "message": 177,
   "slugs": [
    "qusxanataw-orayi",
    "yanvar-hawa",
@@ -43,7 +44,7 @@
    "rossiya-gazi",
    "bitkoin-nege-tusti"
   ],
-  "state": "sending",
+  "state": "posted",
   "tries": 0
  }
 }
