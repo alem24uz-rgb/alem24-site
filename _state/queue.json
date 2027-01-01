@@ -4277,7 +4277,8 @@
   },
   "gazna-ai": {
    "day": "2027-01-01",
-   "state": "sending",
+   "id": "17907155421611334",
+   "state": "posted",
    "tries": 0
   },
   "gemini-kod": {
