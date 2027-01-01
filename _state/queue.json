@@ -2297,6 +2297,7 @@
   "212": "qitay-tutqish",
   "213": "greciya-jaslar",
   "215": "beruniy-muzlaq",
+  "217": "texnikum-gpa",
   "22": "vega-joldaslar",
   "23": "no story",
   "24": "no story",
@@ -3598,6 +3599,12 @@
    "message": 46,
    "since": "2026-12-29T18:01:58+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "texnikum-gpa": {
+   "proof": "2027-01-01T18:04:09+05:00",
+   "since": "2027-01-01T18:04:09+05:00",
+   "state": "page",
    "tries": 0
   },
   "tramp-chip-nizami": {
