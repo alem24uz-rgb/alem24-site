@@ -3393,9 +3393,11 @@
    "tries": 0
   },
   "muallim-siyliq": {
+   "cyr": true,
    "first": true,
+   "message": 217,
    "since": "2027-01-01T22:01:26+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "nasiya-qagiydalari": {
