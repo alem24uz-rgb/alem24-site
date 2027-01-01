@@ -57,10 +57,12 @@ class Live(Meta):
             if not c or u['update_id'] <= self.taken or not self.is_owner(c): continue      # the program has this one already
             what, n = k.groups()[:2] if k else ('', '')
             if what in ('y', 'b') and n not in wait: wait.append(n)
-            if u['update_id'] in seen or not (k or re.fullmatch(r'r:[a-z0-9-]+|w:\d+:', c.get('data') or '')): continue
+            z = re.fullmatch(r'z:(ask|yes|no):\d+', c.get('data') or '')
+            if u['update_id'] in seen or not (k or z or re.fullmatch(r'r:[a-z0-9-]+|w:\d+:', c.get('data') or '')): continue
             seen.add(u['update_id']); where = (c['message']['chat']['id'], c['message']['message_id'])
             say = word.get(what, '✅ Got it') + (f' · in line, number {wait.index(n) + 1}' if what in ('y', 'b') else '')
             self.try_('answerCallbackQuery', callback_query_id=c['id'], text=say)
+            if z and z[1] == 'yes': self.try_('editMessageReplyMarkup', chat_id=where[0], message_id=where[1], reply_markup=json.dumps({'inline_keyboard': [[{'text': '✅ Approved · all in line', 'callback_data': 'w:0:'}]]}))
             if what not in word: continue
             old = rows.get(where) or (c['message'].get('reply_markup') or {}).get('inline_keyboard', []); new = []
             for r in old:
