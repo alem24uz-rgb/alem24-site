@@ -2175,9 +2175,11 @@
    "tries": 0
   },
   "bilim-jili": {
+   "cyr": true,
+   "message": 171,
    "proof": "2027-01-01T06:23:43+05:00",
    "since": "2027-01-01T06:23:43+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "bitkoin-nege-tusti": {
