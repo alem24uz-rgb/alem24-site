@@ -355,6 +355,10 @@
  "design": "2ab51e0e6d0f",
  "evening_now": "2026-12-31",
  "facebook": {
+  "altin-bahasi": {
+   "state": "new",
+   "tries": 0
+  },
   "amiwdarya-rezervat": {
    "day": "2026-12-31",
    "id": "1617632244756449_122104951035598358",
