@@ -2093,7 +2093,12 @@
  },
  "key_day": "2027-01-01",
  "last_post": "2027-01-01T14:27+05:00",
- "line": {},
+ "line": {
+  "206": {
+   "how": "y",
+   "sha": "c258bf85e84fbb085428f2e4e695b03c7c5c279b"
+  }
+ },
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
