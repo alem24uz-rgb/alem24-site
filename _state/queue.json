@@ -579,7 +579,8 @@
    "tries": 0
   },
   "britaniya-temeki": {
-   "state": "new",
+   "day": "2027-01-01",
+   "state": "sending",
    "tries": 0
   },
   "byudjet-2027": {
