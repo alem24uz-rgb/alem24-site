@@ -2108,6 +2108,7 @@
   "192": "mers-urimshi",
   "193": "kanada-baji",
   "194": "kegeyli-qisqi-kiyim",
+  "195": "rossiya-patenti",
   "2": "before launch",
   "20": "aqsh-dawil",
   "21": "sudan-efiopiya",
@@ -3161,6 +3162,12 @@
    "message": 145,
    "since": "2026-12-31T20:28:17+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "rossiya-patenti": {
+   "proof": "2027-01-01T12:22:17+05:00",
+   "since": "2027-01-01T12:22:17+05:00",
+   "state": "page",
    "tries": 0
   },
   "salyut-2027": {
