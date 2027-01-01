@@ -1885,7 +1885,8 @@
   },
   "qazaqstan-qurilis": {
    "day": "2027-01-01",
-   "state": "sending",
+   "id": "18170289052495892",
+   "state": "posted",
    "tries": 0
   },
   "qazaqstan-saylaw": {
