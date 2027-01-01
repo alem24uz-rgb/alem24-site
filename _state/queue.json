@@ -1939,6 +1939,7 @@
   "179": "miy-doom",
   "18": "ormuz-minalar",
   "180": "dunya-2012",
+  "181": "bilim-jili",
   "19": "kosmos-nasosi",
   "2": "before launch",
   "20": "aqsh-dawil",
@@ -2170,6 +2171,12 @@
    "message": 88,
    "since": "2026-12-30T18:01:47+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "bilim-jili": {
+   "proof": "2027-01-01T06:23:43+05:00",
+   "since": "2027-01-01T06:23:43+05:00",
+   "state": "page",
    "tries": 0
   },
   "bitkoin-nege-tusti": {
