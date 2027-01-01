@@ -1629,6 +1629,11 @@
    "state": "posted",
    "tries": 0
   },
+  "greciya-jaslar": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "gurez-qurbanlar": {
    "day": "2027-01-01",
    "id": "18118497325896103",
