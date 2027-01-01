@@ -48,7 +48,7 @@ def step(pub):
     try: draw(os.path.dirname(here), now.date(), m, img); t = text(now.date(), m)
     except Exception as x: print('The card This day was not made; the next run tries again:', type(x).__name__, x); return
     R.clear(); R.update(day=key, state='sending'); save(f'This day {key}: sending')
-    try: R['message'] = pub.io.send(img, t); R['state'] = 'posted'
+    try: R['message'] = pub.io.send(img, t, silent=True); R['state'] = 'posted'
     except Refused as x: R['state'] = 'refused'; pub.alert(f'the post "This day": Telegram refused it ({x})')
     except Exception as x: R['state'] = 'uncertain'; pub.alert(f'the post "This day": no clear answer from Telegram ({type(x).__name__}). Look at the channel. It will not be posted again.')
     save(f'This day {key}: {R["state"]}')
