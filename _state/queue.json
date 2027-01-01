@@ -556,7 +556,8 @@
    "tries": 0
   },
   "cognify-turme": {
-   "state": "new",
+   "day": "2027-01-01",
+   "state": "sending",
    "tries": 0
   },
   "dari-rekord": {
