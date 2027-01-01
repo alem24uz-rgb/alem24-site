@@ -1945,6 +1945,7 @@
   "18": "ormuz-minalar",
   "180": "dunya-2012",
   "181": "bilim-jili",
+  "182": "salyut-2027",
   "19": "kosmos-nasosi",
   "2": "before launch",
   "20": "aqsh-dawil",
@@ -2908,6 +2909,12 @@
    "message": 145,
    "since": "2026-12-31T20:28:17+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "salyut-2027": {
+   "proof": "2027-01-01T06:34:12+05:00",
+   "since": "2027-01-01T06:34:12+05:00",
+   "state": "page",
    "tries": 0
   },
   "san-2027": {
