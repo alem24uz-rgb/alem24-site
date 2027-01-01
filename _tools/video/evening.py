@@ -3,7 +3,7 @@ The script goes to him in the bot. If he sends it back as a voice message before
 python3 evening.py plan WORK - | ask WORK HOW | voice WORK REF.wav PART OF | his WORK HOW | make WORK OUT.mp4 | wait WORK OUT.mp4 | show WORK OUT.mp4 | post WORK OUT.mp4
 Karakalpakstan first, then Uzbekistan, then the world. Only the titles, all of them, fast (Alimbek, 31 Dec 2026). Only stories that were approved and are in the channel.
 His voice (REF.wav) comes from the private repository and is used only for ÁLEM 24. It must never be put into this public repository."""
-import datetime as D, html, json, os, re, subprocess, sys, time
+import base64, datetime as D, html, json, os, re, subprocess, sys, time
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import choose, cyr, film, spoken
 from film import ROOT, TRIM, dur, run
@@ -201,19 +201,34 @@ def texts(day, S, real=False):
     for x in T:
         if len(th) + len(x) + 3 + len(note) + len(tail) + 6 <= 490: th += '\n• ' + x
     clean = lambda t: re.sub(r'\n{3,}', '\n\n', t); return tg, {'instagram': long(2150, 'Толығырақ: alem24.uz'), 'facebook': long(9000, 'Толығырақ: ' + tail), 'threads': clean(f'{th}\n\n{note}\n\n{tail}')}, cyr.cyr(head), long(2200, 'Толық оқыў: ' + tail)
+def cover(w, j, S):
+    """The cover, and its number in Telegram (it goes to him first). A problem here never stops the video."""
+    from show import bot, owner
+    try:
+        import cover as C
+        tall, wide = C.make(S, j.get('hook'), cyr.cyr(NAME), cyr.cyr(date(D.datetime.strptime(j['day'], '%Y-%m-%d'))), len(S), w); r = bot('sendPhoto', {'chat_id': owner(), 'disable_notification': 'true', 'caption': '🖼 The cover of the evening video'}, tall, 'photo', True); return r['photo'][-1]['file_id'], wide
+    except (Exception, SystemExit) as x: print('no cover:', type(x).__name__, x if isinstance(x, SystemExit) else ''); return None, None
 def post(w, out, only_me):
     import reels, youtube
     j = json.load(open(w + '/evening.json')); S = [film.load(s) for s in j['slugs'] + j.get('late', [])]; real = j.get('his') is True and not j.get('filled'); tg, text, title, about_ = texts(j['day'], S, real); cfg = json.load(open(ROOT + '/_tools/config.json')); T = {'width': 1080, 'height': 1920, 'supports_streaming': 'true', 'parse_mode': 'HTML'}
     from show import bot, owner
+    face, wide = cover(w, j, S); T |= {'cover': face} if face else {}
     if only_me: bot('sendVideo', T | {'chat_id': owner(), 'caption': '👀 Only for you, it is not posted anywhere.\n\n' + tg}, out, again=True); print('sent to the approver'); return
     if any(m.get('status') != 'approved' for m in S) or cfg.get('live') is not True or cfg.get('evening') is not True or j['day'] != now().strftime('%Y-%m-%d') or json.loads(base64.b64decode(choose.api('contents/_state/queue.json?ref=main')['content'])).get('paused'): print('The evening video is switched off or paused, or a story was taken back'); return
     k = 'evening-' + j['day']; v, sha = choose.read()
     if k in v: print('The evening video of this day was already sent. It is never sent twice.'); return
     v[k] = {'state': 'sending', 'day': j['day'], 'at': j.get('until') or j.get('at', 0)}; choose.save(v, sha, f'{k}: sending'); said = []; tell = lambda x: (print(x), said.append(x))      # saved BEFORE it is posted
-    r = bot('sendVideo', T | {'chat_id': cfg['channel'], 'caption': tg} | ({'video': j['file']} if j.get('file') else {}), None if j.get('file') else out); v, sha = choose.read(); v[k].update(state='done', message=r['message_id']); choose.save(v, sha, f'{k}: done'); tell(f'Telegram: https://t.me/alem24_uz/{r["message_id"]}')
+    send = lambda T: bot('sendVideo', T | {'chat_id': cfg['channel'], 'caption': tg} | ({'video': j['file']} if j.get('file') else {}), None if j.get('file') else out)
+    try: r = send(T)
+    except SystemExit as x:
+        if 'cover' not in T or not str(x).endswith(': 400'): raise      # 400: Telegram refused it, so nothing was posted; once more without the cover
+        T.pop('cover'); r = send(T); tell('⚠️ Telegram did not take the cover, so the video went out without it.')
+    v, sha = choose.read(); v[k].update(state='done', message=r['message_id']); choose.save(v, sha, f'{k}: done'); tell(f'Telegram: https://t.me/alem24_uz/{r["message_id"]}')
     if cfg.get('youtube') is True:
         try: i, _ = youtube.send(youtube.fields(title + ' | ÁLEM 24', about_ + ('' if real else '\n\n' + youtube.VOICE), ['қарақалпақша', 'жаңалықлар'], not real), out, 'public'); tell(f'YouTube: https://youtube.com/watch?v={i}')
-        except SystemExit as x: tell(f'⚠️ {x}. Tell Claude, please.')
+        except SystemExit as x: i = None; tell(f'⚠️ {x}. Tell Claude, please.')
+        try: youtube.cover(i, wide) if i and wide else None
+        except (Exception, SystemExit) as x: tell(f'ℹ️ YouTube did not take the cover ({str(x).removeprefix("YouTube, ")}). The video is fine.')
     if cfg.get('reels') is True:
         run('-i', out, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-movflags', '+faststart', w + '/reel.mp4'); reels.go(k, w + '/reel.mp4', reels.Net(), tell, text)
         try: reels.shelf()

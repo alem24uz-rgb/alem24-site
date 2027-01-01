@@ -30,6 +30,9 @@ def send(what, file, privacy):
     assert privacy in ('unlisted', 'public'); what['status']['privacyStatus'] = privacy; T = {'Authorization': 'Bearer ' + token()}; data = open(file, 'rb').read()
     r = ask('start', 'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status&notifySubscribers=false', json.dumps(what).encode(), T | {'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': str(len(data))})
     v = json.loads(ask('upload', r.headers['Location'], data, T | {'Content-Type': 'video/mp4'}, 'PUT').read()); return v['id'], v['status']['privacyStatus']
+def cover(video, file):
+    """The cover of a video. YouTube takes it only from a channel with a checked phone number."""
+    ask('cover', 'https://www.googleapis.com/upload/youtube/v3/thumbnails/set?uploadType=media&videoId=' + video, open(file, 'rb').read(), {'Authorization': 'Bearer ' + token(), 'Content-Type': 'image/jpeg'}, 'POST').read()
 if __name__ == '__main__':
     if sys.argv[1] == 'check':
         import choose
