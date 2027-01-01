@@ -19,7 +19,7 @@ sources:
   - name: "Autostrada.uz"
     link: "https://www.autostrada.uz/nalog-na-nalog/"
 telegram_text: "Dizel hám suyıltılǵan gaz ushın akciz 562 sumnan 590 sumǵa, qısılǵan gaz ushın 805 sumnan 845 sumǵa kóteriledi. «Autostrada.uz»tiń nızam joybarı boyınsha esabına qaraǵanda, AI-92 benzininiń litri shama menen 43 sumǵa qımbatlawı múmkin."
-question: "Sizdiń rayonda benzinniń litri házir qansha?"
+question: "Siziń rayonda benzinniń litri házir qansha?"
 cyr:
   Mirziyoyev: "Мирзиёев"
   AI-92: "АИ-92"
