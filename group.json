@@ -536,8 +536,9 @@
    "message": 238708
   },
   "qirgizstan-kenesi": {
-   "state": "sending",
-   "at": "2027-01-02 04:31"
+   "state": "done",
+   "at": "2027-01-02 04:31",
+   "message": 238715
   }
  },
  "last": 1798846266
