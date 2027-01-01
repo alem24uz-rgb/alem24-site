@@ -7,7 +7,7 @@ import datetime as D, hashlib, json, os, re, subprocess, sys, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + '/../..'); sys.path[:0] = [HERE, HERE + '/..']
 import spoken, story
 SAID = 'Usı altı wálayatta jámi bes júz bir bala dúnyaǵa keldi. Qalǵan tórt júz bir bala basqa aymaqlarda tuwıldı.'      # what he says in listen.wav
-TZ = D.timezone(D.timedelta(hours=5)); HOME = ('Qaraqalpaqstan', 'Ózbekstan'); AT_ONCE, DAILY, KEEP = 2, 10, 30      # stories in one run, in one day, and days that a sound in audio/ of the website is kept (in the storage it stays)
+TZ = D.timezone(D.timedelta(hours=5)); HOME = ('Qaraqalpaqstan', 'Ózbekstan'); AT_ONCE, DAILY, KEEP = 8, 64, 30      # stories in one run, in one day, and days that a sound in audio/ of the website is kept (in the storage it stays)
 DOOR = 'https://alem24-audio.alem24-uz.workers.dev/'; GONE = os.environ.get('RUNNER_TEMP', '/tmp') + '/gone.json'
 def read(f, other):
     try: return json.load(open(f, encoding='utf-8'))
@@ -45,16 +45,16 @@ def old(root, now, on=True):
     json.dump(gone, open(GONE, 'w')); return stay
 def write(root, L): os.makedirs(root + '/audio', exist_ok=True); json.dump(L, open(root + '/audio/list.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1, sort_keys=True)
 def pick(root, now):
-    """The newest stories of the last day without sound, home first."""
+    """The new stories of the last day without sound, home first; then, when there is room, the older ones, the newest first (Alimbek, 2 Jan 2027: 8 at a time, every story)."""
     c = read(root + '/_tools/config.json', {}); q = read(root + '/_state/queue.json', {}); L = read(root + '/audio/list.json', {})
     if c.get('live') is not True or c.get('listen_button') is not True or q.get('paused'): return []
     room = DAILY - sum(a['day'] == now.strftime('%Y-%m-%d') for a in L.values()); out = []
     for s, v in q.get('stories', {}).items():
         try: at = D.datetime.fromisoformat(v['since']); at = at if at.tzinfo else at.replace(tzinfo=TZ)
         except (KeyError, ValueError): continue
-        if v.get('state') != 'posted' or now - at > D.timedelta(hours=24) or not os.path.exists(f'{root}/_stories/{s}.md'): continue
+        if v.get('state') != 'posted' or not os.path.exists(f'{root}/_stories/{s}.md'): continue
         m = load(root, s)
-        if m.get('status') == 'approved' and m.get('body') and L.get(s, {}).get('mark') != mark(m): out.append((m['section'] not in HOME, -at.timestamp(), s))
+        if m.get('status') == 'approved' and m.get('body') and L.get(s, {}).get('mark') != mark(m): fresh = now - at <= D.timedelta(hours=24); out.append((not fresh, fresh and m['section'] not in HOME, -at.timestamp(), s))
     return [s for *_, s in sorted(out)][:max(0, min(AT_ONCE, room))]
 def join(w, out):
     import numpy as np, soundfile as sf
