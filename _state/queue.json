@@ -3096,7 +3096,6 @@
   },
   "jasil-lot": {
    "first": true,
-   "proof": "2027-01-01T22:01:53+05:00",
    "since": "2027-01-01T22:01:53+05:00",
    "state": "queued",
    "tries": 0
