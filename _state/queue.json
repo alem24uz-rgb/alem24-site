@@ -456,7 +456,8 @@
    "tries": 0
   },
   "bilim-jili": {
-   "state": "new",
+   "day": "2027-01-01",
+   "state": "sending",
    "tries": 1
   },
   "bitkoin-nege-tusti": {
