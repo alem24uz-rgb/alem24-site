@@ -40,20 +40,34 @@ class Live(Meta):
     one_at_a_time = threading.Lock()
     def ear(self):
         """While the program is busy with a page, his press gets its answer within seconds (1 Jan 2027). Nothing is decided here: the press stays at Telegram until the program has written it down."""
-        seen = set()
+        seen = set(); rows = {}; word = {'y': '✅ Approved', 'b': '⚡ Breaking', 'n': '❌ Rejected'}
         while True:
             time.sleep(3)
             if not self.one_at_a_time.acquire(blocking=False): continue      # the program itself is listening now
-            try: ups = bot('getUpdates', timeout=0, allowed_updates='["message","callback_query"]', **({'offset': PUB.offset} if PUB.offset else {}))
-            except Exception: ups = []
+            try:
+                ups = bot('getUpdates', timeout=0, allowed_updates='["message","callback_query"]', **({'offset': PUB.offset} if PUB.offset else {}))
+                self.hold(ups, seen, rows, word)      # still locked: the program cannot take these presses before their buttons are changed
+            except Exception as x: print('A press was not answered at once:', type(x).__name__)
             finally: self.one_at_a_time.release()
-            for u in ups:
-                c = u.get('callback_query') or {}
-                if u['update_id'] in seen or not re.fullmatch(desk.PRESS + r'|r:[a-z0-9-]+', c.get('data') or ''): continue
-                seen.add(u['update_id'])
-                try:
-                    if self.is_owner(c): bot('answerCallbackQuery', callback_query_id=c['id'], text='✅ Got it. Your press is in line.')
-                except Exception: pass
+    def hold(self, ups, seen, rows, word):
+        """The buttons of a draft give way to one line, "Approved · in line, number 2", as soon as he presses (Alimbek, 1 Jan 2027). The program takes this line away when it has written the press down."""
+        wait = [n for n in PUB.st.get('line', {})]
+        for u in ups:
+            c = u.get('callback_query') or {}; k = re.fullmatch(desk.PRESS, c.get('data') or '')
+            if not c or u['update_id'] <= self.taken or not self.is_owner(c): continue      # the program has this one already
+            what, n = k.groups()[:2] if k else ('', '')
+            if what in ('y', 'b') and n not in wait: wait.append(n)
+            if u['update_id'] in seen or not (k or re.fullmatch(r'r:[a-z0-9-]+|w:\d+:', c.get('data') or '')): continue
+            seen.add(u['update_id']); where = (c['message']['chat']['id'], c['message']['message_id'])
+            say = word.get(what, '✅ Got it') + (f' · in line, number {wait.index(n) + 1}' if what in ('y', 'b') else '')
+            self.try_('answerCallbackQuery', callback_query_id=c['id'], text=say)
+            if what not in word: continue
+            old = rows.get(where) or (c['message'].get('reply_markup') or {}).get('inline_keyboard', []); new = []
+            for r in old:
+                if not any(f':{n}:' in b.get('callback_data', '') for b in r): new.append(r)
+                elif not any(r2[0].get('callback_data') == f'w:{n}:' for r2 in new): new.append([{'text': say, 'callback_data': f'w:{n}:'}])
+            rows[where] = new; self.try_('editMessageReplyMarkup', chat_id=where[0], message_id=where[1], reply_markup=json.dumps({'inline_keyboard': new}))
+    taken = 0      # the last press that the program itself has taken
     def menu(self, text, rows=None, keys=None):
         """A private message with buttons: under it (rows) or at the bottom of the chat (keys)."""
         k = {'inline_keyboard': [[{'text': a, 'callback_data': b} for a, b in r] for r in rows]} if rows else {'keyboard': [[{'text': a} for a in r] for r in keys], 'resize_keyboard': True, 'is_persistent': True} if keys else None
@@ -67,7 +81,9 @@ class Live(Meta):
     def unpin(self, message): return self.try_('unpinChatMessage', chat_id=cfg['channel'], message_id=message)
     def updates(self, offset, wait, confirm=False):
         try:
-            with self.one_at_a_time: return bot('getUpdates', timeout=wait, allowed_updates='["message","callback_query"]', **({'offset': offset} if offset else {}))
+            with self.one_at_a_time:
+                ups = bot('getUpdates', timeout=wait, allowed_updates='["message","callback_query"]', **({'offset': offset} if offset else {}))
+                self.taken = max([self.taken] + [u['update_id'] for u in ups]); return ups
         except RuntimeError as x: print('The buttons could not be read now:', x); time.sleep(min(wait, 5)); return []
     def tell(self, text, **a):
         try: return bot('sendMessage', chat_id=self.owner(), text=text, **a)
@@ -87,7 +103,7 @@ class Live(Meta):
     def about(self, long, short): return self.try_('setMyDescription', description=long[:512]) and self.try_('setMyShortDescription', short_description=short[:120])
     def answer(self, c, say):
         what, n = (c['data'].split(':') + [''])[:2]; old = (c['message'].get('reply_markup') or {}).get('inline_keyboard', [])      # in the list only the row of this draft goes away
-        rest = [[b for b in row if b.get('callback_data') != c['data']] for row in old] if what == 'r' else [row for row in old if not any(f':{n}:' in b.get('callback_data', '') for b in row)]
+        rest = [[b for b in row if b.get('callback_data') != c['data']] for row in old] if what == 'r' else [row for row in old if not any(f':{n}:' in b.get('callback_data', '') or b.get('callback_data', '').startswith('w:') for b in row)]
         for f in (lambda: bot('answerCallbackQuery', callback_query_id=c['id']), lambda: what == 'l' or bot('editMessageReplyMarkup', chat_id=c['message']['chat']['id'], message_id=c['message']['message_id'], reply_markup=json.dumps({'inline_keyboard': [r for r in rest if r]}))):
             try: f()
             except RuntimeError: pass        # too old to answer; the message below tells him anyway
