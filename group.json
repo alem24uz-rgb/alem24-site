@@ -426,8 +426,9 @@
    "message": 238170
   },
   "kanada-baji": {
-   "state": "sending",
-   "at": "2027-01-01 11:31"
+   "state": "done",
+   "at": "2027-01-01 11:31",
+   "message": 238205
   }
  },
  "last": 1798785066
