@@ -1694,6 +1694,11 @@
    "state": "posted",
    "tries": 0
   },
+  "mers-urimshi": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "migraciya-orayi": {
    "day": "2026-12-31",
    "state": "refused",
