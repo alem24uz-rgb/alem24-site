@@ -2110,6 +2110,7 @@
   "193": "kanada-baji",
   "194": "kegeyli-qisqi-kiyim",
   "195": "rossiya-patenti",
+  "196": "nol-baji",
   "2": "before launch",
   "20": "aqsh-dawil",
   "21": "sudan-efiopiya",
@@ -3002,6 +3003,12 @@
    "message": 89,
    "since": "2026-12-30T18:02:02+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "nol-baji": {
+   "proof": "2027-01-01T12:22:45+05:00",
+   "since": "2027-01-01T12:22:45+05:00",
+   "state": "page",
    "tries": 0
   },
   "oqitiwshi-is-haqi": {
