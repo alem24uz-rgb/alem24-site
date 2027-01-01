@@ -1697,6 +1697,11 @@
    "state": "refused",
    "tries": 0
   },
+  "qazaqstan-ayliq": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "qazaqstan-bitkoin": {
    "day": "2026-12-30",
    "id": "18064766141561038",
