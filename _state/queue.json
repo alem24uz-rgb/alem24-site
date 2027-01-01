@@ -2786,8 +2786,10 @@
    "tries": 0
   },
   "kegeyli-qisqi-kiyim": {
+   "cyr": true,
+   "message": 190,
    "since": "2027-01-01T12:21:47+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 1
   },
   "kiev-raketa": {
