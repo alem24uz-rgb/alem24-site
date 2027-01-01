@@ -78,3 +78,9 @@ const eb=document.querySelector(".mb"),mn=document.getElementById("menu");if(eb&
 set=o=>{mn.hidden=!o;eb.setAttribute("aria-expanded",o);eb.innerHTML=I(o?"M5 5l14 14M19 5L5 19":"M3 6h18M3 12h18M3 18h18")};
 if(abc){const c=abc.cloneNode(true);c.className="abc am";c.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>go(a.dataset.abc)));mn.firstElementChild.append(c)}
 eb.hidden=false;set(false);eb.addEventListener("click",()=>set(mn.hidden));addEventListener("keydown",e=>{if(e.key==="Escape"&&!mn.hidden){set(false);eb.focus()}})}}
+/* Tıńlaw: the story read aloud (Alimbek, 1 Jan 2027). audio/list.json says which stories have a sound */
+{const a=document.querySelector(".story[data-slug]"),s=a&&a.dataset.slug,at=a&&a.querySelector(".meta"),k=document.documentElement.lang=="kaa-Cyrl",X=(l,c)=>k?c:l;
+if(at)fetch("/audio/list.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(L=>{const o=Object.hasOwn(L,s)&&L[s];if(!o||!/^[0-9a-f]{10}$/.test(o.mark)||!(o.sec>0))return;
+const d=document.createElement("div"),b=document.createElement("button"),n=document.createElement("small"),t=Math.floor(o.sec/60)+":"+String(Math.round(o.sec)%60).padStart(2,"0");d.className="hear";b.type="button";b.id="hear";
+b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500z"/></svg>';b.append(X("Tıńlaw","Тыңлаў")+" · "+t);n.textContent=X("Dawıstı jasalma intellekt jasaǵan","Даўысты жасалма интеллект жасаған");d.append(b,n);at.after(d);
+b.addEventListener("click",()=>{const p=document.createElement("audio");p.controls=true;p.preload="auto";p.setAttribute("aria-label",X("Tıńlaw","Тыңлаў"));p.src="/audio/"+s+"-"+o.mark+".m4a";p.addEventListener("error",()=>{n.textContent=X("Dawıs júklenbedi","Даўыс жүкленбеди");p.replaceWith(b)});b.replaceWith(p);p.focus();p.play().catch(()=>{})})}).catch(()=>{})}
