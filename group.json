@@ -486,8 +486,9 @@
    "message": 238513
   },
   "beruniy-muzlaq": {
-   "state": "sending",
-   "at": "2027-01-01 20:01"
+   "state": "done",
+   "at": "2027-01-01 20:01",
+   "message": 238522
   }
  },
  "last": 1798815668
