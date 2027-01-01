@@ -3013,9 +3013,11 @@
    "tries": 0
   },
   "jana-jil-balalar": {
+   "cyr": true,
    "first": true,
+   "message": 216,
    "since": "2027-01-01T21:54:33+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "jana-jil-dem-alis": {
