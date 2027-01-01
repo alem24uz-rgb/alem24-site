@@ -2304,6 +2304,7 @@
   "212": "qitay-tutqish",
   "213": "greciya-jaslar",
   "215": "beruniy-muzlaq",
+  "216": "shomanay-shtab",
   "217": "texnikum-gpa",
   "218": "mahalle-qawpi",
   "22": "vega-joldaslar",
@@ -3522,6 +3523,13 @@
    "message": 155,
    "since": "2026-12-31T21:07:18+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "shomanay-shtab": {
+   "first": true,
+   "proof": "2027-01-01T18:06:59+05:00",
+   "since": "2027-01-01T18:06:59+05:00",
+   "state": "page",
    "tries": 0
   },
   "shtat-qisqartiw": {
