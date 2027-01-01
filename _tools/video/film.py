@@ -57,7 +57,9 @@ def sound(w, S, A, B, E, md, out):
     n = len(S) + 1; v += ''.join(f'[x{k}]' for k in range(len(S))) + f'amix={len(S)}:normalize=0,asplit[voc][key];'; ins += ['-i', p('intro.wav'), '-i', p(md + '.wav'), '-i', p('lift.wav')]; stop = E - A if md == 'serious' else B - A + .4      # sad news: the quiet music goes on to the end, without the happy lift
     v += f"[{n + 1}:a]aloop=-1:size=2e9,atrim=0:{stop:.3f},afade=t=in:d=0.6,afade=t=out:st={stop - .9:.3f}:d=0.9,volume=0.30,adelay={ms(A - .3)}:all=1[bed];[{n}:a]volume=0.75[in];[{n + 2}:a]volume={0 if md == 'serious' else .62},afade=t=out:st=3.4:d=1,adelay={ms(B - .9)}:all=1[li];[bed][li][in]amix=3:normalize=0[mus];[mus][key]sidechaincompress=threshold=0.05:ratio=5:attack=25:release=350[duck];[voc][duck]amix=2:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=9[a]"
     run(*ins, '-filter_complex', v, '-map', '0:v', '-map', '[a]', '-t', f'{E:.3f}', '-c:v', 'copy', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', p('tmp.mp4')); os.replace(p('tmp.mp4'), out)
+def own(slug): f = f'{ROOT}/img/{slug}.mp4'; return f if os.path.exists(f) else None      # a video made by hand
 def make(slug, w, out):
+    if own(slug): import shutil; shutil.copy(own(slug), out); return
     m = load(slug); L = spoken.lines(m); K = len(L); p = lambda f: f'{w}/{f}'
     subprocess.run([sys.executable, HERE + '/music.py'], cwd=w, check=True)
     run('-i', p('brand.wav'), '-af', TRIM + ',' + RADIO, '-ar', '48000', '-ac', '1', p('vb.wav')); run('-i', p('end.wav'), '-af', TRIM + ',' + RADIO, '-ar', '48000', '-ac', '1', p('ve.wav'))

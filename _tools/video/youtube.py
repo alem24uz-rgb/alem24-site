@@ -17,8 +17,8 @@ def body(slug, m):
     c = lambda t: cyr.cyr(str(t), cyr.names(m), m.get('cyr')); clean = lambda t: t.replace('<', '').replace('>', ''); title = clean(c(m['title']))
     tags = list(dict.fromkeys(cyr.cyr(x) for x in [SECTIONS[m['section']][2]] + districts(m) + ['qaraqalpaqsha', 'jańalıqlar']))
     photo = f'{c(m["image_caption"])}. {m["image_author"]}, {m["image_license"]}' if m.get('image_url') else ''
-    text = '\n\n'.join(x for x in [c(m['summary']), f'{c("Tolıq oqıw")}: https://alem24.uz/kr/{slug}/\nTelegram: https://t.me/alem24_uz', f'{c("Derek")}: ' + ', '.join(x['name'] for x in m['sources']), photo and f'{c("Foto")}: {photo}', VOICE, ' '.join('#' + x for x in tags) + ' #alem24 #Shorts'] if x)
-    return fields(title, clean(text), tags)
+    text = '\n\n'.join(x for x in [c(m['summary']), f'{c("Tolıq oqıw")}: https://alem24.uz/kr/{slug}/\nTelegram: https://t.me/alem24_uz', f'{c("Derek")}: ' + ', '.join(x['name'] for x in m['sources']), photo and f'{c("Foto")}: {photo}', '' if film.own(slug) else VOICE, ' '.join('#' + x for x in tags) + ' #alem24 #Shorts'] if x)
+    return fields(title, clean(text), tags, not film.own(slug))
 def fields(title, text, tags, made=True):
     return {'snippet': {'title': title[:100], 'description': text, 'tags': tags + ['ÁLEM 24', 'alem24'], 'categoryId': '25'},
             'status': { 'selfDeclaredMadeForKids': False, 'containsSyntheticMedia': made, 'embeddable': True}}      # the voice is made by a computer: YouTube is told

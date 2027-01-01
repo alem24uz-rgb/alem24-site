@@ -67,6 +67,7 @@ def publish(io, net, made):
         return v
     v, t, text = made; call(f'{io.page}/video_reels', {'upload_phase': 'finish', 'video_id': v, 'video_state': 'PUBLISHED', 'description': text}, t); return v
 def words(slug, m, net):
+    if film.own(slug): return social.short(slug, m) if net == 'threads' else social.caption(slug, m, net)      # a real video, no computer voice
     if net == 'threads':
         t = social.short(slug, m); long = t.rsplit('\n\n', 1); long = f'{long[0]}\n\n{cyr.cyr(NOTE)}\n\n{long[1]}'; return long if len(long) <= 495 else t.rsplit('\n\n', 1)[0].split('\n\n')[0] + f'\n\n{cyr.cyr(NOTE)}\n\n' + t.rsplit('\n\n', 1)[1]
     a, b = social.caption(slug, m, net).rsplit('\n\n', 1); return f'{a}\n\n{cyr.cyr(NOTE)}\n\n{b}'
