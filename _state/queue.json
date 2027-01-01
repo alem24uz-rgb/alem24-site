@@ -2560,7 +2560,7 @@
   "beruniy-muzlaq": {
    "proof": "2027-01-01T18:03:31+05:00",
    "since": "2027-01-01T18:03:31+05:00",
-   "state": "page",
+   "state": "queued",
    "tries": 0
   },
   "beruniy-suw": {
