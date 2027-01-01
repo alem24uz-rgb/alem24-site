@@ -2836,9 +2836,11 @@
    "tries": 0
   },
   "kongo-paytiw": {
+   "cyr": true,
    "first": true,
+   "message": 192,
    "since": "2027-01-01T12:47:24+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 1
   },
   "koreya-kripto": {
