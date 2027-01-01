@@ -501,8 +501,9 @@
    "message": 238588
   },
   "muallim-siyliq": {
-   "state": "sending",
-   "at": "2027-01-01 22:31"
+   "state": "done",
+   "at": "2027-01-01 22:31",
+   "message": 238607
   }
  },
  "last": 1798824672
