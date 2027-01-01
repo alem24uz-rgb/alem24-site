@@ -4253,6 +4253,11 @@
    "state": "uncertain",
    "tries": 0
   },
+  "qitay-juwap": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "qusxanataw-orayi": {
    "day": "2026-12-31",
    "id": "18085566185394279",
