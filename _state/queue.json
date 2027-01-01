@@ -2370,6 +2370,7 @@
   "220": "no story",
   "221": "no story",
   "222": "gmda-basliqliq",
+  "223": "kaliforniya-tasqin",
   "23": "no story",
   "24": "no story",
   "25": "finlyandiya-raketa",
@@ -3043,6 +3044,12 @@
    "message": 125,
    "since": "2026-12-31T13:28:14+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "kaliforniya-tasqin": {
+   "proof": "2027-01-01T20:30:27+05:00",
+   "since": "2027-01-01T20:30:27+05:00",
+   "state": "page",
    "tries": 0
   },
   "kanada-baji": {
