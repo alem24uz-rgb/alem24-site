@@ -69,7 +69,7 @@
  "rank": true,
  "evening": true,
  "post_again": ["koreya-kripto"],
- "fixes": [["1", "beruniy-muzlaq", "sizdiń", "siziń"], ["2", "benzin-akcizi", "sizdiń", "siziń"], ["3", "aqsh-dawil", "energiyasısız", "energiyasız"], ["4", "aqsh-boran", "energiyasısız", "energiyasız"]],
+ "fixes": [["1", "beruniy-muzlaq", "sizdiń", "siziń"], ["2", "benzin-akcizi", "sizdiń", "siziń"], ["3", "aqsh-dawil", "energiyasısız", "energiyasız"], ["4", "aqsh-boran", "energiyasısız", "energiyasız"], ["5", "shomanay-shtab", "eslattı", "esletti"], ["6", "ustirt-burgilaw", "eslatıp", "esletip"]],
  "group": true,
  "group_from": "2026-12-29",
  "group_until": "2027-01-04"
