@@ -41,7 +41,7 @@ def new_script(pub):
     now = pub.io.now()
     if not (18, 0) <= (now.hour, now.minute) < (20, 35): pub.io.menu('📝 This button works from 18:00 to 20:35, while the evening video waits for your voice.', keys=keys(pub)); return
     pub.st['script_new'] = int(now.timestamp()); pub.save('A new script, please')
-    pub.io.menu('📝 Got it. The new script comes in one or two minutes. If you press this soon after the first script, it can take up to 25 minutes, because the computer voice is still being made.\nIf I already told you that your voice is good, nothing changes: the newest stories are shown at the end without a voice.', keys=keys(pub))
+    pub.io.menu('📝 Got it. The new script comes in one or two minutes. The computer voice needs about 45 minutes after the first script. If it is not ready yet, the new script comes right after that.\nIf I already told you that your voice is good, nothing changes: the newest stories are shown at the end without a voice.', keys=keys(pub))
 def waiting(pub):
     have = {str(p['number']): p for p in pub.io.open_pulls()}; rows, L = [], []
     for n, sha in open_(pub):
