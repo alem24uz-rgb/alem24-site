@@ -1957,7 +1957,7 @@
   }
  },
  "key_day": "2027-01-01",
- "last_post": "2027-01-01T10:34+05:00",
+ "last_post": "2027-01-01T10:42+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -2170,7 +2170,7 @@
   "analog-chip": {
    "proof": "2027-01-01T10:40:28+05:00",
    "since": "2027-01-01T10:40:28+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "aqsh-boran": {
