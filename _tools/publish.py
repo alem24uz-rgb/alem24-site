@@ -318,6 +318,7 @@ class Publisher:
         if self.st['last_post'] and now - D.datetime.fromisoformat(self.st['last_post']) < D.timedelta(minutes=gap): return
         slug = q[0][-1]; r = self.st['stories'][slug]; m = parse(open(f'{self.root}/_stories/{slug}.md', encoding='utf-8').read())
         img = f'{self.root}/img/{slug}.jpg'; img = img if os.path.exists(img) else f'{self.root}/img/{slug}-card-kr.jpg'
+        if os.path.exists(f'{self.root}/img/{slug}.mp4'): img = f'{self.root}/img/{slug}.mp4'      # a video made by hand for this story (Alimbek, 1 Jan 2027)
         r['state'] = 'sending'; self.st['last_post'] = now.isoformat(timespec='minutes'); self.save(f'{slug}: sending')
         try: r['message'] = self.io.send(img, (desk.URGENT if r.get('urgent') else '') + post(slug, m)); r['state'] = 'posted'; r['cyr'] = True
         except Refused as x: r['state'] = 'refused'; self.alert(f'{slug}: Telegram refused the post ({x})')

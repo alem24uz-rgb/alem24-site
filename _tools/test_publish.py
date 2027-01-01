@@ -98,6 +98,10 @@ class T(unittest.TestCase):
         for _ in range(60): s.f.t += D.timedelta(minutes=15); s.assertEqual(Publisher(s.d, OLD, s.f).run(), [])
         s.assertEqual(len(s.f.sent), 5); s.assertTrue(any('кеминде он адам' in x[1] for x in s.f.sent))
     def test_extra_file_or_bad_format(s): s.f.add(1, 'kongo-ebola', extra=['CLAUDE.md']); s.f.add(2, 'serbiya-saylaw', edit=lambda t: t.replace('CC0', 'All rights reserved')); s.assertEqual(len(s.run_()), 2); s.assertEqual(s.f.sent, [])
+    def test_own_video(s):      # a video made by hand (1 Jan 2027): the channel and the page get it, the picture posts on the other networks are left out
+        os.makedirs(s.d + '/img', exist_ok=True); open(s.d + '/img/kongo-ebola.mp4', 'wb').write(b'x'); s.f.add(1, 'kongo-ebola'); s.f.add(2, 'kashmir-qar'); s.run_(); s.run_(95); s.run_(95)
+        sent = [x[0] for x in s.f.sent]; s.assertEqual(sent.count('kongo-ebola.mp4'), 1); s.assertIn('kashmir-qar.jpg', sent); r = lambda p: open(s.d + p).read()
+        for k in ('', '/kr'): s.assertIn('<video src="/img/kongo-ebola.mp4#t=1" controls', r(k + '/kongo-ebola/index.html')); s.assertNotIn('<video', r(k + '/kashmir-qar/index.html'))
 class Buttons(T):
     """The Approve and Reject buttons. Owner = 1, a stranger = 2."""
     def setUp(s):

@@ -77,7 +77,7 @@ def one(P, net):
     box = P.st.setdefault(net, {}); now = P.io.now(); today = now.strftime('%Y-%m-%d')
     for s, r in box.items():
         if r.get('state') == 'sending': r['state'] = 'uncertain'; P.alert(f'{s}: a run ended while posting on {name}. Look there. It will not be posted again.'); P.save(f'{s}: {name} needs a look')
-    todo = sorted((s for s, r in P.st['stories'].items() if r['state'] == 'posted' and r['since'] >= c[net + '_since'] and box.get(s, {}).get('state', 'new') in ('new', 'ready')), key=lambda s: P.st['stories'][s]['since'])
+    todo = sorted((s for s, r in P.st['stories'].items() if r['state'] == 'posted' and r['since'] >= c[net + '_since'] and box.get(s, {}).get('state', 'new') in ('new', 'ready') and not os.path.exists(f'{P.root}/img/{s}.mp4')), key=lambda s: P.st['stories'][s]['since'])
     for s in best(P, net, todo, box, today) if c.get(net + '_best') is True else todo:
         if P.hear(): P.finish()      # his presses do not wait for the other networks
         if P.st.get('paused'): return

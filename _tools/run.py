@@ -126,10 +126,11 @@ class Live(Meta):
         try: get(f'https://api.telegram.org/bot{os.environ["TELEGRAM_BOT_TOKEN"]}/editMessageMedia', {'Content-Type': f'multipart/form-data; boundary={b}'}, body, 60)
         except Exception as x: raise RuntimeError(f'Telegram editMessageMedia: {getattr(x, "code", "no connection")}') from None      # never show the address: it holds the token
     def send(self, img, text, chat=None, silent=False):
-        b = uuid.uuid4().hex; f = {'chat_id': chat or cfg['channel'], 'caption': text, 'parse_mode': 'HTML', 'disable_notification': 'true' if silent else 'false'}
+        kind, mime = ('video', 'video/mp4') if img.endswith('.mp4') else ('photo', 'image/jpeg')      # a story with its own video (img/SLUG.mp4) goes to the channel with the video
+        b = uuid.uuid4().hex; f = ({'width': 1080, 'height': 1920, 'supports_streaming': 'true'} if kind == 'video' else {}) | {'chat_id': chat or cfg['channel'], 'caption': text, 'parse_mode': 'HTML', 'disable_notification': 'true' if silent else 'false'}
         body = b''.join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in f.items())
-        body += f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="p.jpg"\r\nContent-Type: image/jpeg\r\n\r\n'.encode() + open(img, 'rb').read() + f'\r\n--{b}--\r\n'.encode()
-        try: r = json.loads(get(f'https://api.telegram.org/bot{os.environ["TELEGRAM_BOT_TOKEN"]}/sendPhoto', {'Content-Type': f'multipart/form-data; boundary={b}'}, body, 60))
+        body += f'--{b}\r\nContent-Disposition: form-data; name="{kind}"; filename="{'p.mp4' if kind == 'video' else 'p.jpg'}"\r\nContent-Type: {mime}\r\n\r\n'.encode() + open(img, 'rb').read() + f'\r\n--{b}--\r\n'.encode()
+        try: r = json.loads(get(f'https://api.telegram.org/bot{os.environ["TELEGRAM_BOT_TOKEN"]}/send{kind.title()}', {'Content-Type': f'multipart/form-data; boundary={b}'}, body, 180 if kind == 'video' else 60))
         except urllib.error.HTTPError as x:
             if x.code < 500: raise Refused(f'error {x.code}') from None
             raise RuntimeError('server error') from None      # never show the address: it holds the token
