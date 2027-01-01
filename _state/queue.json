@@ -2477,7 +2477,7 @@
   "gurez-qurbanlar": {
    "proof": "2027-01-01T09:52:59+05:00",
    "since": "2027-01-01T09:52:59+05:00",
-   "state": "page",
+   "state": "queued",
    "tries": 0
   },
   "hasina-shegarada": {
