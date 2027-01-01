@@ -531,8 +531,9 @@
    "message": 238699
   },
   "qitay-tutqish": {
-   "state": "sending",
-   "at": "2027-01-02 03:31"
+   "state": "done",
+   "at": "2027-01-02 03:31",
+   "message": 238708
   }
  },
  "last": 1798842667
