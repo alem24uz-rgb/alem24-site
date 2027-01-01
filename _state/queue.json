@@ -4597,6 +4597,11 @@
    "state": "posted",
    "tries": 0
   },
+  "xinton-10-procent": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "yanvar-hawa": {
    "day": "2026-12-31",
    "id": "17960570895037296",
