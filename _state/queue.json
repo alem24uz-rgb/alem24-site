@@ -1969,6 +1969,7 @@
   "181": "bilim-jili",
   "182": "salyut-2027",
   "183": "shtat-qisqartiw",
+  "184": "altin-bahasi",
   "19": "kosmos-nasosi",
   "2": "before launch",
   "20": "aqsh-dawil",
@@ -2061,6 +2062,12 @@
  },
  "seeded": "0c389379a6cee81b4239fc9b4e4df9c22655aac3",
  "stories": {
+  "altin-bahasi": {
+   "proof": "2027-01-01T07:19:42+05:00",
+   "since": "2027-01-01T07:19:42+05:00",
+   "state": "page",
+   "tries": 0
+  },
   "amiwdarya-rezervat": {
    "cyr": true,
    "message": 131,
