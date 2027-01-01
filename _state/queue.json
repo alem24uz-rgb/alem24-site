@@ -2558,8 +2558,10 @@
    "tries": 0
   },
   "beruniy-muzlaq": {
+   "cyr": true,
+   "message": 205,
    "since": "2027-01-01T18:03:31+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "beruniy-suw": {
