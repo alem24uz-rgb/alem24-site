@@ -604,6 +604,9 @@
   "instagram": {
    "state": "posted",
    "id": "18124093604071933"
+  },
+  "facebook": {
+   "state": "sending"
   }
  }
 }
