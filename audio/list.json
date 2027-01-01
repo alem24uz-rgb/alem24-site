@@ -2,11 +2,25 @@
  "gazna-ai": {
   "day": "2027-01-02",
   "mark": "c453c0a704",
+  "r2": true,
   "sec": 124
+ },
+ "jana-jil-balalar": {
+  "day": "2027-01-02",
+  "mark": "99b75e7644",
+  "r2": true,
+  "sec": 106
  },
  "muallim-siyliq": {
   "day": "2027-01-02",
   "mark": "2dbec4d899",
+  "r2": true,
   "sec": 132
+ },
+ "shomanay-shtab": {
+  "day": "2027-01-02",
+  "mark": "f93c72bb0d",
+  "r2": true,
+  "sec": 71
  }
 }
