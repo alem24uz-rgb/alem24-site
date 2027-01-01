@@ -1654,6 +1654,11 @@
    "state": "refused",
    "tries": 0
   },
+  "kegeyli-qisqi-kiyim": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "kiev-raketa": {
    "day": "2026-12-30",
    "id": "18016465988770904",
