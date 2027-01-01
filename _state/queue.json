@@ -4334,7 +4334,8 @@
   },
   "salyut-rekord": {
    "day": "2027-01-01",
-   "state": "sending",
+   "id": "18099611693194739",
+   "state": "posted",
    "tries": 0
   },
   "san-2027": {
