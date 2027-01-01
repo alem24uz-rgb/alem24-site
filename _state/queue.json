@@ -2149,6 +2149,7 @@
   "195": "rossiya-patenti",
   "196": "nol-baji",
   "197": "benzin-akcizi",
+  "198": "tramp-iran",
   "199": "no story",
   "2": "before launch",
   "20": "aqsh-dawil",
@@ -3374,6 +3375,13 @@
    "message": 9,
    "since": "2026-12-28T20:54:27+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "tramp-iran": {
+   "first": true,
+   "proof": "2027-01-01T12:45:11+05:00",
+   "since": "2027-01-01T12:45:11+05:00",
+   "state": "page",
    "tries": 0
   },
   "tramp-putin": {
