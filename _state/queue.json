@@ -3620,9 +3620,11 @@
    "tries": 0
   },
   "texnikum-gpa": {
+   "cyr": true,
+   "message": 206,
    "proof": "2027-01-01T18:04:09+05:00",
    "since": "2027-01-01T18:04:09+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "tramp-chip-nizami": {
