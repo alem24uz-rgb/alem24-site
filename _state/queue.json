@@ -409,7 +409,7 @@
    "sha": "57a236abb5f3bc12c9d14fce00c127717509a6a1"
   }
  },
- "design": "b32828610a73",
+ "design": "",
  "desk": "4",
  "evening_now": "2026-12-31",
  "facebook": {
@@ -2194,6 +2194,10 @@
  "key_day": "2027-01-01",
  "last_post": "2027-01-01T18:14+05:00",
  "line": {},
+ "main": {
+  "at": "2027-01-01T18:32+05:00",
+  "slug": "xinton-10-procent"
+ },
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
