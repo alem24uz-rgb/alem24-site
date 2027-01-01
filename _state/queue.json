@@ -382,6 +382,10 @@
    "state": "posted",
    "tries": 0
   },
+  "analog-chip": {
+   "state": "new",
+   "tries": 0
+  },
   "aqsh-boran": {
    "day": "2026-12-30",
    "state": "uncertain",
