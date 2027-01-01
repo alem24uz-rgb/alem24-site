@@ -2217,9 +2217,11 @@
    "tries": 0
   },
   "ashiq-doretpeler": {
+   "cyr": true,
+   "message": 182,
    "proof": "2027-01-01T10:32:29+05:00",
    "since": "2027-01-01T10:32:29+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "asir-almasiw": {
