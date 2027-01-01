@@ -4076,7 +4076,8 @@
   },
   "east-plazma": {
    "day": "2027-01-01",
-   "state": "sending",
+   "id": "18181787809455552",
+   "state": "posted",
    "tries": 0
   },
   "elektr-talap-2050": {
