@@ -1448,7 +1448,8 @@
   },
   "gurez-qurbanlar": {
    "day": "2027-01-01",
-   "state": "sending",
+   "id": "18118497325896103",
+   "state": "posted",
    "tries": 0
   },
   "haywanlar-tili": {
