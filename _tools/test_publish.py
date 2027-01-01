@@ -135,7 +135,7 @@ class Buttons(T):
         s.f.files[(p, sha)] = text
         if b'image_url: "http' in text and photo: s.f.files[(i, sha)] = s.f.photo; names.append(i)
         s.f.open[n] = dict(number=n, head_sha=sha, files=[dict(filename=x, status='added') for x in names]); return sha
-    def tap(s, data, who=1): s.f.uid += 1; s.f.ups.append(dict(update_id=s.f.uid, callback_query={'id': 'x', 'from': who, 'data': data}))
+    def tap(s, data, who=1, text=''): s.f.uid += 1; s.f.ups.append(dict(update_id=s.f.uid, callback_query={'id': 'x', 'from': who, 'data': data, 'message': {'text': text}}))
     def write(s, who=2, kind='private', **m): s.f.uid += 1; s.f.ups.append(dict(update_id=s.f.uid, message={'message_id': s.f.uid, 'chat': {'id': who, 'type': kind}, 'from': {'id': who, 'first_name': 'Reader', 'is_bot': False}, **m}))
     def test_n_video_preview(s):
         os.makedirs(s.d + '/img', exist_ok=True); open(s.d + '/img/kongo-ebola.mp4', 'wb').write(b'x' * 2000); s.draft(7, 'kongo-ebola'); s.go(); s.assertTrue(s.f.seen.endswith('/img/kongo-ebola.mp4')); s.assertTrue(any(p.startswith('Video: the one above') for p in s.f.shown[-1][1]))
@@ -186,7 +186,7 @@ class Buttons(T):
         f.text_ = []; f.send_text = lambda t, silent=False: f.text_.append((t, silent)) or 900; f.download = lambda u: (''.join(f'<i data-post="alem24_uz/{i}"></i><span class="tgme_widget_message_views">{i * 10}</span>' for i in range(1, 9)) if 't.me' in u else '').encode() or s.f.photo
     def q(s): return json.load(open(s.d + '/_state/queue.json'))
     def test_k_waiting_and_line(s):
-        s.desk(); h = s.draft(5, 'kongo-ebola'); g = s.draft(6, 'qitay-joldas'); s.go(); s.assertEqual([b[1][:2] for r in s.f.shown[0][2] for b in r], ['y:', 'n:', 'l:', 'b:']); s.assertIn('Main story', s.f.notes[0][0])
+        s.desk(); h = s.draft(5, 'kongo-ebola'); g = s.draft(6, 'qitay-joldas'); s.go(); s.assertEqual([b[1][:2] for r in s.f.shown[0][2] for b in r], ['y:', 'n:', 'l:', 'b:']); s.assertIn('Fix', s.f.notes[0][0])
         s.write(who=1, text='📋 Waiting'); s.go(1); t, rows, _ = s.f.notes[-1]; s.assertIn('Waiting for you: 2', t); s.assertEqual(len(rows), 2); s.assertEqual(s.f.letters, [])
         s.write(who=2, text='📋 Waiting'); n = len(s.f.notes); s.go(1); s.assertEqual(len(s.f.notes), n); s.assertEqual(len(s.f.letters), 1)      # only he
         s.tap(f'y:5:{h}', who=2); s.go(1); s.assertEqual(s.f.sent, []); s.tap(f'y:5:{h}'); s.tap(f'n:6:{g}'); s.go(1); s.assertEqual(len(s.f.sent), 1); s.assertEqual(s.q()['line'], {}); s.assertTrue(any('got it' in x for x in s.f.said))
@@ -224,6 +224,14 @@ class Buttons(T):
         s.write(who=1, text='topic Marsqa'); s.go(1); s.assertIn('I found 0', s.f.notes[-1][0]); s.write(who=1, text='topic <b>'); s.go(1); s.assertIn('⚠️', s.f.notes[-1][0]); s.write(who=2, text='topic Venesuela'); s.go(1); s.assertEqual(s.q().get('topics_own', []), [])
         s.write(who=1, text='topic Venesuela'); s.go(1); s.go(1); s.assertEqual(s.q()['topics_own'], ['Venesuela']); s.assertIn('/kongo-ebola/', r('/tema/venesuela/index.html')); s.assertIn('/tema/venesuela/', r('/tema/index.html')); s.write(who=1, text='🏷 Topics'); s.go(1); s.assertIn('Venesuela: 4 stories', s.f.notes[-1][0])
         s.tap('t:del:venesuela'); s.go(1); s.go(1); s.assertEqual(s.q()['topics_own'], []); s.assertNotIn('/tema/venesuela/', r('/tema/index.html')); s.tap('t:yes:2026-12-28'); s.go(1); s.assertEqual(s.q()['topics_own'], [])
+    def test_k_fix(s):
+        import fix, story; s.desk(); s.f.done = []; s.f.change = lambda m, i, x: s.f.done.append((m, i, x)); h = s.draft(5, 'kongo-ebola'); s.go(); s.tap(f'y:5:{h}'); [s.go(1, first_gap=0, gap=0) for _ in range(3)]; f = s.d + '/_stories/kongo-ebola.md'; r = lambda: open(f, encoding='utf-8').read()
+        say = lambda x, who=1: (s.write(who=who, text=x), s.go(1)); last = lambda: s.f.notes[-1]; plain = lambda: re.sub('<[^>]+>', '', last()[0]); was = r(); m = story.parse(was); w = re.findall(r'(?<!\w)[a-zıáǵńóú]{6,}(?!\w)', m['title'])[0]; c = fix.cyr.cyr(w, *fix.own(m))
+        say('✏️ Fix'); s.assertEqual(last()[1][0][0][1], 'f:s:kongo-ebola'); s.tap('f:s:kongo-ebola', who=2); s.go(1); s.assertNotIn('fixing', s.q()); s.tap('f:s:kongo-ebola'); s.go(1); s.assertIn('сизиң', last()[0])
+        say(f'{c} = бизиң', who=2); s.assertNotIn('Change this', last()[0]); say('joqsóz = bar'); s.assertIn('did not find', last()[0]); say(f'{c} = <b>'); s.assertIn('only words', last()[0]); say(f'{w} = ' + 'a' * 150); s.assertIn('not possible', last()[0]); s.assertEqual(r(), was)
+        say(f'{c} = бизиң'); s.assertIn(f'«{w}» → «biziń»', plain()); s.assertNotIn('biziń', open(s.d + '/_state/queue.json').read()); x = plain(); s.tap('f:y:kongo-ebola', who=2, text=x); s.go(1); s.assertEqual(r(), was); s.tap('f:y:kongo-ebola', text=x); s.go(1)
+        s.assertIn('biziń', story.parse(r())['title']); s.assertEqual(len(s.f.done), 1); s.assertIn('бизиң', s.f.done[0][2]); s.assertEqual(s.f.done[0][0], 1); s.assertIn('бизиң', open(s.d + '/kr/kongo-ebola/index.html').read()); s.assertEqual(len(s.f.sent), 1); s.assertNotIn('fixing', s.q()); s.assertEqual(story.parse(r())['sources'], m['sources'])
+        s.tap('f:y:kongo-ebola', text=x); s.go(1); s.assertEqual(len(s.f.done), 1); say('fix t.me/alem24_uz/1'); s.assertEqual(s.q()['fixing']['slug'], 'kongo-ebola'); say('fix t.me/alem24_uz/999'); s.assertIn('did not find', last()[0]); s.f.change = lambda *a: 1 / 0; say('бизиң = сизиң'); s.tap('f:y:kongo-ebola', text=plain()); s.go(1); s.assertIn('NOT changed', s.f.said[-1]); s.assertIn('siziń', r())
     def test_k_stats_repost_brief(s):
         s.desk(); h = s.draft(5, 'kongo-ebola'); s.go(); s.tap(f'y:5:{h}'); s.go(1); s.write(who=1, text='📊 Stats'); s.go(1); s.assertIn('10 👁', s.f.notes[-1][0]); s.assertIn('All posts: 1', s.f.notes[-1][0]); s.assertIn('Telegram did not say', s.f.notes[-1][0]); s.write(who=1, text='🔁 Repost'); s.go(1); s.assertIn('no older story', s.f.notes[-1][0])
         s.f.t = s.f.t.replace(hour=7, minute=0) + D.timedelta(days=2); s.write(who=1, text='🔁 Repost'); s.go(1); s.assertEqual(s.f.notes[-1][1][0][0][1], 'r:kongo-ebola'); s.tap('r:kongo-ebola', who=2); s.go(1); s.assertEqual(len(s.f.sent), 1)

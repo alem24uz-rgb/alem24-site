@@ -2,16 +2,17 @@
 A press is only written down (and saved) at once; the work is done after that, his stories first. State, in _state/queue.json (public: only numbers, names of pages and times, never text):
 line {draft: {sha, how}}   later {draft: {sha, at}}   paused true   again {slug: state}   pin {message, until}   brief day   desk version"""
 import datetime as D, html, json, os, re
-VERSION = '3'; WAIT, STATS, AGAIN, PAUSE, RESUME, MAIN, TOPIC = '📋 Waiting', '📊 Stats', '🔁 Repost', '⏸ Pause', '▶️ Resume', '⭐ Main story', '🏷 Topics'
+import fix
+VERSION = '4'; WAIT, STATS, AGAIN, PAUSE, RESUME, MAIN, TOPIC = '📋 Waiting', '📊 Stats', '🔁 Repost', '⏸ Pause', '▶️ Resume', '⭐ Main story', '🏷 Topics'
 TIMES = ('08:00', '12:00', '18:00', '21:00')
 PRESS = r'([ynblt]):(\d+):([0-9a-f]{40})(?::(\d\d:\d\d))?'
 e = lambda t: html.escape(str(t), quote=False)
-def keys(pub): return [[WAIT, STATS], [MAIN, TOPIC], [AGAIN, RESUME if pub.st.get('paused') else PAUSE]]
+def keys(pub): return [[WAIT, STATS], [MAIN, TOPIC], [fix.FIX, AGAIN], [RESUME if pub.st.get('paused') else PAUSE]]
 def under(n, sha): return [[('✅ Approve', f'y:{n}:{sha}'), ('❌ Reject', f'n:{n}:{sha}')], [('🕗 Later', f'l:{n}:{sha}'), ('⚡ Breaking', f'b:{n}:{sha}')]]
 def open_(pub): return [(n, a['sha']) for n, a in sorted(pub.st.get('asked', {}).items(), key=lambda x: int(x[0])) if a.get('sha') and n not in pub.st['pulls'] and n not in pub.st.get('line', {})]
 def hello(pub):
     if pub.st.get('desk') == VERSION or not hasattr(pub.io, 'menu'): return
-    pub.io.menu('Two new buttons are below: ⭐ Main story (what stands big at the top of the website) and 🏷 Topics.', keys=keys(pub)); pub.st['desk'] = VERSION; pub.save('The desk has new buttons')
+    pub.io.menu('A new button is below: ✏️ Fix. It changes a wrong word in a published story, in the channel and on the website.', keys=keys(pub)); pub.st['desk'] = VERSION; pub.save('The desk has new buttons')
 
 def word(pub, t):
     """What he wrote or pressed at the bottom. True if it was for the desk."""
@@ -20,6 +21,7 @@ def word(pub, t):
     elif t == AGAIN: repost(pub)
     elif t == MAIN: main_list(pub)
     elif t == TOPIC: topic_list(pub)
+    elif t == fix.FIX: fix.start(pub, keys(pub))
     elif re.match(r'(?i)(?:topic|tema)[: ]', t or ''): topic_new(pub, re.sub(r'(?i)^(?:topic|tema)[: ]+', '', t).strip())
     elif t in (PAUSE, RESUME):
         on = t == PAUSE
@@ -27,7 +29,7 @@ def word(pub, t):
         else: pub.st.pop('paused', None)
         pub.save('Paused' if on else 'Resumed')
         pub.io.menu('⏸ Paused. Nothing goes out by itself now. New stories wait for you in the list. What you approve yourself still goes out. Press Resume to go on.' if on else f'▶️ Going on. Stories wait for you: {len(open_(pub))}.', keys=keys(pub))
-    else: return False
+    else: return fix.word(pub, t, keys(pub))
     return True
 def waiting(pub):
     have = {str(p['number']): p for p in pub.io.open_pulls()}; rows, L = [], []

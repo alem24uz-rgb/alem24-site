@@ -185,6 +185,8 @@ class Publisher:
             if g and self.io.is_owner(c): self.io.answer(c, desk.again(self, g[1])); yes = True
             g = re.fullmatch(r'([mt]):([a-z0-9-]+)(?::([a-z0-9-]+))?', c.get('data') or '')      # the main story, and the topics
             if g and self.io.is_owner(c): self.io.answer(c, desk.main(self, g[2]) if g[1] == 'm' else desk.topic(self, g[2], g[3])); yes = True
+            g = re.fullmatch(r'f:([syn]):([a-z0-9-]+)', c.get('data') or '')      # a wrong word in a published story
+            if g and self.io.is_owner(c): self.io.answer(c, desk.fix.press(self, g[1], g[2], (c.get('message') or {}).get('text'))); yes = True
             if re.fullmatch(r'e:\d{4}-\d\d-\d\d', c.get('data') or '') and self.io.is_owner(c):      # the evening video: "Post now". evening.py waits for this
                 day = c['data'][2:]; t = self.io.now()
                 if day != t.strftime('%Y-%m-%d') or t.hour >= 21: say = 'This button is old. The evening video goes out by itself at 21:00.'

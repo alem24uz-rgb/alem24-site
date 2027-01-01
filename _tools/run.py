@@ -121,6 +121,7 @@ class Live(Meta):
         return False
     def change(self, message, img, text):
         """Change a post of the channel. With img the picture is changed too."""
+        text = marked(text)
         time.sleep(3.2)      # Telegram allows about 20 changes a minute
         if not img: return bot('editMessageCaption', chat_id=cfg['channel'], message_id=message, caption=text, parse_mode='HTML')
         b = uuid.uuid4().hex; f = {'chat_id': cfg['channel'], 'message_id': message, 'media': json.dumps({'type': 'photo', 'media': 'attach://p', 'caption': text, 'parse_mode': 'HTML'}, ensure_ascii=False)}
