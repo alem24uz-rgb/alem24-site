@@ -3800,7 +3800,8 @@
   },
   "qazaqstan-ayliq": {
    "day": "2027-01-01",
-   "state": "sending",
+   "id": "18130935352921361",
+   "state": "posted",
    "tries": 0
   },
   "qazaqstan-bitkoin": {
