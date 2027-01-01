@@ -2133,6 +2133,11 @@
    "state": "posted",
    "tries": 0
   },
+  "snapchat-kelisim": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "sociallik-karta": {
    "day": "2026-12-31",
    "state": "refused",
