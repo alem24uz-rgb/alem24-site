@@ -1756,6 +1756,11 @@
    "state": "posted",
    "tries": 0
   },
+  "shtat-qisqartiw": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "sirt-el-anketa": {
    "day": "2026-12-29",
    "id": "17899586703437427",
