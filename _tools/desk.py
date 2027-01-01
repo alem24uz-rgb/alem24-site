@@ -52,7 +52,26 @@ def waiting(pub):
         at = pub.st.get('later', {}).get(n); L.append(f'<b>{n}.</b> {e(m["title"])}' + (f'\n🕗 {D.datetime.fromisoformat(at["at"]):%d.%m, %H:%M}' if at else ''))
         rows.append([(f'✅ {n}', f'y:{n}:{sha}'), (f'❌ {n}', f'n:{n}:{sha}'), (f'🕗 {n}', f'l:{n}:{sha}'), (f'⚡ {n}', f'b:{n}:{sha}')])
     if not L: pub.io.menu('Nothing is waiting for you. ✅', keys=keys(pub)); return
-    for i in range(0, len(L), 15): pub.io.menu((f'📋 Waiting for you: {len(L)}\n\n' if not i else '') + '\n\n'.join(L[i:i+15]), rows=rows[i:i+15])
+    for i in range(0, len(L), 15):
+        k = rows[i:i+15]; pub.io.menu((f'📋 Waiting for you: {len(L)}\n\n' if not i else '') + '\n\n'.join(L[i:i+15]), rows=k + ([[(f'✅ Approve all {len(k)}', 'z:ask:0')]] if len(k) > 1 else []))
+def every(pub, what, i, c):
+    """Approve all (Alimbek, 1 Jan 2027). It takes only the drafts of the message that he pressed, in exactly the versions that stood there, and asks once more. A draft with its own time (Later) keeps it."""
+    st = pub.st; free = dict(open_(pub))
+    if what == 'ask':
+        L = [b['callback_data'].split(':')[1:3] for r in (c['message'].get('reply_markup') or {}).get('inline_keyboard', []) for b in r if re.fullmatch(r'y:\d+:[0-9a-f]{40}', b.get('callback_data') or '')]
+        L = [x for x in L if free.get(x[0]) == x[1] and x[0] not in st.get('later', {})]
+        if not L: return 'Nothing in this list is waiting any more.'
+        st['every'] = {'id': str(int(pub.io.now().timestamp())), 'L': L}; pub.save('Approve all: asked once more')
+        pub.io.menu(f'Publish all {len(L)} now? Drafts: {", ".join(n for n, _ in L)}', rows=[[(f'✅ Yes, publish all {len(L)}', f'z:yes:{st["every"]["id"]}'), ('No', f'z:no:{st["every"]["id"]}')]]); return None
+    a = st.get('every') or {}
+    if a.get('id') != i: return 'This button is old. Press 📋 Waiting again.'
+    del st['every']
+    if what == 'no': pub.save('Approve all: no'); return 'OK, nothing was approved.'
+    ok = [n for n, sha in a['L'] if free.get(n) == sha]
+    for n, sha in a['L']:
+        if n in ok: st.setdefault('line', {})[n] = {'sha': sha, 'how': 'y'}; st.get('later', {}).pop(n, None)
+    pub.save(f'{len(ok)} drafts are in line')
+    return f'✅ Got it. In line now: {len(ok)}.' + (f' Not taken, because they changed or you decided before: {len(a["L"]) - len(ok)}.' if len(ok) < len(a['L']) else '')
 
 def press(pub, what, n, sha, at=None):
     """Writes the press down. Returns what he reads at once, or None when a question with buttons was sent."""
