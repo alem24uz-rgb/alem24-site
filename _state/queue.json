@@ -1876,7 +1876,7 @@
   }
  },
  "key_day": "2027-01-01",
- "last_post": "2027-01-01T06:36+05:00",
+ "last_post": "2027-01-01T07:20+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -2066,7 +2066,7 @@
   "altin-bahasi": {
    "proof": "2027-01-01T07:19:42+05:00",
    "since": "2027-01-01T07:19:42+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "amiwdarya-rezervat": {
