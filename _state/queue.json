@@ -1947,6 +1947,7 @@
   "180": "dunya-2012",
   "181": "bilim-jili",
   "182": "salyut-2027",
+  "183": "shtat-qisqartiw",
   "19": "kosmos-nasosi",
   "2": "before launch",
   "20": "aqsh-dawil",
@@ -2967,6 +2968,12 @@
    "message": 155,
    "since": "2026-12-31T21:07:18+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "shtat-qisqartiw": {
+   "proof": "2027-01-01T06:35:01+05:00",
+   "since": "2027-01-01T06:35:01+05:00",
+   "state": "page",
    "tries": 0
   },
   "sirt-el-anketa": {
