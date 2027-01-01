@@ -3889,6 +3889,11 @@
    "state": "posted",
    "tries": 0
   },
+  "beruniy-muzlaq": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "beruniy-suw": {
    "day": "2026-12-30",
    "id": "17982073395179291",
