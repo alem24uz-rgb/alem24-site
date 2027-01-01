@@ -3141,9 +3141,11 @@
    "tries": 0
   },
   "mahalle-qawpi": {
+   "cyr": true,
+   "message": 207,
    "proof": "2027-01-01T18:04:42+05:00",
    "since": "2027-01-01T18:04:42+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "mask-kasipler": {
