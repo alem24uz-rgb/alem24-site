@@ -1,7 +1,9 @@
 """Karakalpak Latin letters to Cyrillic letters. Decided by Alimbek on 29 Dec 2026: the channel is Cyrillic, the website has both.
 Letters go one to one. What does not follow the rule stands in three lists: KEEP stays in Latin, WORDS are whole words or beginnings of words
 with their right Russian spelling. A story can add its own words in the field `cyr:` (Latin: Cyrillic). Cyrillic = the same text stays Latin if both are equal."""
-import re, html
+import re, html, functools
+@functools.lru_cache(maxsize=None)
+def rx(p, flags=0): return re.compile(p, flags)      # Python itself remembers only 512 patterns. With more names than that, one page took 3 seconds and a story 15 minutes (1 Jan 2027).
 ONE = dict(zip('aábvgǵdejziykqlmnńoóprstuúwfxhcıí', 'аәбвгғдежзийкқлмнңоөпрстуүўфхҳцыы'))
 VOWEL = set('aáeiıíoóuú')
 # never changed: brands, missions, foreign short names (Karakalpak short names such as AQSh and BMSh are changed)
@@ -94,10 +96,10 @@ def cyr(text, keep=(), own=None):
     """keep: names that stay exactly as they are (photographers, English newsrooms). own: the words of this story."""
     own = {low(str(k)): str(v) for k, v in (own or {}).items()}; text = str(text); hold = []
     def put(m): hold.append(m[0]); return f'\x00{len(hold)-1}\x00'
-    for n in sorted({str(k) for k in (*keep, *PHRASES) if k}, key=len, reverse=True): text = re.sub(r'(?<!\w)' + re.escape(n) + r'(?!\w)', put, text)
+    for n in sorted({str(k) for k in (*keep, *PHRASES) if k}, key=len, reverse=True): text = rx(r'(?<!\w)' + re.escape(n) + r'(?!\w)').sub(put, text) if n in text else text
     for n in sorted((k for k in own if re.search(r'[^\wı]', k)), key=len, reverse=True):       # names of more than one word
         def full(m, v=own[n]): hold.append(v); return f'\x00{len(hold)-1}\x00'
-        text = re.sub(r'(?<!\w)' + re.escape(n), full, text, flags=re.I)
+        text = rx(r'(?<!\w)' + re.escape(n), re.I).sub(full, text)
     text = SKIP.sub(put, text); text = WORD.sub(lambda m: one(m[0], own), text)
     for _ in range(3): text = re.sub(r'\x00(\d+)\x00', lambda m: hold[int(m[1])], text)
     return text
