@@ -128,7 +128,7 @@ def telegram(slug, m, plain=False):
     derek = f'Derek: {e(", ".join(names[:2]))}'
     if plain: return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n{photo}{derek}\nTolıq oqıw: https://alem24.uz/{slug}/\n\n@alem24_uz'      # Instagram, Facebook and Threads build on this one
     ask = f'\n\n💬 {e(str(m["question"]).strip())}' if m.get('question') else ''      # right above the comments
-    return f'{flags(m) or emoji} {title}\n\n{e(opening(m))}\n\n👉 <b>Tolıq oqıw: <a href="https://alem24.uz/{slug}/">alem24.uz</a></b> · 📲\u00a0@alem24_uz\n\n{derek}\n#{tag}{ask}'      # the website and the channel on one line (his yes, 1 Jan 2027; before: a line "subscribe" at the end); the link stands right under the news, bold (Alimbek, 30 Dec 2026); no photo line: it stands under the picture on the website (Alimbek, 1 Jan 2027); the headline comes first, because notifications show the first line, and the hashtags stand under the source (Alimbek, 1 Jan 2027)
+    return f'{flags(m) or emoji} {title}\n\n{e(opening(m))}\n\n👉 <b>Tolıq oqıw: <a href="https://alem24.uz/{slug}/">alem24.uz</a></b>\n\n<i>{derek}</i>\n#{tag}{ask}\n\n📲 <a href="https://t.me/alem24_uz">ÁLEM 24 rásmiy kanalı</a>'      # the name of the channel is the link, as Kun.uz does it (his wish, 1 Jan 2027), and the source is in italics (his yes, 1 Jan 2027); the link to the story stands right under the news, bold (Alimbek, 30 Dec 2026); no photo line: it stands under the picture on the website (Alimbek, 1 Jan 2027); the headline comes first, because notifications show the first line, and the hashtags stand under the source (Alimbek, 1 Jan 2027)
 
 def post(slug, m):
     """The post as the channel gets it: Cyrillic letters, with a link to the Cyrillic page (Alimbek, 29 Dec 2026)."""
