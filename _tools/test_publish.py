@@ -22,7 +22,7 @@ class Fake:
     def send(s, img, text, silent=False):
         assert any(x.endswith(': sending') for x in s.pushes[-1:]), 'state must be saved before sending'
         if s.tg == 'refused': raise Refused('error 400')
-        s.sent.append((os.path.basename(img), text))
+        s.sent.append((os.path.basename(img), text)); s.quiet = getattr(s, 'quiet', []) + [silent]
         if s.tg == 'lost': raise TimeoutError()
         return len(s.sent)
     def add(s, n, slug, merged=True, by='alem24uz-rgb', extra=(), edit=lambda t: t, photo=...):
@@ -62,7 +62,7 @@ class T(unittest.TestCase):
     def test_lost_answer_never_resent(s):
         s.f.tg = 'lost'; s.f.add(1, 'kongo-ebola'); s.assertEqual(len(s.run_()), 1); s.f.tg = 'ok'; [s.run_(120) for _ in range(3)]; s.assertEqual(len(s.f.sent), 1); s.assertEqual(s.state('kongo-ebola'), 'uncertain')
     def test_run_dies_while_sending(s):
-        s.f.add(1, 'kongo-ebola'); s.f.send = lambda *a: (_ for _ in ()).throw(SystemExit()); s.assertRaises(SystemExit, s.run_); del s.f.send; s.assertEqual(len(s.run_(120)), 1); s.assertEqual(s.f.sent, [])
+        s.f.add(1, 'kongo-ebola'); s.f.send = lambda *a, **k: (_ for _ in ()).throw(SystemExit()); s.assertRaises(SystemExit, s.run_); del s.f.send; s.assertEqual(len(s.run_(120)), 1); s.assertEqual(s.f.sent, [])
     def test_state_cannot_be_saved(s): s.f.add(1, 'kongo-ebola'); s.f.push_fails = True; s.assertRaises(RuntimeError, s.run_); s.assertEqual(s.f.sent, [])
     def test_refused(s): s.f.tg = 'refused'; s.f.add(1, 'kongo-ebola'); s.assertEqual(len(s.run_()), 1); s.f.tg = 'ok'; s.run_(120); s.assertEqual(s.f.sent, [])
     def test_times(s):
@@ -165,7 +165,7 @@ class Buttons(T):
     def test_m_post_again(s):
         send = s.f.send; s.f.add(1, 'kongo-ebola') if hasattr(s.f, 'add') else None; q = lambda: json.load(open(s.d + '/_state/queue.json'))['stories']
         s.draft(5, 'kongo-ebola'); h = s.draft(5, 'kongo-ebola')
-        def lost(*a): raise RuntimeError('x')
+        def lost(*a, **k): raise RuntimeError('x')
         s.f.send = lost; s.go(); s.tap(f'y:5:{h}'); [s.go() for _ in range(3)]; s.assertEqual(q()['kongo-ebola']['state'], 'uncertain')
         s.f.send = send; s.go(); s.assertEqual(s.f.sent, [])      # never by itself
         s.f.send = lost; [s.go(post_again=['kongo-ebola']) for _ in range(3)]; s.assertEqual((q()['kongo-ebola']['state'], q()['kongo-ebola']['again']), ('uncertain', True))
@@ -201,8 +201,9 @@ class Buttons(T):
     def test_k_later(s):
         s.desk(); h = s.draft(5, 'kongo-ebola'); s.go(); s.tap(f'l:5:{h}'); s.go(1); s.assertEqual(s.f.notes[-1][1][0][0][1], f't:5:{h}:08:00'); s.assertLessEqual(len(f't:12345:{h}:08:00'), 64)
         s.f.t = s.f.t.replace(hour=23); s.tap(f't:5:{h}:08:00'); s.go(1); s.assertIn('tomorrow at 08:00', s.f.said[-1]); s.go(8 * 60); s.assertEqual(s.f.sent, []); s.go(70); s.assertEqual(len(s.f.sent), 1); s.go(3000); s.assertEqual(len(s.f.sent), 1)
+    def test_k_breaking_at_night_is_silent(s): s.f.t = s.f.t.replace(hour=23); s.desk(); h = s.draft(5, 'kongo-ebola'); s.go(); s.tap(f'b:5:{h}'); s.go(1, first_gap=0, gap=0, open_hour=0, close_hour=24); s.assertEqual(s.f.quiet, [True])
     def test_k_breaking(s):
-        s.desk(); h = s.draft(5, 'kongo-ebola'); g = s.draft(6, 'qitay-joldas'); s.go(); s.tap(f'y:6:{g}'); s.tap(f'b:5:{h}'); s.go(1, first_gap=0, gap=0); s.assertEqual(s.f.sent[0][0], 'kongo-ebola-card-kr.jpg'); s.assertIn('ШУҒЫЛ', s.f.sent[0][1]); s.assertNotIn('ШУҒЫЛ', s.f.sent[1][1]); s.assertEqual(s.f.pins, [1])
+        s.desk(); h = s.draft(5, 'kongo-ebola'); g = s.draft(6, 'qitay-joldas'); s.go(); s.tap(f'y:6:{g}'); s.tap(f'b:5:{h}'); s.go(1, first_gap=0, gap=0); s.assertEqual(s.f.sent[0][0], 'kongo-ebola-card-kr.jpg'); s.assertIn('ШУҒЫЛ', s.f.sent[0][1]); s.assertNotIn('ШУҒЫЛ', s.f.sent[1][1]); s.assertEqual(s.f.pins, [1]); s.assertEqual(s.f.quiet, [False, True])      # only breaking news makes a sound
         s.go(600); s.assertEqual(s.f.pins, [1]); s.go(900); s.assertEqual(s.f.pins, [])
     def test_k_pause(s):
         s.desk(); s.go(); s.write(who=1, text='⏸ Pause'); s.go(1); s.assertTrue(s.q()['paused']); s.draft(5, 'kongo-ebola', edit=s.mark); h = s.draft(6, 'qitay-joldas'); s.go(**s.AUTO); s.assertEqual((len(s.f.sent), len(s.f.shown)), (0, 2))
@@ -433,12 +434,12 @@ class Cyrillic(T):
         n = len(self_()); s.assertGreater(len(self_(question=q)), n)      # world news: no question
         for sec in ('Ózbekstan', 'Paydalı'): s.assertEqual(self_(question=q, section=sec), self_(section=sec))
         for bad in ('Sorawsız gáp.', 'Bir? Eki?', 'a' * 130 + '?', 'Kiriń: https://x.uz ?', '<b>Qalay turıpsız</b>?'): s.assertGreater(len(self_(question=bad, section='Ózbekstan')), len(self_(section='Ózbekstan')))
-        p = story.post('x-y', {**m, 'question': q}); s.assertTrue(p.endswith('\n\n💬 Сиздиң көшеде қалай?')); s.assertNotIn('💬', story.post('x-y', m)); s.assertNotIn('💬', story.telegram('x-y', {**m, 'question': q}, plain=True))
+        p = story.post('x-y', {**m, 'question': q}); s.assertTrue(p.endswith('\n\n💬 Сиздиң көшеде қалай?\n\n📲 <a href="https://t.me/alem24_uz">ÁLEM 24 рәсмий каналы</a>')); s.assertNotIn('💬', story.post('x-y', m)); s.assertNotIn('💬', story.telegram('x-y', {**m, 'question': q}, plain=True))
     def test_comment_button_after_post(s):
-        send = s.f.send; s.f.send = lambda *a: send(*a) + 26; s.f.add(1, 'kongo-ebola'); s.run_(); [s.assertIn('href="https://t.me/alem24_uz/27"', open(s.d + p + '/kongo-ebola/index.html').read()) for p in ('', '/kr')]; s.assertEqual(s.f.pushes[-1], 'kongo-ebola: button for comments'); s.assertEqual(len(s.f.sent), 1)
+        send = s.f.send; s.f.send = lambda *a, **k: send(*a, **k) + 26; s.f.add(1, 'kongo-ebola'); s.run_(); [s.assertIn('href="https://t.me/alem24_uz/27"', open(s.d + p + '/kongo-ebola/index.html').read()) for p in ('', '/kr')]; s.assertEqual(s.f.pushes[-1], 'kongo-ebola: button for comments'); s.assertEqual(len(s.f.sent), 1)
     def test_page_trouble_after_post(s):
         import pages; b = pages.build; send = s.f.send
-        def bad(*a): pages.build = lambda *a: 1 / 0; return send(*a)
+        def bad(*a, **k): pages.build = lambda *a: 1 / 0; return send(*a, **k)
         s.f.send = bad
         try: s.f.add(1, 'kongo-ebola'); s.assertEqual(s.run_(), [])
         finally: pages.build = b
