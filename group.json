@@ -449,7 +449,11 @@
    "state": "done",
    "at": "2027-01-01 14:01",
    "message": 238296
+  },
+  "elektromobil-ort": {
+   "state": "sending",
+   "at": "2027-01-01 14:31"
   }
  },
- "last": 1798794068
+ "last": 1798795870
 }
