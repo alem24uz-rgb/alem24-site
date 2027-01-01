@@ -14,7 +14,7 @@ import cyr
 import pages
 import pictures
 import roundup      # ROUNDUP
-import desk, dawn
+import desk, dawn, thisday
 import social       # INSTAGRAM
 TZ = D.timezone(D.timedelta(hours=5))
 
@@ -71,7 +71,7 @@ class Publisher:
             if n in self.st['pulls']: continue
             self.take(n, pr)
         if self.cfg.get('bot'): self.introduce(); self.taps(); desk.work(self)
-        self.finish(); dawn.step(self)
+        self.finish(); dawn.step(self); thisday.step(self)
         if not self.st.get('paused'): roundup.step(self)      # ROUNDUP
         if self.cfg.get('bot'): self.offer(); desk.hello(self); desk.unpin(self)
         if self.cfg.get('bot') and hasattr(self.io, 'menu'): desk.brief(self)

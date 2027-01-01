@@ -5,7 +5,7 @@ from PIL import Image
 import pages, roundup
 from publish import Publisher, Refused, TZ
 import social, cyr
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FULL = json.load(open(ROOT + '/_tools/config.json')); CFG = {k: v for k, v in FULL.items() if k not in ('seed', 'bot', 'auto_sections', 'auto_daily', 'change_old_posts', 'roundup', 'rank', 'dawn')}; CFG.update(open_hour=8, close_hour=22, first_gap=90, gap=60); OLD = dict(CFG, seed={k: v for k, v in FULL['seed'].items() if k != 'update_first'}); S = os.environ['STORIES']
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FULL = json.load(open(ROOT + '/_tools/config.json')); CFG = {k: v for k, v in FULL.items() if k not in ('seed', 'bot', 'auto_sections', 'auto_daily', 'change_old_posts', 'roundup', 'rank', 'dawn', 'thisday')}; CFG.update(open_hour=8, close_hour=22, first_gap=90, gap=60); OLD = dict(CFG, seed={k: v for k, v in FULL['seed'].items() if k != 'update_first'}); S = os.environ['STORIES']
 def jpg(w=1200, h=800): b = io.BytesIO(); Image.new('RGB', (w, h), '#456').save(b, 'JPEG'); return b.getvalue()
 class Fake:
     def __init__(s): s.t = D.datetime(2026, 12, 28, 10, 0, tzinfo=TZ); s.pulls = []; s.sent = []; s.pushes = []; s.photo = jpg(); s.page = True; s.tg = 'ok'; s.files = {}; s.push_fails = False
@@ -200,6 +200,11 @@ class Buttons(T):
         s.desk(); s.f.t = s.f.t.replace(hour=5, minute=1); s.morning(); s.go(0, dawn=True); s.go(5, dawn=True); s.assertEqual([x[0] for x in s.f.sent], ['alem24-morning.jpg']); s.assertEqual(s.f.text_, []); s.assertLess(len(s.f.sent[0][1]), 1024); s.assertIn('Нөкисте күндиз 0°', s.f.sent[0][1])
     def test_k_dawn_refused_picture(s): s.desk(); s.f.t = s.f.t.replace(hour=5, minute=1); s.morning(); s.f.tg = 'refused'; s.go(0, dawn=True); s.go(5, dawn=True); s.assertEqual(s.f.sent, []); s.assertEqual(len(s.f.text_), 1)
     def test_k_dawn_lost_picture(s): s.desk(); s.f.t = s.f.t.replace(hour=5, minute=1); s.morning(); s.f.tg = 'lost'; s.go(0, dawn=True); s.go(5, dawn=True); s.assertEqual(len(s.f.sent), 1); s.assertEqual(s.f.text_, [])      # perhaps posted: never again
+    def test_k_this_day(s):
+        import thisday; s.desk(); s.f.t = D.datetime(2027, 1, 4, 7, 50, tzinfo=s.f.t.tzinfo); s.go(0, thisday=True); s.assertEqual(s.f.sent, []); s.go(15, thisday=True); s.go(5, thisday=True); s.go(300, thisday=True); s.assertEqual(len(s.f.sent), 1); s.assertIn('4-январь', s.f.sent[0][1])
+        s.f.t = D.datetime(2027, 1, 30, 9, tzinfo=s.f.t.tzinfo) if '01-30' not in json.load(open(ROOT + '/_tools/thisday.json')) else D.datetime(2027, 1, 5, 22, tzinfo=s.f.t.tzinfo); s.go(0, thisday=True); s.assertEqual(len(s.f.sent), 1)
+        for k, m in json.load(open(ROOT + '/_tools/thisday.json')).items(): d = D.date(2027, *map(int, k.split('-'))); x = thisday.text(d, m); s.assertLess(len(x), 1000); s.assertNotRegex(x, '[ǵıńáóúǴŃÁÓÚ]'); s.assertTrue(m['local'] or os.path.getsize(f'{ROOT}/_tools/thisday-{m["photo"]}'))
+    def test_k_this_day_lost(s): s.desk(); s.f.t = D.datetime(2027, 1, 5, 9, tzinfo=s.f.t.tzinfo); s.f.tg = 'lost'; s.go(0, thisday=True); s.go(5, thisday=True); s.assertEqual(len(s.f.sent), 1)
     def test_k_dawn(s):
         s.desk(); s.f.t = s.f.t.replace(hour=4, minute=40); s.go(1, dawn=True); s.assertEqual(s.f.text_, []); s.go(20, dawn=True); s.go(5, dawn=True); s.go(200, dawn=True); s.assertEqual(len(s.f.text_), 1); s.assertTrue(s.f.text_[0][1]); s.assertIn('Бамдат', s.f.text_[0][0])
         s.f.t += D.timedelta(days=1); s.f.t = s.f.t.replace(hour=5, minute=1); s.f.send_text = lambda *a, **k: (_ for _ in ()).throw(SystemExit()); s.assertRaises(SystemExit, s.go, dawn=True); s.f.send_text = lambda *a, **k: s.f.text_.append(1); s.go(1, dawn=True); s.go(1, dawn=True); s.assertEqual(len(s.f.text_), 1)      # never twice

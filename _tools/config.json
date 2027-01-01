@@ -45,6 +45,7 @@
  "auto_daily": 70,
  "roundup": true,
  "dawn": true,
+ "thisday": true,
  "change_old_posts": true,
  "instagram": true,
  "instagram_since": "2026-12-29T07:00:00+05:00",
