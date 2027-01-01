@@ -3,7 +3,7 @@ import datetime as D, html, json, os, glob, re, urllib.parse as U
 import cyr
 import roundup      # ROUNDUP
 import weather, tipform, money, prayer, days, phones, jobs, advert, rank, stats
-from story import districts, parse, tag_slug, topics, SECTIONS, DISTRICTS, TOPICS
+from story import districts, parse, tag_slug, topics, SECTIONS, DISTRICTS, TOPICS, TUBE
 SITE = 'https://alem24.uz'; e = html.escape
 MO = 'yanvar fevral mart aprel may iyun iyul avgust sentyabr oktyabr noyabr dekabr'.split()
 TG = 'https://t.me/alem24_uz'
@@ -25,10 +25,11 @@ def clip(root, x):      # a story with its own video (img/SLUG.mp4): the page sh
     f = f'/img/{x["slug"]}.mp4'
     return f'<figure class="ph"><video src="{f}#t=1" controls playsinline preload="metadata" width="1080" height="1920" style="display:block;width:min(100%,400px);height:auto;aspect-ratio:9/16;margin:0 auto;background:#0b2f66"></video></figure>' if os.path.exists(root + f) else ''
 def tube(root, x):      # a YouTube video of the maker himself on the page of a story (Alimbek, 1 Jan 2027). embeds.json: slug, the video's id, whose channel it is
-    try: v = json.load(open(root + '/_tools/embeds.json', encoding='utf-8')).get(x['slug'])
+    k = TUBE.fullmatch(str(x.get('video') or ''))
+    try: v = {'id': k[1], 'by': x.get('video_by') or 'YouTube'} if k else json.load(open(root + '/_tools/embeds.json', encoding='utf-8')).get(x['slug'])
     except (OSError, ValueError): return ''
     if not v or not re.fullmatch(r'[\w-]{11}', v['id']): return ''
-    return f'<figure class="ph"><iframe src="https://www.youtube-nocookie.com/embed/{v["id"]}" title="Video: {e(v["by"])}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;aspect-ratio:16/9;border:0;background:#0b2f66"></iframe><figcaption>Video: <bdi>{e(v["by"])}</bdi> / YouTube</figcaption></figure>'
+    return f'<figure class="ph"><iframe src="https://www.youtube-nocookie.com/embed/{v["id"]}" title="Video: {e(v["by"])}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;aspect-ratio:16/9;border:0;background:#0b2f66"></iframe><figcaption>Video: {"" if v["by"] == "YouTube" else f"<bdi>{e(v['by'])}</bdi> / "}YouTube</figcaption></figure>'
 def card(x, summ=False, t='h3'):
     return f'<article class="st{"" if x.get("photo") or x.get("drawn") else " nop"}">{ph(x)}<div>{h(x, t)}{p(x) if summ or not x.get("photo") else ""}{tm(x)}</div></article>'
 BOT = 'https://t.me/alem24_xabar_bot'      # the bot for readers' news
@@ -96,7 +97,7 @@ def size(root, img):
     except Exception: return ''
 PRIVACY = '<main id="main"><article class="story"><h1>Qupıyalıq</h1><div class="txt">' + ''.join(f'<p>{x}</p>' for x in (      # Meta asks for this page; Alimbek said yes to its content on 29 Dec 2026
     'ÁLEM 24 saytın oqıw ushın dizimnen ótiw shárt emes.',
-    'Saytqa kiriwler LiveInternet esaplaǵıshı arqalı esaplanadı. Biz hár bir bettiń neshe ret ashılǵanın da sanaymız. Kim ashqanı saqlanbaydı.',
+    'Saytqa kiriwler LiveInternet esaplaǵıshı arqalı esaplanadı. Biz hár bir bettiń neshe ret ashılǵanın da sanaymız. Kim ashqanı saqlanbaydı. Oqırman qay jerden kelgeni de (máselen, Telegramnan yamasa Googledan) tek san retinde esaplanadı.',
     'Keyin oqıw ushın saqlanǵan jańalıqlar, tańlanǵan álipbe hám qarańǵı rejim tek óz qurılmańızda saqlanadı.',
     'Sayt yamasa Telegram bot arqalı jańalıq jiberseńiz, atıńızdı hám telefonıńızdı tek redaktor kóredi. Olar ruqsatıńızsız járiyalanbaydı.',
     'Xabarshı bolıp jazılsańız, atıńız, rayonıńız hám ballarıńız botta saqlanadı. Atıńızdı saytta tek ruqsatıńız benen kórsetemiz. Dizimnen shıqsańız, bular óshiriledi.',

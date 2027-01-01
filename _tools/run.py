@@ -8,6 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); cfg = json.l
 UA = 'ALEM24-publisher/1.0 (https://alem24.uz; alem24.uz@gmail.com)'
 def get(u, headers={}, data=None, t=40):
     with urllib.request.urlopen(urllib.request.Request(u, data=data, headers={'User-Agent': UA, **headers}), timeout=t) as r: return r.read()
+def marked(text): return re.sub(r'(href="https://alem24\.uz/[^"?#]*)"', r'\1?f=tg"', text)      # so the website knows that the reader came from the channel; site.js takes the mark away at once
 class Live(Meta):
     ig = cfg.get("instagram_account"); page = cfg.get("facebook_page")
     def state(self): return PUB.st
@@ -58,6 +59,7 @@ class Live(Meta):
         k = {'inline_keyboard': [[{'text': a, 'callback_data': b} for a, b in r] for r in rows]} if rows else {'keyboard': [[{'text': a} for a in r] for r in keys], 'resize_keyboard': True, 'is_persistent': True} if keys else None
         return self.tell(text, parse_mode='HTML', link_preview_options='{"is_disabled":true}', **({'reply_markup': json.dumps(k)} if k else {}))
     def pin(self, message): return self.try_('pinChatMessage', chat_id=cfg['channel'], message_id=message)
+    def members(self): return bot('getChatMemberCount', chat_id=cfg['channel'])
     def unpin(self, message): return self.try_('unpinChatMessage', chat_id=cfg['channel'], message_id=message)
     def updates(self, offset, wait, confirm=False):
         try:
@@ -126,6 +128,7 @@ class Live(Meta):
         try: get(f'https://api.telegram.org/bot{os.environ["TELEGRAM_BOT_TOKEN"]}/editMessageMedia', {'Content-Type': f'multipart/form-data; boundary={b}'}, body, 60)
         except Exception as x: raise RuntimeError(f'Telegram editMessageMedia: {getattr(x, "code", "no connection")}') from None      # never show the address: it holds the token
     def send(self, img, text, chat=None, silent=False):
+        if not chat: text = marked(text)
         kind, mime = ('video', 'video/mp4') if img.endswith('.mp4') else ('photo', 'image/jpeg')      # a story with its own video (img/SLUG.mp4) goes to the channel with the video
         b = uuid.uuid4().hex; f = ({'width': 1080, 'height': 1920, 'supports_streaming': 'true'} if kind == 'video' else {}) | {'chat_id': chat or cfg['channel'], 'caption': text, 'parse_mode': 'HTML', 'disable_notification': 'true' if silent else 'false'}
         body = b''.join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in f.items())
@@ -137,7 +140,7 @@ class Live(Meta):
         except Exception: raise RuntimeError('connection') from None
         return r['result']['message_id']
     def send_text(self, text, silent=False):      # ROUNDUP
-        try: return bot('sendMessage', chat_id=cfg['channel'], text=text, parse_mode='HTML', disable_notification='true' if silent else 'false', link_preview_options='{"is_disabled":true}')['message_id']
+        try: return bot('sendMessage', chat_id=cfg['channel'], text=marked(text), parse_mode='HTML', disable_notification='true' if silent else 'false', link_preview_options='{"is_disabled":true}')['message_id']
         except RuntimeError as x:
             if str(x)[-3:].isdigit() and str(x)[-3] == '4': raise Refused(f'error {str(x)[-3:]}') from None
             raise

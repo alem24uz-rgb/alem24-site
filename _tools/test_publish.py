@@ -101,6 +101,15 @@ class T(unittest.TestCase):
     def test_word_al(s):      # Alimbek saw «Аль екиншиси» on 1 Jan 2027: a name in one story changed the word al (but) in all others
         import cyr; s.assertEqual(cyr.cyr('Al-Gaili, al ol Ras-al-Xaymada'), 'Аль-Гаили, ал ол Рас-аль-Хаймада')
         s.f.add(1, 'kongo-ebola', edit=lambda t: t.replace('status:', 'cyr:\n  Al: "Аль"\nstatus:', 1)); s.f.add(2, 'kashmir-qar', edit=lambda t: t + '\n\nBiri keldi, al ekinshisi ketti.\n'); s.run_(); s.assertIn('Бири келди, ал екиншиси кетти.', open(s.d + '/kr/kashmir-qar/index.html').read())
+    def test_youtube_on_page(s):      # the field video (1 Jan 2027): the name under it comes from YouTube; a video that may not be shown is left out and the story still goes out
+        put = lambda id: (lambda t: t.replace('status:', f'video: "https://www.youtube.com/watch?v={id}"\nvideo_by: "Fake"\nstatus:', 1)); old = s.f.download
+        def get(u):
+            if 'oembed' not in u: return old(u)
+            if 'BBBB' in u: raise OSError('401')
+            return json.dumps({'author_name': 'Tesla "x"'}).encode()
+        s.f.download = get; s.f.add(1, 'kongo-ebola', edit=put('AAAAAAAAAA1')); s.f.add(2, 'kashmir-qar', edit=put('BBBBBBBBBBB')); s.assertFalse(s.run_()); r = lambda p: open(s.d + p).read()
+        for k in ('', '/kr'): t = r(k + '/kongo-ebola/index.html'); s.assertIn('youtube-nocookie.com/embed/AAAAAAAAAA1', t); s.assertIn('<bdi>Tesla x </bdi>'.replace(' <', '<'), t); s.assertNotIn('Fake', t); s.assertNotIn('<iframe', r(k + '/kashmir-qar/index.html'))
+        import story; m = story.parse(open(s.d + '/_stories/kongo-ebola.md').read()); m['video'] = 'https://evil.uz/watch?v=AAAAAAAAAA1'; s.assertTrue(any('YouTube' in x for x in story.problems('kongo-ebola', m)))
     def test_own_video(s):      # a video made by hand (1 Jan 2027): the channel and the page get it, the picture posts on the other networks are left out
         os.makedirs(s.d + '/img', exist_ok=True); open(s.d + '/img/kongo-ebola.mp4', 'wb').write(b'x'); s.f.add(1, 'kongo-ebola'); s.f.add(2, 'kashmir-qar'); s.run_(); s.run_(95); s.run_(95)
         sent = [x[0] for x in s.f.sent]; s.assertEqual(sent.count('kongo-ebola.mp4'), 1); s.assertIn('kashmir-qar.jpg', sent); r = lambda p: open(s.d + p).read()
@@ -199,8 +208,16 @@ class Buttons(T):
         s.desk(); s.go(); s.write(who=1, text='⏸ Pause'); s.go(1); s.assertTrue(s.q()['paused']); s.draft(5, 'kongo-ebola', edit=s.mark); h = s.draft(6, 'qitay-joldas'); s.go(**s.AUTO); s.assertEqual((len(s.f.sent), len(s.f.shown)), (0, 2))
         s.tap(f'y:6:{h}'); s.go(1, **s.AUTO); s.assertEqual(len(s.f.sent), 1)      # his own yes still counts
         s.write(who=1, text='▶️ Resume'); s.go(1, **s.AUTO); s.assertNotIn('paused', s.q()); s.go(**s.AUTO); s.assertEqual(len(s.f.sent), 1)      # the story of the pause waits for him
+    def test_k_members(s):
+        import desk; s.desk(); s.go(); s.f.members = lambda: 104; day = s.f.t.date(); H = {str(day - D.timedelta(days=i)): {'alem24_uz': [92, 22, n]} for i, n in ((0, 100), (1, 97), (5, 80), (9, 3))}; os.makedirs(s.d + '/_state', exist_ok=True); json.dump({'history': H}, open(s.d + '/_state/rank.json', 'w')); s.assertEqual(desk.members(s.p), '👥 <b>Members: 104</b> (+4 since 5:00 today, +24 in 5 days)')
+    def test_k_readers(s):
+        import desk; s.desk(); s.go(); d = str(s.f.t.date()); s.f.download = lambda u: json.dumps({'days': {d: {'telegram': 5, 'evil<b>': 9}, '2026-12-27': {'telegram': 2, 'google': 4}}, 'site': 77}).encode(); x = desk.readers(s.p); s.assertIn('5 / 7 – Telegram\n0 / 4 – Google', x); s.assertNotIn('evil', x); s.assertIn('77', x)
+    def test_k_clicks(s):
+        import desk; s.desk(); s.go(); now = D.datetime(2027, 1, 5, 12, tzinfo=s.f.t.tzinfo); L = ['serbiya-saylaw', 'shaxmat-abdusattorov', 'kongo-ebola', 'tramp-chip-nizami', 'kashmir-qar']; os.makedirs(s.d + '/_stories', exist_ok=True); [shutil.copy(f'{S}/{k}.md', s.d + '/_stories/') for k in L]
+        W = {k: {'message': i, 'since': '2027-01-04T10:00:00+05:00'} for i, k in enumerate(L, 1)}; W['old'] = {'message': 9, 'since': '2027-01-01T09:00:00+05:00'}; V = {**dict.fromkeys(range(1, 6), 50), 9: 999}
+        s.f.download = lambda u: json.dumps({'clicks': {'kongo-ebola': 10}}).encode(); x = desk.clicked(s.p, W, V, now); s.assertIn('All posts: 4.0', x); s.assertIn('20 (10 of 50)', x); s.f.download = lambda u: b'{}'; s.assertIn('Not enough', desk.clicked(s.p, W, V, now)); s.f.download = lambda u: b'<'; s.assertEqual(desk.clicked(s.p, W, V, now), '')
     def test_k_stats_repost_brief(s):
-        s.desk(); h = s.draft(5, 'kongo-ebola'); s.go(); s.tap(f'y:5:{h}'); s.go(1); s.write(who=1, text='📊 Stats'); s.go(1); s.assertIn('10 👁', s.f.notes[-1][0]); s.write(who=1, text='🔁 Repost'); s.go(1); s.assertIn('no older story', s.f.notes[-1][0])
+        s.desk(); h = s.draft(5, 'kongo-ebola'); s.go(); s.tap(f'y:5:{h}'); s.go(1); s.write(who=1, text='📊 Stats'); s.go(1); s.assertIn('10 👁', s.f.notes[-1][0]); s.assertIn('All posts: 1', s.f.notes[-1][0]); s.assertIn('Telegram did not say', s.f.notes[-1][0]); s.write(who=1, text='🔁 Repost'); s.go(1); s.assertIn('no older story', s.f.notes[-1][0])
         s.f.t = s.f.t.replace(hour=7, minute=0) + D.timedelta(days=2); s.write(who=1, text='🔁 Repost'); s.go(1); s.assertEqual(s.f.notes[-1][1][0][0][1], 'r:kongo-ebola'); s.tap('r:kongo-ebola', who=2); s.go(1); s.assertEqual(len(s.f.sent), 1)
         s.tap('r:kongo-ebola'); s.tap('r:kongo-ebola'); s.go(1); s.go(1); s.assertEqual(len(s.f.sent), 2); s.f.t = s.f.t.replace(hour=8, minute=5); s.go(1); s.go(1); s.assertEqual(sum('Good morning' in x[0] for x in s.f.notes), 2)      # once on each of the two days
     def morning(s):      # the real numbers of our pages, moved to the day of the test

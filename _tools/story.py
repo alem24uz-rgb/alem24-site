@@ -10,7 +10,8 @@ DISTRICTS = {'Nókis': 'nokis', 'Nókis rayonı': 'nokis-rayoni', 'Ámiwdárya':
              'Qanlıkól': 'qanlikol', 'Qaraózek': 'qaraozek', 'Qońırat': 'qonirat', 'Shımbay': 'shimbay', 'Shomanay': 'shomanay', 'Taqıyatas': 'taqiyatas',
              'Taxtakópir': 'taxtakopir', 'Tórtkúl': 'tortkul', 'Xojeli': 'xojeli'}
 FIELDS = ['title', 'summary', 'section', 'date', 'updated', 'image_url', 'image_position', 'image_caption', 'image_author', 'image_license',
-          'image_license_link', 'sources', 'telegram_text', 'question', 'topic', 'tags', 'status']
+          'image_license_link', 'sources', 'telegram_text', 'question', 'topic', 'tags', 'video', 'status']
+TUBE = re.compile(r'https://(?:www\.youtube\.com/(?:watch\?v=|shorts/)|youtu\.be/)([\w-]{11})')      # the field video: a YouTube video on the page of the story (Alimbek, 1 Jan 2027)
 ASKS = ('Qaraqalpaqstan', 'Ózbekstan', 'Paydalı')      # only these stories may end with a question to the readers (Alimbek, 30 Dec 2026)
 FREE = re.compile(r'^(CC0( 1\.0)?|CC BY(-SA)? [1-4]\.0|Public domain)$', re.I)
 # Official sites whose own rules let us use their photos when we name them (Alimbek, 30 Dec 2026; the rules were read that day): the article, the picture, the name, the licence. Nobody else may be added without reading the site's rules.
@@ -78,6 +79,7 @@ def problems(slug, m):
     if m.get('question') is not None and s('question'):
         if m.get('section') not in ASKS: out.append('a question is only for local stories: ' + ', '.join(ASKS))
         if not re.fullmatch(r'[^<>\n@#?]{8,118}\?', s('question')) or re.search(r'https?:|\w\.uz', s('question')): out.append('the question must be one short sentence (up to 120 letters) with one question mark at the end, no link')
+    if s('video') and not TUBE.fullmatch(s('video')): out.append('video must be one plain YouTube address: https://www.youtube.com/watch?v=...')
     if 'ÚLGI' in s('title') + s('summary') + ' '.join(m['body']): out.append('this is a sample')
     if m.get('cyr') is not None and not (isinstance(m['cyr'], dict) and all(isinstance(v, str) for v in m['cyr'].values())): out.append('the field cyr must be a list of word: word')
     ts = topics(m)

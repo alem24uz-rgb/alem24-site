@@ -9,7 +9,7 @@ A story that is found in "sending" later is never sent again; it stops and waits
 This repository is public: never print story text, drafts or secrets.
 """
 import hashlib, html, json, os, re, tempfile, datetime as D
-from story import card as kr_card, parse, post, problems
+from story import card as kr_card, parse, post, problems, TUBE
 import cyr
 import pages
 import pictures
@@ -140,6 +140,7 @@ class Publisher:
         head = f'📝 <b>Draft {n}' + (' (new version of a story that is already on the website)' if slug in self.st['stories'] else '') + '</b>\nThe post above goes to the channel. This text goes on the website:'
         photo = f'Photo: {e(m["image_caption"])}. {e(m["image_author"])}, {e(m["image_license"])}' if m.get('image_url') else 'Photo: none, the blue ÁLEM 24 picture'
         if os.path.exists(f'{self.root}/img/{slug}.mp4'): photo = 'Video: the one above. On the website it stands on the page of the story. ' + photo
+        if m.get('video'): photo += f'\nVideo on the website: <a href="{html.escape(m["video"])}">YouTube</a>'
         return [head, f'<b>{e(m["title"])}</b>', f'<i>{e(m["summary"])}</i>', *map(e, m['body']), photo, 'Sources:\n' + '\n'.join(f'<a href="{html.escape(x["link"])}">{e(x["name"])}</a>' for x in m['sources'])]
 
     def listen(self):
@@ -239,6 +240,7 @@ class Publisher:
         except ValueError as x: return self.stop(n, str(x))
         except Exception as x: return self.stop(n, f'the photo could not be loaded ({type(x).__name__})')
         text = re.sub(r'(?m)^status:.*$', 'status: "approved"', text, count=1)
+        if m.get('video'): text = self.video(text, m['video'])
         open(f'{self.root}/_stories/{slug}.md', 'w', encoding='utf-8').write(text)
         pages.build(self.root, self.io.now().strftime('%Y-%m-%d'))
         self.st['pulls'][n] = slug
@@ -248,6 +250,13 @@ class Publisher:
         if self.mine: self.st['stories'][slug]['first'] = True; self.st['stories'][slug].update({'urgent': True} if self.mine == 'b' and not old else {})      # his own yes: before all others, also during a pause
         self.st['stories'][slug]['proof'] = self.io.now().isoformat(timespec='seconds')      # see proof()
         self.save(f'Publish {slug}')
+
+    def video(self, text, link):
+        """Asks YouTube whose video it is, and whether other sites may show it. The name on the page comes from YouTube, never from the draft. No good answer: the story goes out without the video."""
+        text = re.sub(r'(?m)^video_by:.*\n', '', text)
+        try: by = re.sub(r'[\s"\\\\<>]+', ' ', json.loads(self.io.download('https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=' + TUBE.fullmatch(link)[1]))['author_name']).strip()[:60]
+        except Exception as x: print('the video is left out:', type(x).__name__); return re.sub(r'(?m)^video:.*\n', '', text)
+        return re.sub(r'(?m)^(video:.*)$', lambda k: f'{k[1]}\nvideo_by: "{by}"', text, count=1)
 
     def missing_pictures(self):
         """Stories that were on the site before this program existed get their own copy of the photo."""
@@ -280,7 +289,7 @@ class Publisher:
         if changed or any('cyr_tries' in r for r in self.st['stories'].values() if not r.get('cyr')): self.save(f'{changed} old posts have Cyrillic letters now')
 
     @staticmethod
-    def core(text): return re.sub(r'(?m)^(?:status|updated|date|auto):.*\n', '', text).strip()
+    def core(text): return re.sub(r'(?m)^(?:status|updated|date|auto|video_by):.*\n', '', text).strip()
 
     def proof(self):
         """Alimbek, 30 Dec 2026: after every story and every correction the real page is read, in both alphabets. The text that he approved must stand there. He hears only of a problem."""
