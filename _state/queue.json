@@ -2169,7 +2169,12 @@
  },
  "key_day": "2027-01-01",
  "last_post": "2027-01-01T18:05+05:00",
- "line": {},
+ "line": {
+  "216": {
+   "how": "y",
+   "sha": "e375c13924d5a5efe415163b492fda25fb261b40"
+  }
+ },
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
