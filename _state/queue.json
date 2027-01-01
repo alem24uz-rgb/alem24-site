@@ -4059,6 +4059,11 @@
    "state": "posted",
    "tries": 0
   },
+  "nol-baji": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "oqitiwshi-is-haqi": {
    "day": "2026-12-30",
    "id": "18411145090203202",
