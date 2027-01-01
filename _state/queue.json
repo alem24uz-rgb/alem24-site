@@ -2219,6 +2219,7 @@
   "202": "qazaqstan-qurilis",
   "203": "salyut-rekord",
   "204": "elektromobil-ort",
+  "205": "tesla-optimus-futbol",
   "206": "claude-jasirin-tekseriw",
   "21": "sudan-efiopiya",
   "22": "vega-joldaslar",
@@ -3474,6 +3475,13 @@
    "message": 90,
    "since": "2026-12-30T18:02:16+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "tesla-optimus-futbol": {
+   "first": true,
+   "proof": "2027-01-01T15:13:49+05:00",
+   "since": "2027-01-01T15:13:49+05:00",
+   "state": "page",
    "tries": 0
   },
   "texnikum-ariza": {
