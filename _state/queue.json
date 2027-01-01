@@ -2246,6 +2246,7 @@
   "205": "tesla-optimus-futbol",
   "206": "claude-jasirin-tekseriw",
   "208": "xinton-10-procent",
+  "209": "qirgizstan-kenesi",
   "21": "sudan-efiopiya",
   "22": "vega-joldaslar",
   "23": "no story",
@@ -3287,6 +3288,12 @@
    "message": 84,
    "since": "2026-12-30T15:40:12+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "qirgizstan-kenesi": {
+   "proof": "2027-01-01T16:20:50+05:00",
+   "since": "2027-01-01T16:20:50+05:00",
+   "state": "page",
    "tries": 0
   },
   "qitay-avto-qiziq": {
