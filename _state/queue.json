@@ -2106,6 +2106,7 @@
   "191": "ashiq-doretpeler",
   "192": "mers-urimshi",
   "193": "kanada-baji",
+  "194": "kegeyli-qisqi-kiyim",
   "2": "before launch",
   "20": "aqsh-dawil",
   "21": "sudan-efiopiya",
@@ -2751,6 +2752,12 @@
    "message": 129,
    "since": "2026-12-31T15:02:16+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "kegeyli-qisqi-kiyim": {
+   "proof": "2027-01-01T12:21:47+05:00",
+   "since": "2027-01-01T12:21:47+05:00",
+   "state": "page",
    "tries": 0
   },
   "kiev-raketa": {
