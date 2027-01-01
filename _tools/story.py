@@ -101,13 +101,20 @@ FLAGS = {k: v for v, ks in {'US': 'AQSh|Tramp|Kaliforniya|Vashington', 'RU': 'Ro
          'IT': 'Italiya', 'ES': 'Ispaniya', 'PT': 'Portugaliya', 'PL': 'Polsha', 'GR': 'Greciya', 'RS': 'Serbiya', 'SK': 'Slovakiya', 'HU': 'Vengriya', 'RO': 'Ruminiya', 'BG': 'Bolgariya', 'FI': 'Finlyandiya', 'SE': 'Shveciya', 'NO': 'Norvegiya', 'DK': 'Daniya',
          'NL': 'Niderland', 'BE': 'Belgiya', 'CH': 'Shveycariya', 'AT': 'Avstriya', 'BY': 'Belarus', 'MD': 'Moldova', 'GE': 'Gruziya', 'AZ': 'Ázerbayjan', 'AM': 'Armeniya', 'EU': 'Evropa Awqamı', 'CA': 'Kanada', 'MX': 'Meksika', 'BR': 'Braziliya', 'AR': 'Argentina',
          'VE': 'Venesuela', 'CO': 'Kolumbiya', 'CU': 'Kuba|Gavana', 'SD': 'Sudan', 'ET': 'Efiopiya', 'SO': 'Somali', 'KE': 'Keniya', 'NG': 'Nigeriya', 'ZA': 'Qubla Afrika', 'MA': 'Marokko', 'DZ': 'Aljir', 'LY': 'Liviya'}.items() for k in ks.split('|')}
+# A title that names no country but a well-known company or product: the flag of its country (his yes, 1 Jan 2027).
+MAKERS = {k: v for v, ks in {'US': 'Tesla|SpaceX|Starlink|NASA|Google|Gemini|Claude|Anthropic|OpenAI|ChatGPT|Grok|Microsoft|Windows|Apple|iPhone|Facebook|Instagram|WhatsApp|Nvidia|NVIDIA|Intel|Boeing|Netflix',
+          'KR': 'Samsung|SK hynix|Hyundai', 'JP': 'Toyota|Sony|Nintendo', 'CN': 'Huawei|Xiaomi|BYD|TikTok|DeepSeek'}.items() for k in ks.split('|')}
 NOFLAG = re.compile(r'(?<!\w)(?:Tayvan|Taypey|Kashmir|Gaza|Falastin|Qırım|Kosovo|Donbass|Doneck|Lugansk|Qaraqalpaqstan|Qubla Sudan)')
-FLAGGED = re.compile(r'(?<!\w)(' + '|'.join(sorted(FLAGS, key=len, reverse=True)) + r')(?:l[ıi])?(?:[ndt][ıi](?:ń)?|[ǵqgk][ae]|[dtn][ae]n?|[dt][ae]ǵı|[dt]egi|l[ıi][qk])?(?!\w)')
+FLAGGED, MADE = (re.compile(r'(?<!\w)(' + '|'.join(sorted(D, key=len, reverse=True)) + r')(?:l[ıi])?(?:[ndt][ıi](?:ń)?|[ǵqgk][ae]|[dtn][ae]n?|[dt][ae]ǵı|[dt]egi|l[ıi][qk])?(?!\w)') for D in (FLAGS, MAKERS))
 def flags(m):
     t = str(m.get('title') or '')
     if m.get('section') in ASKS or NOFLAG.search(t): return ''
-    cs = list(dict.fromkeys(FLAGS[x] for x in FLAGGED.findall(t)))
+    cs = list(dict.fromkeys(FLAGS[x] for x in FLAGGED.findall(t))) or list(dict.fromkeys(MAKERS[x] for x in MADE.findall(t)))
     return '' if len(cs) > 2 or cs == ['UZ'] else ''.join(chr(127397 + ord(c)) for x in cs for c in x)
+def place(m):
+    """The district in front of a local headline in Telegram (his yes, 1 Jan 2027): only for one district, and only when the title does not name it already."""
+    d = [str(x) for x in districts(m)]; n = d[0].replace(' rayonı', ' rayon') if len(d) == 1 else ''
+    return '' if not n or re.search(r'(?<!\w)' + re.escape(re.sub('[qkp]$', '', n)), str(m.get('title') or '')) else d[0] + ': '
 def telegram(slug, m, plain=False):
     _, emoji, tag = SECTIONS.get(m.get('section'), ('', '', ''))
     e = (lambda x: x) if plain else (lambda x: html.escape(str(x), quote=False))
@@ -115,13 +122,13 @@ def telegram(slug, m, plain=False):
     for x in m.get('sources') or []:
         n = str(x.get('name')).split(' (')[0]
         if n not in names: names.append(n)
-    title = m.get('title') if plain else f'<b>{e(m.get("title"))}</b>'
+    title = m.get('title') if plain else f'<b>{e(place(m))}{e(m.get("title"))}</b>'
     for d in districts(m): tag += ' #' + str(d).replace(' r', 'R')      # a hashtag has no spaces: #NókisRayonı
     photo = f'Foto: {e(str(m["image_caption"]).rstrip(". "))} ({e(m.get("image_author"))}, {e(m.get("image_license"))})\n' if m.get('image_url') else ''
     derek = f'Derek: {e(", ".join(names[:2]))}'
     if plain: return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n{photo}{derek}\nTolıq oqıw: https://alem24.uz/{slug}/\n\n@alem24_uz'      # Instagram, Facebook and Threads build on this one
-    ask = f'💬 {e(str(m["question"]).strip())}\n\n' if m.get('question') else ''      # right above the comments
-    return f'{flags(m) or emoji} {title}\n\n{e(opening(m))}\n\n👉 <b>Tolıq oqıw: <a href="https://alem24.uz/{slug}/">alem24.uz</a></b>\n\n{derek}\n#{tag}\n\n{ask}Jazılıń: @alem24_uz'      # "subscribe" (his yes, 31 Dec 2026); the link stands right under the news, bold (Alimbek, 30 Dec 2026); no photo line: it stands under the picture on the website (Alimbek, 1 Jan 2027); the headline comes first, because notifications show the first line, and the hashtags stand under the source (Alimbek, 1 Jan 2027)
+    ask = f'\n\n💬 {e(str(m["question"]).strip())}' if m.get('question') else ''      # right above the comments
+    return f'{flags(m) or emoji} {title}\n\n{e(opening(m))}\n\n👉 <b>Tolıq oqıw: <a href="https://alem24.uz/{slug}/">alem24.uz</a></b> · 📲\u00a0@alem24_uz\n\n{derek}\n#{tag}{ask}'      # the website and the channel on one line (his yes, 1 Jan 2027; before: a line "subscribe" at the end); the link stands right under the news, bold (Alimbek, 30 Dec 2026); no photo line: it stands under the picture on the website (Alimbek, 1 Jan 2027); the headline comes first, because notifications show the first line, and the hashtags stand under the source (Alimbek, 1 Jan 2027)
 
 def post(slug, m):
     """The post as the channel gets it: Cyrillic letters, with a link to the Cyrillic page (Alimbek, 29 Dec 2026)."""
