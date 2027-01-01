@@ -4327,6 +4327,11 @@
    "state": "posted",
    "tries": 0
   },
+  "mahalle-qawpi": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "mask-kasipler": {
    "day": "2026-12-31",
    "id": "18100319444677294",
