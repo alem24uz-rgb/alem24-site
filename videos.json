@@ -497,6 +497,9 @@
   "instagram": {
    "state": "posted",
    "id": "18112960022205174"
+  },
+  "facebook": {
+   "state": "sending"
   }
  }
 }
