@@ -2851,9 +2851,11 @@
    "tries": 0
   },
   "qazaqstan-ayliq": {
+   "cyr": true,
+   "message": 175,
    "proof": "2027-01-01T07:26:54+05:00",
    "since": "2027-01-01T07:26:54+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "qazaqstan-bitkoin": {
