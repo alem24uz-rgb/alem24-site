@@ -3048,9 +3048,11 @@
    "tries": 0
   },
   "kaliforniya-tasqin": {
+   "cyr": true,
+   "message": 214,
    "proof": "2027-01-01T20:30:27+05:00",
    "since": "2027-01-01T20:30:27+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "kanada-baji": {
