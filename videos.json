@@ -526,7 +526,8 @@
   }
  },
  "elektromobil-ort": {
-  "state": "sending",
-  "day": "2027-01-01"
+  "state": "done",
+  "day": "2027-01-01",
+  "link": "https://youtube.com/shorts/kXFnSLFiJIY"
  }
 }
