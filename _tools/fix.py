@@ -107,3 +107,10 @@ def press(pub, what, slug, shown):
     try: pub.io.change(r['message'], img, (desk.URGENT if r.get('urgent') else '') + post(slug, n))
     except Exception as x: print('Fix:', x); return f'⚠️ The post in the channel was NOT changed. Please change the word there by hand: https://t.me/{pub.cfg["channel"][1:]}/{r["message"]}\n{site}'
     return f'✅ Fixed in the channel: https://t.me/{pub.cfg["channel"][1:]}/{r["message"]}\n{site}' + ('\nThis story was posted twice. The second post still has the old word.' if pub.st.get('again', {}).get(slug) == 'posted' else '')
+def asked(pub):
+    """Words that he asked Claude to correct (config.json: fixes [[number, story, old, new]]). Each one is done once."""
+    done = pub.st.setdefault('fixed', []) if pub.cfg.get('fixes') else []
+    for k, slug, old, new in pub.cfg.get('fixes') or []:
+        if k in done: continue
+        done.append(k); pub.save(f'Correction {k}')
+        say = press(pub, 'y', slug, f'«{old}» → «{new}»'); pub.io.tell(f'«{old}» → «{new}»\n{say}')

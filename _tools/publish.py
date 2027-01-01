@@ -73,7 +73,7 @@ class Publisher:
         if self.cfg.get('bot'): self.introduce(); self.taps(); desk.work(self)
         self.finish(); dawn.step(self); thisday.step(self)
         if not self.st.get('paused'): roundup.step(self)      # ROUNDUP
-        if self.cfg.get('bot'): self.offer(); desk.hello(self); desk.unpin(self)
+        if self.cfg.get('bot'): self.offer(); desk.hello(self); desk.unpin(self); desk.ads.step(self); desk.fix.asked(self)
         if self.cfg.get('bot') and hasattr(self.io, 'menu'): desk.brief(self); desk.topic_idea(self)
         self.instagram()
         if self.cfg.get('bot'): self.listen()
@@ -180,6 +180,7 @@ class Publisher:
             c = u.get('callback_query') or {}; k = re.fullmatch(desk.PRESS, c.get('data') or '')
             if (u.get('message') or {}).get('text') == '/start' and self.io.is_owner(u['message']): self.io.tell('Ready. New stories will come here with two buttons: Approve and Reject.')
             if u.get('message') and self.io.is_owner(u['message']) and not u['message'].get('reply_to_message') and hasattr(self.io, 'menu') and desk.word(self, u['message'].get('text')): yes = True; self.offset = u['update_id'] + 1; continue
+            if u.get('message') and hasattr(self.io, 'ad') and self.io.is_owner(u['message']) and not u['message'].get('reply_to_message') and desk.ads.photo(self, u['message']): yes = True; self.offset = u['update_id'] + 1; continue
             if u.get('message'): self.mail(u['message'])
             g = re.fullmatch(r'r:([a-z0-9-]+)', c.get('data') or '')
             if g and self.io.is_owner(c): self.io.answer(c, desk.again(self, g[1])); yes = True
@@ -187,6 +188,12 @@ class Publisher:
             if g and self.io.is_owner(c): self.io.answer(c, desk.main(self, g[2]) if g[1] == 'm' else desk.topic(self, g[2], g[3])); yes = True
             g = re.fullmatch(r'f:([syn]):([a-z0-9-]+)', c.get('data') or '')      # a wrong word in a published story
             if g and self.io.is_owner(c): self.io.answer(c, desk.fix.press(self, g[1], g[2], (c.get('message') or {}).get('text'))); yes = True
+            g = re.fullmatch(r'h:([ys]):([a-z0-9-]+)', c.get('data') or '')
+            if g and self.io.is_owner(c): self.io.answer(c, desk.find.press(self, g[1], g[2])); yes = True
+            g = re.fullmatch(r'q:([a-z0-9-]+)', c.get('data') or '')
+            if g and self.io.is_owner(c): self.io.answer(c, desk.find.open_(self, g[1])); yes = True
+            g = re.fullmatch(r'a:(new|\d+):([a-z0-9]+)', c.get('data') or '')
+            if g and self.io.is_owner(c): self.io.answer(c, desk.ads.press(self, g[1], g[2], c.get('message'))); yes = True
             if re.fullmatch(r'e:\d{4}-\d\d-\d\d', c.get('data') or '') and self.io.is_owner(c):      # the evening video: "Post now". evening.py waits for this
                 day = c['data'][2:]; t = self.io.now()
                 if day != t.strftime('%Y-%m-%d') or t.hour >= 21: say = 'This button is old. The evening video goes out by itself at 21:00.'
@@ -234,6 +241,7 @@ class Publisher:
                 if data2 != data: raise ValueError('the merged photo is not the photo of the pull request')
         except ValueError as x: return self.stop(n, str(x))
         old = self.st['stories'].get(slug)
+        if old and old.get('state') == 'hidden': old = {k: v for k, v in dict(old, state=old.get('was', 'posted')).items() if k != 'was'}      # a better version of a hidden story brings it back
         os.makedirs(self.root + '/img', exist_ok=True); os.makedirs(self.root + '/_stories', exist_ok=True)
         photo, card = f'{self.root}/img/{slug}.jpg', f'{self.root}/img/{slug}-card.jpg'
         try:

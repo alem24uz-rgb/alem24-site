@@ -59,6 +59,10 @@ class Live(Meta):
         k = {'inline_keyboard': [[{'text': a, 'callback_data': b} for a, b in r] for r in rows]} if rows else {'keyboard': [[{'text': a} for a in r] for r in keys], 'resize_keyboard': True, 'is_persistent': True} if keys else None
         return self.tell(text, parse_mode='HTML', link_preview_options='{"is_disabled":true}', **({'reply_markup': json.dumps(k)} if k else {}))
     def pin(self, message): return self.try_('pinChatMessage', chat_id=cfg['channel'], message_id=message)
+    def file(self, i):
+        try: return get(f'https://api.telegram.org/file/bot{os.environ["TELEGRAM_BOT_TOKEN"]}/{bot("getFile", file_id=i)["file_path"]}')
+        except Exception as x: raise RuntimeError(f'Telegram file: {getattr(x, "code", "no connection")}') from None      # never show the address: it holds the token
+    def ad(self, photo, text, rows): return self.try_('sendPhoto', chat_id=self.owner(), photo=photo, caption=text, parse_mode='HTML', reply_markup=json.dumps({'inline_keyboard': [[{'text': a, 'callback_data': b} for a, b in r] for r in rows]}))
     def members(self): return bot('getChatMemberCount', chat_id=cfg['channel'])
     def unpin(self, message): return self.try_('unpinChatMessage', chat_id=cfg['channel'], message_id=message)
     def updates(self, offset, wait, confirm=False):
