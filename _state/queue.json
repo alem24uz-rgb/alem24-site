@@ -576,6 +576,10 @@
    "state": "posted",
    "tries": 0
   },
+  "claude-jasirin-tekseriw": {
+   "state": "new",
+   "tries": 0
+  },
   "claude-jin": {
    "day": "2027-01-01",
    "id": "1617632244756449_122105363439598358",
