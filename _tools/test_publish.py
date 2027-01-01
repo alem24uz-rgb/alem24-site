@@ -115,7 +115,7 @@ class Buttons(T):
         def preview(img, post, parts, buttons):
             from publish import NotStarted
             if not f.started: raise NotStarted()
-            assert os.path.getsize(img) > 1000; f.shown.append((post, parts, buttons))
+            assert os.path.getsize(img) > 1000; f.shown.append((post, parts, buttons)); f.seen = img
         f.about = lambda *a: True; f.out = []; f.letters = []; f.carried = []; f.say = lambda w, x: f.out.append((w, x)) or True; f.letter = lambda m, h, k: f.letters.append((h, k)) or True; f.carry = lambda m, w: f.carried.append(w) or True
         f.updates = updates; f.preview = preview; f.tell = f.said.append; f.answer = lambda c, say: f.said.append(say)
     def draft(s, n, slug, v='a', edit=lambda t: t, extra=(), photo=True):
@@ -125,6 +125,9 @@ class Buttons(T):
         s.f.open[n] = dict(number=n, head_sha=sha, files=[dict(filename=x, status='added') for x in names]); return sha
     def tap(s, data, who=1): s.f.uid += 1; s.f.ups.append(dict(update_id=s.f.uid, callback_query={'id': 'x', 'from': who, 'data': data}))
     def write(s, who=2, kind='private', **m): s.f.uid += 1; s.f.ups.append(dict(update_id=s.f.uid, message={'message_id': s.f.uid, 'chat': {'id': who, 'type': kind}, 'from': {'id': who, 'first_name': 'Reader', 'is_bot': False}, **m}))
+    def test_n_video_preview(s):
+        os.makedirs(s.d + '/img', exist_ok=True); open(s.d + '/img/kongo-ebola.mp4', 'wb').write(b'x' * 2000); s.draft(7, 'kongo-ebola'); s.go(); s.assertTrue(s.f.seen.endswith('/img/kongo-ebola.mp4')); s.assertTrue(any(p.startswith('Video: the one above') for p in s.f.shown[-1][1]))
+        s.draft(8, 'kashmir-qar'); s.go(); s.assertTrue(s.f.seen.endswith('.jpg')); s.assertFalse(any('Video:' in p for p in s.f.shown[-1][1]))
     def test_m_letter(s):
         s.write(text='/start'); s.write(text='Kegeylide jol ashıldı'); s.write(photo=[1]); s.go(); s.assertEqual([x[0] for x in s.f.out], ['2', '2']); s.assertEqual(s.f.letters, [('✉️ Reader', '#u2')] * 2); s.assertEqual(s.f.sent, [])
         s.go(); s.assertEqual(len(s.f.letters), 2); s.assertNotIn('Reader', open(s.d + '/_state/queue.json').read()); s.assertNotIn('Kegeylide', open(s.d + '/_state/queue.json').read())

@@ -114,7 +114,8 @@ class Publisher:
                 img = d + '/p.jpg'
                 try: pictures.save_photo(data, img) if data else pictures.save_card(self.root, *kr_card(m), img)
                 except Exception as x: self.alert(f'draft {n}: the photo cannot be used ({type(x).__name__})'); asked[n] = {'sha': sha}; self.save(f'Draft {n} has a problem'); continue
-                try: self.io.preview(img, post(slug, m), self.full(n, slug, m), desk.under(n, sha))
+                own = f'{self.root}/img/{slug}.mp4'      # the approver sees the video too, exactly as the channel will (Alimbek, 1 Jan 2027)
+                try: self.io.preview(own if os.path.exists(own) else img, post(slug, m), self.full(n, slug, m), desk.under(n, sha))
                 except NotStarted: print('The approver has not pressed Start in the bot yet.'); break
                 except Exception as x:       # try again in the next run, three times at most
                     k = a.get('tries', 0) + 1; print(f'Draft {n} could not be sent ({type(x).__name__}), try {k}')
@@ -138,6 +139,7 @@ class Publisher:
         e = lambda x: html.escape(str(x), quote=False)
         head = f'📝 <b>Draft {n}' + (' (new version of a story that is already on the website)' if slug in self.st['stories'] else '') + '</b>\nThe post above goes to the channel. This text goes on the website:'
         photo = f'Photo: {e(m["image_caption"])}. {e(m["image_author"])}, {e(m["image_license"])}' if m.get('image_url') else 'Photo: none, the blue ÁLEM 24 picture'
+        if os.path.exists(f'{self.root}/img/{slug}.mp4'): photo = 'Video: the one above. On the website it stands on the page of the story. ' + photo
         return [head, f'<b>{e(m["title"])}</b>', f'<i>{e(m["summary"])}</i>', *map(e, m['body']), photo, 'Sources:\n' + '\n'.join(f'<a href="{html.escape(x["link"])}">{e(x["name"])}</a>' for x in m['sources'])]
 
     def listen(self):
