@@ -3366,7 +3366,8 @@
   },
   "analog-chip": {
    "day": "2027-01-01",
-   "state": "sending",
+   "id": "17896859562455823",
+   "state": "posted",
    "tries": 0
   },
   "aqsh-boran": {
