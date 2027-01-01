@@ -733,7 +733,8 @@
    "tries": 0
   },
   "gmda-basliqliq": {
-   "state": "new",
+   "day": "2027-01-01",
+   "state": "sending",
    "tries": 0
   },
   "greciya-ibadatxana": {
