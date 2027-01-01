@@ -115,7 +115,7 @@ class Publisher:
                 try: pictures.save_photo(data, img) if data else pictures.save_card(self.root, *kr_card(m), img)
                 except Exception as x: self.alert(f'draft {n}: the photo cannot be used ({type(x).__name__})'); asked[n] = {'sha': sha}; self.save(f'Draft {n} has a problem'); continue
                 own = f'{self.root}/img/{slug}.mp4'      # the approver sees the video too, exactly as the channel will (Alimbek, 1 Jan 2027)
-                try: self.io.preview(own if os.path.exists(own) else img, post(slug, m), self.full(n, slug, m), desk.under(n, sha))
+                try: self.io.preview(own if os.path.exists(own) else pictures.stamp(self.root, img, m, tempfile.mkdtemp(dir=d)) if data else img, post(slug, m), self.full(n, slug, m), desk.under(n, sha))
                 except NotStarted: print('The approver has not pressed Start in the bot yet.'); break
                 except Exception as x:       # try again in the next run, three times at most
                     k = a.get('tries', 0) + 1; print(f'Draft {n} could not be sent ({type(x).__name__}), try {k}')
@@ -342,6 +342,8 @@ class Publisher:
         slug = q[0][-1]; r = self.st['stories'][slug]; m = parse(open(f'{self.root}/_stories/{slug}.md', encoding='utf-8').read())
         img = f'{self.root}/img/{slug}.jpg'; img = img if os.path.exists(img) else f'{self.root}/img/{slug}-card-kr.jpg'
         if os.path.exists(f'{self.root}/img/{slug}.mp4'): img = f'{self.root}/img/{slug}.mp4'      # a video made by hand for this story (Alimbek, 1 Jan 2027)
+        box = tempfile.TemporaryDirectory()
+        if img.endswith(f'/{slug}.jpg'): img = pictures.stamp(self.root, img, m, box.name)
         r['state'] = 'sending'; self.st['last_post'] = now.isoformat(timespec='minutes'); self.save(f'{slug}: sending')
         try: r['message'] = self.io.send(img, (desk.URGENT if r.get('urgent') else '') + post(slug, m), silent=not (r.get('urgent') and 7 <= now.hour < 22)); r['state'] = 'posted'; r['cyr'] = True      # only breaking news makes a sound, and never at night (his yes, 1 Jan 2027)
         except Refused as x: r['state'] = 'refused'; self.alert(f'{slug}: Telegram refused the post ({x})')

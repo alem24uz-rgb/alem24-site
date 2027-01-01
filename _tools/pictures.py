@@ -68,3 +68,15 @@ def save_tall(root, title, section, path, photo=None, pos='50%', credit=''):
         open(d + '/c.html', 'w').write(page)
         subprocess.run([os.environ.get('CHROME', 'google-chrome'), '--headless=new', '--no-sandbox', '--allow-file-access-from-files', '--hide-scrollbars', '--window-size=1080,1550', '--virtual-time-budget=3000', f'--screenshot={d}/c.png', f'file://{d}/c.html'], check=True, capture_output=True, timeout=90)
         Image.open(d + '/c.png').convert('RGB').crop((0, 0, 1080, 1350)).save(path, 'JPEG', quality=88)
+def stamp(root, photo, m, folder):
+    """The photo as the channel gets it: our logo, name and website below on the left, the photographer and the licence small on the right (Alimbek, 1 Jan 2027). The website keeps the clean photo. With any problem the clean photo goes out."""
+    import cyr
+    try:
+        im = Image.open(photo); w, h = im.size; k = 1280 / max(w, h); W, H = round(w * k), round(h * k); s = W / 1080 if w >= h else W / 900; at = os.path.abspath(root); px = lambda v: f'{v * s:.1f}px'
+        ours = lambda x: cyr.cyr(x, cyr.names(m), m.get('cyr')) if re.search('[ǵı]', x) and not re.search(r"[^\w\s.,:;'’()/-]|[^\x00-\x7fáÁǵǴıÍóÓúÚńŃ’]", x) else x      # only our own words go to Cyrillic, never a foreign name
+        who = ', '.join(x for x in (ours(str(m.get(f) or '')) for f in ('image_author', 'image_license')) if x); out = f'{folder}/{os.path.basename(photo)}'
+        shot(f'''<!DOCTYPE html><meta charset=utf-8><style>{open(root + "/fonts.css").read().replace("url(/fonts/", "url(file://" + at + "/fonts/")}*{{margin:0;box-sizing:border-box}}body{{width:{W}px;height:{H}px;overflow:hidden;position:relative;font-family:"Libre Franklin";color:#fff;line-height:1}}.p{{display:block;width:{W}px;height:{H}px}}
+.l{{position:absolute;left:{px(24)};bottom:{px(24)};height:{px(80)};border-radius:{px(40)};background:rgba(7,30,68,.82);padding:{px(11)} {px(32)} 0 {px(92)}}}.l img{{position:absolute;left:{px(2)};top:{px(2)};width:{px(76)};height:{px(76)};border-radius:50%;background:#fff;padding:{px(5)}}}b{{display:block;font-size:{px(33)};font-weight:800;letter-spacing:-.02em}}u{{display:block;text-decoration:none;font-size:{px(21)};font-weight:600;color:#ffc08f;margin-top:{px(5)}}}
+i{{position:absolute;right:0;bottom:0;max-width:60%;text-align:right;font-style:normal;font-size:{px(19)};font-weight:500;line-height:1.3;background:rgba(7,30,68,.66);padding:{px(5)} {px(14)}}}</style><img class=p src="file://{os.path.abspath(photo)}"><div class=l><img src="file://{at}/icon-512.png"><b>ÁLEM 24</b><u>alem24.uz</u></div>{f"<i>Фото: {html.escape(who)}</i>" if who else ""}''', W, H, out)
+        return out
+    except Exception as x: print('the photo goes out without our logo:', type(x).__name__); return photo
