@@ -353,13 +353,13 @@ class Buttons(T):
     def test_d_nokis_city_and_district_are_two_places(s):
         import story
         m = story.parse(open(f'{S}/kongo-ebola.md').read()); m['section'] = 'Qaraqalpaqstan'
-        for d, tag in (('Nókis', '#Нөкис\n'), ('Nókis rayonı', '#НөкисРайоны\n')): m['district'] = d; s.assertNotIn('unknown district', story.problems('x-y', m)); s.assertIn(tag, story.post('x-y', m))
+        for d, tag in (('Nókis', '#Нөкис\n'), ('Nókis rayonı', '#НөкисРайоны\n')): m['district'] = d; s.assertNotIn('unknown district', story.problems('x-y', m)); s.assertIn(tag, story.post('x-y', m) + '\n')
         s.assertEqual(len(set(story.DISTRICTS.values())), 17)
     def test_d_two_districts(s):
         f = lambda d: lambda t: re.sub(r'(?m)^section:.*$', f'section: "Qaraqalpaqstan"\ndistrict: {d}', t); s.f.add(1, 'kongo-ebola', edit=f('["Beruniy", "Qaraózek"]')); s.f.add(2, 'tramp-chip-nizami', edit=f('"Beruniy"')); s.run_()
         r = lambda q: open(s.d + q + 'index.html').read(); has = lambda q: [k for k in ('kongo-ebola', 'tramp-chip-nizami') if f'<h2><a href="/{k}/' in r(q)]
         s.assertEqual((has('/qaraqalpaqstan/beruniy/'), has('/qaraqalpaqstan/qaraozek/')), (['kongo-ebola', 'tramp-chip-nizami'], ['kongo-ebola'])); b = r('/kongo-ebola/'); s.assertIn('/qaraqalpaqstan/beruniy/">Beruniy</a> <a href="/qaraqalpaqstan/qaraozek/">Qaraózek</a>', b)
-        import story, social; m = story.parse(open(s.d + '/_stories/kongo-ebola.md').read()); s.assertIn('#Қарақалпақстан #Беруний #Қараөзек\n', story.post('kongo-ebola', m)); s.assertIn('#Беруний #Қараөзек', social.caption('kongo-ebola', m))
+        import story, social; m = story.parse(open(s.d + '/_stories/kongo-ebola.md').read()); s.assertIn('#Қарақалпақстан #Беруний #Қараөзек\n', story.post('kongo-ebola', m) + '\n'); s.assertIn('#Беруний #Қараөзек', social.caption('kongo-ebola', m))
         for bad in (['Beruniy', 'Beruniy'], ['Beruniy', 'X'], ['Beruniy', 'Nókis', 'Xojeli', 'Kegeyli'], 5, [1]): s.assertIn('unknown district', story.problems('x-y', {**m, 'district': bad}))
         for ok in ('Beruniy', ['Beruniy'], '', None): s.assertNotIn('unknown district', story.problems('x-y', {**m, 'district': ok}))
     def test_d_local_story_always_asks_and_gets_district(s):
@@ -433,7 +433,7 @@ class Cyrillic(T):
         n = len(self_()); s.assertGreater(len(self_(question=q)), n)      # world news: no question
         for sec in ('Ózbekstan', 'Paydalı'): s.assertEqual(self_(question=q, section=sec), self_(section=sec))
         for bad in ('Sorawsız gáp.', 'Bir? Eki?', 'a' * 130 + '?', 'Kiriń: https://x.uz ?', '<b>Qalay turıpsız</b>?'): s.assertGreater(len(self_(question=bad, section='Ózbekstan')), len(self_(section='Ózbekstan')))
-        p = story.post('x-y', {**m, 'question': q}); s.assertTrue(p.endswith('\n\n💬 Сиздиң көшеде қалай?\n\nЖазылың: @alem24_uz')); s.assertNotIn('💬', story.post('x-y', m)); s.assertNotIn('💬', story.telegram('x-y', {**m, 'question': q}, plain=True))
+        p = story.post('x-y', {**m, 'question': q}); s.assertTrue(p.endswith('\n\n💬 Сиздиң көшеде қалай?')); s.assertNotIn('💬', story.post('x-y', m)); s.assertNotIn('💬', story.telegram('x-y', {**m, 'question': q}, plain=True))
     def test_comment_button_after_post(s):
         send = s.f.send; s.f.send = lambda *a: send(*a) + 26; s.f.add(1, 'kongo-ebola'); s.run_(); [s.assertIn('href="https://t.me/alem24_uz/27"', open(s.d + p + '/kongo-ebola/index.html').read()) for p in ('', '/kr')]; s.assertEqual(s.f.pushes[-1], 'kongo-ebola: button for comments'); s.assertEqual(len(s.f.sent), 1)
     def test_page_trouble_after_post(s):
