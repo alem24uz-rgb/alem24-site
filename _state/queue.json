@@ -2461,7 +2461,9 @@
   },
   "aqsh-dawil": {
    "cyr": true,
+   "edited": true,
    "message": 24,
+   "proof": "2027-01-01T19:16:19+05:00",
    "since": "2026-12-29T01:38:06+05:00",
    "state": "posted",
    "tries": 0
