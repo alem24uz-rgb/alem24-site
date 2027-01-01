@@ -4407,6 +4407,11 @@
    "state": "posted",
    "tries": 0
   },
+  "jasil-lot": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "jer-huqiqi": {
    "day": "2026-12-31",
    "id": "17920118202484163",
