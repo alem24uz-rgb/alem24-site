@@ -416,8 +416,9 @@
    "message": 238146
   },
   "dron-salyut": {
-   "state": "sending",
-   "at": "2027-01-01 09:31"
+   "state": "done",
+   "at": "2027-01-01 09:31",
+   "message": 238150
   }
  },
  "last": 1798777864
