@@ -521,8 +521,9 @@
    "message": 238671
   },
   "kaliforniya-tasqin": {
-   "state": "sending",
-   "at": "2027-01-02 01:31"
+   "state": "done",
+   "at": "2027-01-02 01:31",
+   "message": 238698
   }
  },
  "last": 1798835468
