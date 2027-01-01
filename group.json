@@ -396,8 +396,9 @@
    "message": 238116
   },
   "bitkoin-nege-tusti": {
-   "state": "sending",
-   "at": "2027-01-01 05:31"
+   "state": "done",
+   "at": "2027-01-01 05:31",
+   "message": 238123
   }
  },
  "last": 1798763466
