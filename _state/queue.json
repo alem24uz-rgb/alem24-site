@@ -3013,8 +3013,10 @@
    "tries": 0
   },
   "nol-baji": {
+   "cyr": true,
+   "message": 188,
    "since": "2027-01-01T12:22:45+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "oqitiwshi-is-haqi": {
