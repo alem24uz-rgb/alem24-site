@@ -48,7 +48,10 @@
    "Stardust": "Stardust",
    "Vild": "Вильд",
    "Meros": "Мерос"
-  }
+  },
+  "photo": "01-02.jpg",
+  "portrait": true,
+  "credit": "Wikimedia Commons, CC0"
  },
  "01-03": {
   "year": 2019,
