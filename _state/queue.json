@@ -3292,9 +3292,11 @@
    "tries": 0
   },
   "qirgizstan-kenesi": {
+   "cyr": true,
+   "message": 201,
    "proof": "2027-01-01T16:20:50+05:00",
    "since": "2027-01-01T16:20:50+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "qitay-avto-qiziq": {
