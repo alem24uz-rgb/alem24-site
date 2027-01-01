@@ -1935,6 +1935,11 @@
    "state": "refused",
    "tries": 0
   },
+  "salyut-rekord": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "san-2027": {
    "day": "2026-12-31",
    "state": "refused",
