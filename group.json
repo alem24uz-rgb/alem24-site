@@ -401,8 +401,9 @@
    "message": 238123
   },
   "bilim-jili": {
-   "state": "sending",
-   "at": "2027-01-01 06:31"
+   "state": "done",
+   "at": "2027-01-01 06:31",
+   "message": 238129
   }
  },
  "last": 1798767085
