@@ -2182,9 +2182,11 @@
    "tries": 0
   },
   "atis-toqtatiw": {
+   "cyr": true,
+   "message": 176,
    "proof": "2027-01-01T07:33:29+05:00",
    "since": "2027-01-01T07:33:29+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "ayyemgi-jaziwlar": {
