@@ -125,8 +125,8 @@ class Live(Meta):
         body = b''.join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in f.items()) + f'--{b}\r\nContent-Disposition: form-data; name="p"; filename="p.jpg"\r\nContent-Type: image/jpeg\r\n\r\n'.encode() + open(img, 'rb').read() + f'\r\n--{b}--\r\n'.encode()
         try: get(f'https://api.telegram.org/bot{os.environ["TELEGRAM_BOT_TOKEN"]}/editMessageMedia', {'Content-Type': f'multipart/form-data; boundary={b}'}, body, 60)
         except Exception as x: raise RuntimeError(f'Telegram editMessageMedia: {getattr(x, "code", "no connection")}') from None      # never show the address: it holds the token
-    def send(self, img, text, chat=None):
-        b = uuid.uuid4().hex; f = {'chat_id': chat or cfg['channel'], 'caption': text, 'parse_mode': 'HTML'}
+    def send(self, img, text, chat=None, silent=False):
+        b = uuid.uuid4().hex; f = {'chat_id': chat or cfg['channel'], 'caption': text, 'parse_mode': 'HTML', 'disable_notification': 'true' if silent else 'false'}
         body = b''.join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in f.items())
         body += f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="p.jpg"\r\nContent-Type: image/jpeg\r\n\r\n'.encode() + open(img, 'rb').read() + f'\r\n--{b}--\r\n'.encode()
         try: r = json.loads(get(f'https://api.telegram.org/bot{os.environ["TELEGRAM_BOT_TOKEN"]}/sendPhoto', {'Content-Type': f'multipart/form-data; boundary={b}'}, body, 60))
@@ -149,7 +149,7 @@ class Rehearsal(Live):
     def now(self): return super().now().replace(hour=12)
     def push(self, msg): print('  would save:', msg)
     def page_ok(self, slug, title): return os.path.exists(f'{PUB.root}/{slug}/index.html')
-    def send(self, img, text, chat=None): self.sent += 1; print('  would post:', os.path.basename(img), os.path.getsize(img), 'bytes,', len(text), 'letters'); return 0
+    def send(self, img, text, chat=None, silent=False): self.sent += 1; print('  would post:', os.path.basename(img), os.path.getsize(img), 'bytes,', len(text), 'letters'); return 0
     def updates(self, *a, **k): return []
     def send_text(self, text, silent=False): print('  would post the roundup'); return 0      # ROUNDUP
     def change(self, *a): print('  would change post', a[0])

@@ -19,7 +19,7 @@ class Fake:
         if s.push_fails: raise RuntimeError('push')
         s.pushes.append(m)
     def page_ok(s, slug, title): return s.page
-    def send(s, img, text):
+    def send(s, img, text, silent=False):
         assert any(x.endswith(': sending') for x in s.pushes[-1:]), 'state must be saved before sending'
         if s.tg == 'refused': raise Refused('error 400')
         s.sent.append((os.path.basename(img), text))
@@ -193,6 +193,13 @@ class Buttons(T):
         s.desk(); h = s.draft(5, 'kongo-ebola'); s.go(); s.tap(f'y:5:{h}'); s.go(1); s.write(who=1, text='📊 Stats'); s.go(1); s.assertIn('10 👁', s.f.notes[-1][0]); s.write(who=1, text='🔁 Repost'); s.go(1); s.assertIn('no older story', s.f.notes[-1][0])
         s.f.t = s.f.t.replace(hour=7, minute=0) + D.timedelta(days=2); s.write(who=1, text='🔁 Repost'); s.go(1); s.assertEqual(s.f.notes[-1][1][0][0][1], 'r:kongo-ebola'); s.tap('r:kongo-ebola', who=2); s.go(1); s.assertEqual(len(s.f.sent), 1)
         s.tap('r:kongo-ebola'); s.tap('r:kongo-ebola'); s.go(1); s.go(1); s.assertEqual(len(s.f.sent), 2); s.f.t = s.f.t.replace(hour=8, minute=5); s.go(1); s.go(1); s.assertEqual(sum('Good morning' in x[0] for x in s.f.notes), 2)      # once on each of the two days
+    def morning(s):      # the real numbers of our pages, moved to the day of the test
+        import weather, money; day = s.f.t.date(); os.makedirs(s.d + '/_state', exist_ok=True); shutil.copytree(ROOT + '/fonts', s.d + '/fonts', dirs_exist_ok=True); shutil.copy(ROOT + '/icon-512.png', s.d)
+        json.dump({'at': s.f.t.isoformat(), 'tried': s.f.t.isoformat(), 'places': {n: {'t': -5, 's': k, 'w': 3, 'days': [{'d': (day + D.timedelta(days=i)).isoformat(), 'min': -12.4, 'max': -.3, 's': k, 'w': 14.6} for i in range(5)]} for n, k in zip(weather.PLACES, list(weather.WORDS) * 3)}}, open(s.d + '/_state/weather.json', 'w')); json.dump({'tried': s.f.t.isoformat(), 'rates': {day.isoformat(): {**dict.fromkeys(money.ALL, 26.3), 'USD': 12304.1, 'EUR': 13049.2, 'RUB': 147.66}}}, open(s.d + '/_state/money.json', 'w'))
+    def test_k_dawn_picture(s):
+        s.desk(); s.f.t = s.f.t.replace(hour=5, minute=1); s.morning(); s.go(0, dawn=True); s.go(5, dawn=True); s.assertEqual([x[0] for x in s.f.sent], ['alem24-morning.jpg']); s.assertEqual(s.f.text_, []); s.assertLess(len(s.f.sent[0][1]), 1024); s.assertIn('Нөкисте күндиз 0°', s.f.sent[0][1])
+    def test_k_dawn_refused_picture(s): s.desk(); s.f.t = s.f.t.replace(hour=5, minute=1); s.morning(); s.f.tg = 'refused'; s.go(0, dawn=True); s.go(5, dawn=True); s.assertEqual(s.f.sent, []); s.assertEqual(len(s.f.text_), 1)
+    def test_k_dawn_lost_picture(s): s.desk(); s.f.t = s.f.t.replace(hour=5, minute=1); s.morning(); s.f.tg = 'lost'; s.go(0, dawn=True); s.go(5, dawn=True); s.assertEqual(len(s.f.sent), 1); s.assertEqual(s.f.text_, [])      # perhaps posted: never again
     def test_k_dawn(s):
         s.desk(); s.f.t = s.f.t.replace(hour=4, minute=40); s.go(1, dawn=True); s.assertEqual(s.f.text_, []); s.go(20, dawn=True); s.go(5, dawn=True); s.go(200, dawn=True); s.assertEqual(len(s.f.text_), 1); s.assertTrue(s.f.text_[0][1]); s.assertIn('Бамдат', s.f.text_[0][0])
         s.f.t += D.timedelta(days=1); s.f.t = s.f.t.replace(hour=5, minute=1); s.f.send_text = lambda *a, **k: (_ for _ in ()).throw(SystemExit()); s.assertRaises(SystemExit, s.go, dawn=True); s.f.send_text = lambda *a, **k: s.f.text_.append(1); s.go(1, dawn=True); s.go(1, dawn=True); s.assertEqual(len(s.f.text_), 1)      # never twice
