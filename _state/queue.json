@@ -3538,6 +3538,11 @@
    "state": "posted",
    "tries": 0
   },
+  "cognify-turme": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "dari-rekord": {
    "day": "2026-12-31",
    "id": "17949294354124886",
