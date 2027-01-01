@@ -2898,10 +2898,12 @@
    "tries": 0
   },
   "mers-urimshi": {
+   "cyr": true,
    "first": true,
+   "message": 186,
    "proof": "2027-01-01T11:37:10+05:00",
    "since": "2027-01-01T11:37:10+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "migraciya-orayi": {
