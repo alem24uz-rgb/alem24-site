@@ -3193,7 +3193,8 @@
  "threads": {
   "altin-bahasi": {
    "day": "2027-01-01",
-   "state": "sending",
+   "id": "18090515288720336",
+   "state": "posted",
    "tries": 0
   },
   "amiwdarya-rezervat": {
