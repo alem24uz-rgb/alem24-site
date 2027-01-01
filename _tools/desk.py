@@ -247,7 +247,7 @@ def post_again(pub):
         if state != 'queued': continue
         m = parse(open(f'{pub.root}/_stories/{slug}.md', encoding='utf-8').read()); img = f'{pub.root}/img/{slug}.jpg'; img = img if os.path.exists(img) else f'{pub.root}/img/{slug}-card-kr.jpg'
         pub.st['again'][slug] = 'sending'; pub.save(f'{slug}: sending')
-        try: pub.io.send(img, post(slug, m)); pub.st['again'][slug] = 'posted'
+        try: pub.io.send(img, post(slug, m), silent=True); pub.st['again'][slug] = 'posted'
         except Refused as x: pub.st['again'][slug] = 'refused'; pub.alert(f'{slug}: Telegram refused the second post ({x})')
         except Exception as x: pub.st['again'][slug] = 'uncertain'; pub.alert(f'{slug}: no clear answer from Telegram ({type(x).__name__}). Look at the channel. It will not be posted again.')
         pub.save(f'{slug}: once more, {pub.st["again"][slug]}')
