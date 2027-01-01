@@ -2015,6 +2015,7 @@
   "184": "altin-bahasi",
   "185": "qazaqstan-ayliq",
   "186": "atis-toqtatiw",
+  "187": "dron-salyut",
   "19": "kosmos-nasosi",
   "2": "before launch",
   "20": "aqsh-dawil",
@@ -2351,6 +2352,12 @@
    "message": 81,
    "since": "2026-12-30T15:16:34+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "dron-salyut": {
+   "proof": "2027-01-01T09:19:06+05:00",
+   "since": "2027-01-01T09:19:06+05:00",
+   "state": "page",
    "tries": 0
   },
   "duman-muzlaq": {
