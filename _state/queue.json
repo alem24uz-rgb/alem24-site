@@ -1009,7 +1009,8 @@
    "tries": 0
   },
   "nol-baji": {
-   "state": "new",
+   "day": "2027-01-01",
+   "state": "sending",
    "tries": 1
   },
   "oqitiwshi-is-haqi": {
