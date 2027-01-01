@@ -19,7 +19,7 @@ sources:
   - name: "Daryo.uz (Ózgidromet, 1-8-yanvar)"
     link: "https://daryo.uz/2026/12/31/ozbekistonda-3-yanvardan-havo-soviydi-yomgir-va-qor-yogadi/"
 telegram_text: "Rayon hákimliginiń málimlewinshe, avtomobil jolları sırǵanaq bolıp atır. Aydawshılardan tezlikti asırmaw hám aralıqtı saqlaw soraladı. Piyadalar da joldan ótkende abaylı bolıwǵa shaqırıldı."
-question: "Sizdiń rayonda jollar qanday, muzlaǵan jerleri bar ma?"
+question: "Siziń rayonda jollar qanday, muzlaǵan jerleri bar ma?"
 topic: ["Hawa rayı", "Transport"]
 auto: "yes"
 status: "approved"
