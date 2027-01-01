@@ -2046,6 +2046,7 @@
   "189": "gurez-qurbanlar",
   "19": "kosmos-nasosi",
   "190": "juldiz-jawini",
+  "191": "ashiq-doretpeler",
   "2": "before launch",
   "20": "aqsh-dawil",
   "21": "sudan-efiopiya",
@@ -2212,6 +2213,12 @@
    "message": 17,
    "since": "2026-12-28T22:23:29+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "ashiq-doretpeler": {
+   "proof": "2027-01-01T10:32:29+05:00",
+   "since": "2027-01-01T10:32:29+05:00",
+   "state": "page",
    "tries": 0
   },
   "asir-almasiw": {
