@@ -1979,7 +1979,7 @@
   }
  },
  "key_day": "2027-01-01",
- "last_post": "2027-01-01T10:42+05:00",
+ "last_post": "2027-01-01T11:30+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -2699,7 +2699,7 @@
   "kanada-baji": {
    "proof": "2027-01-01T11:29:11+05:00",
    "since": "2027-01-01T11:29:11+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "karlsen-blic": {
