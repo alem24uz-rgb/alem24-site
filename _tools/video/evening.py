@@ -1,5 +1,5 @@
 """The evening video "Kún juwmaǵı" (Alimbek, 29 Dec 2026): every story of the day, every day at 21:00, by itself.
-The script goes to him in the bot. If he sends it back as a voice message before 20:50, his real voice is in the video. If not, a copy of his voice made by a computer.
+The script goes to him in the bot. If he sends it back as a voice message before 20:45, his real voice is in the video. If not, a copy of his voice made by a computer.
 python3 evening.py plan WORK - | ask WORK HOW | voice WORK REF.wav PART OF | his WORK HOW | make WORK OUT.mp4 | wait WORK OUT.mp4 | show WORK OUT.mp4 | post WORK OUT.mp4
 Karakalpakstan first, then Uzbekistan, then the world. Only the titles, all of them, fast (Alimbek, 31 Dec 2026). Only stories that were approved and are in the channel.
 His voice (REF.wav) comes from the private repository and is used only for ÁLEM 24. It must never be put into this public repository."""
@@ -9,7 +9,7 @@ import choose, cyr, film, spoken
 from film import ROOT, TRIM, dur, run
 SAID = 'Arqa aymaqlarda túnde on gradustan on bes gradusqa shekem suwıq boladı. Ayırım jerlerde duman túsip, jollar muzlawı múmkin.'      # what he says in REF.wav
 MONTH = 'yanvar fevral mart aprel may iyun iyul avgust sentyabr oktyabr noyabr dekabr'.split(); LEAST = 5
-NAME, BRAND, END = 'Kún juwmaǵı', 'Álem jigirma tórt.', 'Tolıq maǵlıwmat Álem jigirma tórt saytında. Álem jigirma tórtke jazılıń!'
+NAME, BRAND, END = 'Kún juwmaǵı', 'Álem jigirma tórt.', 'Nókisten, Álem jigirma tórt. Álem jigirma tórtke jazılıń!'      # the sign-off: the place and the channel, without a name (Alimbek, 1 Jan 2027)
 JOIN = [(r'(\S+) ushırıw maydanshasına', r'\1, ushırıwmaydanshasına')]      # words that belong together: the voice must not stop between them
 now = lambda: D.datetime.now(choose.TZ)
 key = lambda t: 'evening-' + t.strftime('%Y-%m-%d')
@@ -25,6 +25,31 @@ def pick(stories, queue, t, since=None):
     return out
 def date(t): return f'{t.day}-{MONTH[t.month - 1]}'
 def script(S, t): return [f'Assalawma áleykum! Búgin {date(t)}, {len(S)} jańalıq!'] + [m['title'].rstrip('.') + ('' if m['title'].endswith(('?', '!')) else '.') for m in S]      # what is said, line by line
+SKY = {'clear': 'hawa ashıq boladı', 'partly': 'hawa az bultlı boladı', 'cloud': 'hawa bultlı boladı', 'fog': 'duman boladı', 'rain': 'jawın jawadı', 'sleet': 'qar aralas jawın jawadı', 'snow': 'qar jawadı', 'thunder': 'gúldirmama boladı'}
+def weather(t):
+    """Tomorrow in Nókis city, before the sign-off (Alimbek, 1 Jan 2027). None when the numbers are not there or old."""
+    try:
+        J = json.load(open(ROOT + '/_state/weather.json')); d = next(x for x in J['places']['Nókis']['days'] if x['d'] == (t + D.timedelta(days=1)).strftime('%Y-%m-%d'))
+        if t - D.datetime.fromisoformat(J['at']).astimezone(choose.TZ) > D.timedelta(hours=12): return None
+        return {'max': round(d['max']), 'min': round(d['min']), 's': d['s'], 'text': f'Erteń Nókis qalasında {SKY[d["s"]]}. Kúndiz {deg(d["max"])}, túnde {deg(d["min"])} gradus.'}
+    except Exception as x: print('no weather:', type(x).__name__); return None
+def deg(v): v = round(v); return ('minus ' if v < 0 else '') + str(abs(v))
+def hook(S):
+    """The story that opens the video, before the logo: the one that was read most in Telegram, glad and with a photo (Alimbek, 1 Jan 2027)."""
+    import types, urllib.request
+    st = json.load(open(ROOT + '/_state/queue.json')); Q = st['stories']; main = (st.get('main') or {}).get('slug'); ok = [m for m in S if m.get('image_url') and film.mood(m) != 'serious'] or S[:1]; V = {}
+    if any(m['slug'] == main for m in ok): return next(m for m in ok if m['slug'] == main)      # he chose the main story of the website himself
+    try:
+        import desk
+        io = types.SimpleNamespace(download=lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read()); V = desk.views(types.SimpleNamespace(cfg=json.load(open(ROOT + '/_tools/config.json')), io=io), min(Q[m['slug']]['message'] for m in ok))
+    except Exception as x: print('no views:', type(x).__name__)
+    return max(ok, key=lambda m: V.get(Q.get(m['slug'], {}).get('message'), 0))
+def order(n, k):
+    """In which order the lines are read. n: the greeting and the titles; then the name, the sign-off and, if it is there, the weather. First the hook, then the name and the greeting, the other titles, the weather, the sign-off."""
+    return [1, n, 0, *range(2, n), *([n + 2] if k > n + 2 else []), n + 1]
+def write(w, j, S, t):
+    sky = j.get('weather'); L = [say(x) for x in script(S, t)] + [BRAND, say(END)] + ([say(sky['text'])] if sky else []); j['slugs'] = [m['slug'] for m in S]; json.dump(j, open(w + '/evening.json', 'w')); json.dump(L, open(w + '/lines.json', 'w'), ensure_ascii=False, indent=1); return L
+def first(S, slug): return sorted(S, key=lambda m: m['slug'] != slug)
 def say(x):
     x = spoken.spoken(x)
     for a, b in JOIN: x = re.sub(a, b, x)
@@ -38,57 +63,74 @@ def plan(w):
     except (Exception, SystemExit) as x: print('the last 24 hours:', type(x).__name__)
     S = pick(*stories(), t, since)
     if len(S) < LEAST: raise SystemExit('Too few stories for the evening video')
-    json.dump({'day': t.strftime('%Y-%m-%d'), 'at': int(t.timestamp()), 'slugs': [m['slug'] for m in S]}, open(w + '/evening.json', 'w'))
-    L = [say(x) for x in script(S, t)] + [BRAND, say(END)]; json.dump(L, open(w + '/lines.json', 'w'), ensure_ascii=False, indent=1); print(*L, sep='\n')
+    top = hook(S)['slug']; print(*write(w, {'day': t.strftime('%Y-%m-%d'), 'at': int(t.timestamp()), 'since': int((since or t - D.timedelta(hours=24)).timestamp()), 'hook': top, 'weather': weather(t)}, first(S, top), t), sep='\n')
 TAGS = '#күнжуўмағы #жаңалықлар #қарақалпақстан #өзбекстан #дүнья #alem24'
-LAST = (20, 50)      # his voice message must be here by then
+LAST = (20, 45)      # his voice message must be here by then
 def ask(w, how):
     """The script goes to him. He may read it aloud and send it back as one voice message."""
     from show import bot, owner
     f = w + '/evening.json'; j = json.load(open(f)); cfg = json.load(open(ROOT + '/_tools/config.json')); S = script([film.load(s) for s in j['slugs']], D.datetime.strptime(j['day'], '%Y-%m-%d'))
     if how == 'post' and (cfg.get('live') is not True or cfg.get('evening') is not True): return
-    L = ['Álem 24.'] + [re.sub(r'\b(\d+)[–-](\d+) gradus\b(?!\w)', r'\1 gradustan \2 gradusqa shekem', x) for x in S] + [END.replace('Álem jigirma tórtke', 'Álem 24 ke').replace('Álem jigirma tórt', 'Álem 24')]; parts = ['']
+    sky = [j['weather']['text']] if j.get('weather') else []; X = [S[1], 'Álem 24.', S[0], *S[2:], *sky]
+    L = [re.sub(r'\b(\d+)[–-](\d+) gradus\b(?!\w)', r'\1 gradustan \2 gradusqa shekem', x) for x in X] + [END.replace('Álem jigirma tórtke', 'Álem 24 ke').replace('Álem jigirma tórt', 'Álem 24')]; parts = ['']
     for x in L:      # Telegram takes 4096 letters in one message
         if len(parts[-1]) + len(x) > 3600: parts.append('')
         parts[-1] += ('\n\n' if parts[-1] else '') + x
-    until = '20:50' if how == 'post' else (now() + D.timedelta(minutes=25)).strftime('%H:%M')
-    bot('sendMessage', {'chat_id': owner(), 'text': ('🎙 The script for tonight' if how == 'post' else '🎙 A test script, only for you') + f'. Read all of it aloud and send it here as one voice message before {until}. Read every line, in this order, quickly and with energy, with a short stop between the lines. It is {len(S)} lines, about {max(1, round(len(" ".join(L)) / 14 / 60))} minutes.\nIf you send nothing, the computer voice reads it.\nStories that come later are shown at the end of the video, without a voice.'})
+    until = '%d:%d' % LAST if how == 'post' else (now() + D.timedelta(minutes=25)).strftime('%H:%M')
+    bot('sendMessage', {'chat_id': owner(), 'text': ('🎙 The script for tonight' if how == 'post' else '🎙 A test script, only for you') + f'. Read all of it aloud and send it here as one voice message before {until}. Read every line, in this order, quickly and with energy, with a short stop between the lines. It is {len(L)} lines, about {max(1, round(len(" ".join(L)) / 14 / 60))} minutes.\nThe first line opens the video, before the logo: say it with the most energy.\nIf you send nothing, the computer voice reads it.\nStories that come later are shown at the end of the video, without a voice. To get them into the script too, press «📝 Update script» before you record.'})
     for x in parts: bot('sendMessage', {'chat_id': owner(), 'text': x})
     j['asked'] = int(time.time()); json.dump(j, open(f, 'w')); print('the script was sent')
-def kept(w, order, cutter):
-    """No new voice message: a recording that he made earlier the same day, with its own stories, goes before the computer voice (_state/voice.json)."""
-    import urllib.request
-    from show import T, bot, owner
-    f = ROOT + '/_state/voice.json'; j = json.load(open(w + '/evening.json')); k = json.load(open(f)) if os.path.exists(f) else {}
-    if k.get('day') != j['day'] or k.get('kind') != 'titles': print('the copied voice'); return
-    L = [say(x) for x in script([film.load(s) for s in k['slugs']], D.datetime.strptime(k['day'], '%Y-%m-%d'))]; n = len(L); L += [BRAND, say(END)]; order = [n, *range(n), n + 1]
-    try:
-        g = bot('getFile', {'file_id': k['id']}); open('/tmp/voice.in', 'wb').write(urllib.request.urlopen(f'https://api.telegram.org/file/bot{T}/{g["file_path"]}', timeout=120).read()); os.makedirs('/tmp/hisown', exist_ok=True); bad = cutter.split('/tmp/voice.in', [L[i] for i in order], '/tmp/hisown')
-    except (Exception, SystemExit) as x: bad = type(x).__name__
-    if bad: print('the copied voice; the earlier recording did not work:', bad); return
-    for q, i in enumerate(order): os.replace(f'/tmp/hisown/s{q}.wav', f'{w}/s{i}.wav')
-    j.update(slugs=k['slugs'], his=True); json.dump(j, open(w + '/evening.json', 'w')); json.dump(L, open(w + '/lines.json', 'w'), ensure_ascii=False); print('his earlier recording of today')
 def his(w, how):
     """Waits for his voice message and cuts it into sentences. The copied voice stays where it is if nothing good comes."""
     import base64, his as cutter, urllib.request
     from show import T, bot, owner
-    f = w + '/evening.json'; j = json.load(open(f)); L = json.load(open(w + '/lines.json')); n = len(L) - 2; order = [n, *range(n), n + 1]; tried = None
+    f = w + '/evening.json'; j = json.load(open(f)); L = json.load(open(w + '/lines.json')); n = len(j['slugs']) + 1; R = order(n, len(L)); tried = None; old = []
     if not j.get('asked'): return
     end = now().replace(hour=LAST[0], minute=LAST[1], second=0).timestamp() if how == 'post' else j['asked'] + 25 * 60; tell = lambda t: bot('sendMessage', {'chat_id': owner(), 'text': t})
     while True:
-        q = json.loads(base64.b64decode(choose.api('contents/_state/queue.json?ref=main')['content'])); q = q.get('recording') or q.get('voice') or {}
+        try: q = json.loads(base64.b64decode(choose.api('contents/_state/queue.json?ref=main')['content']))
+        except (Exception, SystemExit) as x: print('the state could not be read:', type(x).__name__); q = {}
+        if q.get('script_new', 0) > j['asked'] and q['script_new'] not in old and time.time() < end - 300:
+            old.append(q['script_new'])
+            try: new = again(w, how)
+            except (Exception, SystemExit) as x: print('no new script:', type(x).__name__); back(w); tell('⚠️ The new script did not work. Please read the script that you have.')
+            else: tell('There is nothing new since your script. Please read the one that you have.') if not new else None
+            j = json.load(open(f)); L = json.load(open(w + '/lines.json')); n = len(j['slugs']) + 1; R = order(n, len(L))
+        q = q.get('recording') or q.get('voice') or {}
         if q.get('at', 0) >= j['asked'] and q['id'] != tried:
             tried = q['id']
             try:
-                gone = []; fetch(tried, '/tmp/voice.in'); os.makedirs('/tmp/hisown', exist_ok=True); bad = cutter.split('/tmp/voice.in', [L[i] for i in order], '/tmp/hisown', gone=gone)
+                gone = []; fetch(tried, '/tmp/voice.in'); os.makedirs('/tmp/hisown', exist_ok=True); bad = cutter.split('/tmp/voice.in', [L[i] for i in R], '/tmp/hisown', gone=gone)
+                mute = [R[k] for k in gone if not os.path.exists(f'{w}/s{R[k]}.wav')] if not bad else []      # new lines after «Update script»: no computer voice has read them
+                if any(not 1 < i < n for i in mute): bad = 'I did not hear "' + L[next(i for i in mute if not 1 < i < n)][:40] + '..."'
             except (Exception, SystemExit) as x: bad = f'a problem with the file ({type(x).__name__})'      # never show the address: it holds the token
             if not bad:
-                for k, i in enumerate(order):
+                for k, i in enumerate(R):
                     if k not in gone: os.replace(f'/tmp/hisown/s{k}.wav', f'{w}/s{i}.wav')      # a missing line keeps the computer voice (Alimbek, 31 Dec 2026)
-                j.update(his=True, filled=len(gone)); json.dump(j, open(f, 'w')); tell('✅ Your voice is good. The video will have your real voice.' + (f' {len(gone)} lines were missing or not clear, so the computer voice reads them:\n' + '\n'.join('• ' + L[order[k]][:60] for k in gone[:20]) if gone else '')); print('his real voice'); return
+                lost = [L[i] for i in mute]; said = [L[R[k]] for k in gone if R[k] not in mute]; filled = len(gone) - len(mute)
+                for i in sorted(mute, reverse=True):      # such a story goes to the end of the video, without a voice
+                    del j['slugs'][i - 1]; del L[i]
+                    for z in range(i + 1, len(L) + 1): os.replace(f'{w}/s{z}.wav', f'{w}/s{z - 1}.wav')
+                json.dump(L, open(w + '/lines.json', 'w'), ensure_ascii=False); j.update(his=True, filled=filled); json.dump(j, open(f, 'w')); tell('✅ Your voice is good. The video will have your real voice.' + (f' {filled} lines were missing or not clear, so the computer voice reads them:\n' + '\n'.join('• ' + x[:60] for x in said[:20]) if filled else '') + ('\nThese were not clear, so they come at the end without a voice:\n' + '\n'.join('• ' + x[:60] for x in lost[:20]) if lost else '')); print('his real voice'); return
             print('not used:', bad); tell(f'⚠️ I could not use this voice message: {bad}.' + (' Please read all of it once more and send it.' if time.time() < end - 120 else ' The computer voice will read it.'))
-        if time.time() > end: kept(w, order, cutter) if how == 'post' else print('the copied voice'); return
+        if time.time() > end: back(w); print('the copied voice'); return
         time.sleep(20)
+def again(w, how):
+    """«Update script»: the same script with every story that came since. The computer voice has read only the first one, so that is kept for the case that he sends nothing."""
+    import shutil
+    subprocess.run(['git', 'pull', '-q', 'origin', 'main'], cwd=ROOT); j = json.load(open(w + '/evening.json')); t = now(); S = pick(*stories(), t, D.datetime.fromtimestamp(j['since'], choose.TZ))
+    if {m['slug'] for m in S} == set(j['slugs']) or len(S) < LEAST: return False
+    keep = w + '/first'
+    if not os.path.exists(keep): os.makedirs(keep); [shutil.copy(f'{w}/{x}', keep) for x in os.listdir(w) if re.fullmatch(r's\d+\.wav|lines\.json|evening\.json', x)]
+    A = json.load(open(keep + '/lines.json')); [os.remove(f'{w}/{x}') for x in os.listdir(w) if re.fullmatch(r's\d+\.wav', x)]; j['hook'] = j['hook'] if any(m['slug'] == j['hook'] for m in S) else hook(S)['slug']; L = write(w, j, first(S, j['hook']), t)
+    for i, x in enumerate(L):
+        if x in A and os.path.exists(f'{keep}/s{A.index(x)}.wav'): shutil.copy(f'{keep}/s{A.index(x)}.wav', f'{w}/s{i}.wav')
+    ask(w, how); return True
+def back(w):
+    """No good voice message came: the first script, which the computer voice has read."""
+    import shutil
+    if not os.path.exists(w + '/first'): return
+    asked = json.load(open(w + '/evening.json')).get('asked'); [os.remove(f'{w}/{x}') for x in os.listdir(w) if re.fullmatch(r's\d+\.wav', x)]; [shutil.copy(f'{w}/first/{x}', w) for x in os.listdir(w + '/first')]; j = json.load(open(w + '/evening.json')); j['asked'] = asked; json.dump(j, open(w + '/evening.json', 'w'))
 def fetch(i, to):
     import urllib.request
     from show import T, bot
@@ -102,15 +144,15 @@ def model(w):
     """The clearest lines of the voice message become the example for the computer voice, 9 to 15 seconds. The man said yes to it (31 Dec 2026). The example goes only to Alimbek's own chat with the bot: here only its number is passed on, never the sound."""
     import base64, his as cutter, numpy as np, soundfile as sf
     from show import bot, owner
-    L = json.load(open(w + '/lines.json')); n = len(L) - 2; order = [n, *range(n), n + 1]; q = json.loads(base64.b64decode(choose.api('contents/_state/queue.json?ref=main')['content'])); q = q.get('recording') or q.get('voice'); os.makedirs('/tmp/hisown', exist_ok=True); gone = []
-    fetch(q['id'], '/tmp/voice.in'); bad = cutter.split('/tmp/voice.in', [L[i] for i in order], '/tmp/hisown', gone=gone)
+    L = json.load(open(w + '/lines.json')); n = len(json.load(open(w + '/evening.json'))['slugs']) + 1; R = order(n, len(L)); q = json.loads(base64.b64decode(choose.api('contents/_state/queue.json?ref=main')['content'])); q = q.get('recording') or q.get('voice'); os.makedirs('/tmp/hisown', exist_ok=True); gone = []
+    fetch(q['id'], '/tmp/voice.in'); bad = cutter.split('/tmp/voice.in', [L[i] for i in R], '/tmp/hisown', gone=gone)
     if bad: raise SystemExit('The recording cannot be the example: ' + bad)
-    long = lambda k: sf.info(f'/tmp/hisown/s{k}.wav').duration; good = sorted((k for k in range(1, len(order)) if k not in gone and 2 < long(k) < 9), key=lambda k: -cutter.split.each[k]); use, t = [], 0
+    long = lambda k: sf.info(f'/tmp/hisown/s{k}.wav').duration; good = sorted((k for k in range(1, len(R)) if k not in gone and 2 < long(k) < 9), key=lambda k: -cutter.split.each[k]); use, t = [], 0
     for k in good:
         if t < 9 and t + long(k) <= 15: use.append(k); t += long(k)
     use.sort(); hz = sf.info(f'/tmp/hisown/s{use[0]}.wav').samplerate; x = np.concatenate([y for k in use for y in (sf.read(f'/tmp/hisown/s{k}.wav', dtype='float32')[0], np.zeros(int(.3 * hz), 'f4'))]); sf.write('/tmp/example.wav', x, hz)
     r = bot('sendDocument', {'chat_id': owner(), 'caption': 'The example of the voice for the AI copy. Only for you.'}, '/tmp/example.wav', 'document', True); i = (r.get('document') or r.get('audio') or r.get('voice'))['file_id']; print(f'{len(use)} lines, {t:.1f} seconds')
-    open(os.environ['GITHUB_OUTPUT'], 'a').write(f'example={i}\nsaid={" ".join(L[order[k]] for k in use)}\n')
+    open(os.environ['GITHUB_OUTPUT'], 'a').write(f'example={i}\nsaid={" ".join(L[R[k]] for k in use)}\n')
 def wait(w, out, nap=15):
     """Until 21:00. If he read it himself, he gets the finished video with a button: one press puts it out at once. Without a press it goes out at 21:00 (Alimbek, 30 Dec 2026)."""
     import base64
@@ -138,8 +180,8 @@ def late(w, t=None):
 def make(w, out):
     import fast
     extra = late(w); j = json.load(open(w + '/evening.json')); t = D.datetime.strptime(j['day'], '%Y-%m-%d'); S = [film.load(s) for s in j['slugs']]
-    if len(script(S, t)) + 2 != len(json.load(open(w + '/lines.json'))): raise SystemExit('A story was changed meanwhile')
-    fast.make(S, cyr.cyr(NAME), cyr.cyr(date(t)), w, out, 1.0, extra)      # no voice is made quicker, the computer's neither (Alimbek, 31 Dec 2026)
+    if len(script(S, t)) + 2 + bool(j.get('weather')) != len(json.load(open(w + '/lines.json'))): raise SystemExit('A story was changed meanwhile')
+    fast.make(S, cyr.cyr(NAME), cyr.cyr(date(t)), w, out, 1.0, extra, j.get('weather'))      # no voice is made quicker, the computer's neither (Alimbek, 31 Dec 2026)
 def texts(day, S, real=False):
     """What stands under the video, in Cyrillic. In Telegram without any link or @name: many groups delete posts with links (Alimbek, 31 Dec 2026)."""
     import reels
