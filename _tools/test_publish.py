@@ -186,7 +186,7 @@ class Buttons(T):
         f.text_ = []; f.send_text = lambda t, silent=False: f.text_.append((t, silent)) or 900; f.download = lambda u: (''.join(f'<i data-post="alem24_uz/{i}"></i><span class="tgme_widget_message_views">{i * 10}</span>' for i in range(1, 9)) if 't.me' in u else '').encode() or s.f.photo
     def q(s): return json.load(open(s.d + '/_state/queue.json'))
     def test_k_waiting_and_line(s):
-        s.desk(); h = s.draft(5, 'kongo-ebola'); g = s.draft(6, 'qitay-joldas'); s.go(); s.assertEqual([b[1][:2] for r in s.f.shown[0][2] for b in r], ['y:', 'n:', 'l:', 'b:']); s.assertIn('Search', s.f.notes[0][0])
+        s.desk(); h = s.draft(5, 'kongo-ebola'); g = s.draft(6, 'qitay-joldas'); s.go(); s.assertEqual([b[1][:2] for r in s.f.shown[0][2] for b in r], ['y:', 'n:', 'l:', 'b:']); s.assertIn('Update script', s.f.notes[0][0])
         s.write(who=1, text='📋 Waiting'); s.go(1); t, rows, _ = s.f.notes[-1]; s.assertIn('Waiting for you: 2', t); s.assertEqual(len(rows), 2); s.assertEqual(s.f.letters, [])
         s.write(who=2, text='📋 Waiting'); n = len(s.f.notes); s.go(1); s.assertEqual(len(s.f.notes), n); s.assertEqual(len(s.f.letters), 1)      # only he
         s.tap(f'y:5:{h}', who=2); s.go(1); s.assertEqual(s.f.sent, []); s.tap(f'y:5:{h}'); s.tap(f'n:6:{g}'); s.go(1); s.assertEqual(len(s.f.sent), 1); s.assertEqual(s.q()['line'], {}); s.assertTrue(any('got it' in x for x in s.f.said))

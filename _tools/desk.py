@@ -3,16 +3,17 @@ A press is only written down (and saved) at once; the work is done after that, h
 line {draft: {sha, how}}   later {draft: {sha, at}}   paused true   again {slug: state}   pin {message, until}   brief day   desk version"""
 import datetime as D, html, json, os, re
 import ads, find, fix
-VERSION = '5'; WAIT, STATS, AGAIN, PAUSE, RESUME, MAIN, TOPIC = '📋 Waiting', '📊 Stats', '🔁 Repost', '⏸ Pause', '▶️ Resume', '⭐ Main story', '🏷 Topics'
+VERSION = '6'; WAIT, STATS, AGAIN, PAUSE, RESUME, MAIN, TOPIC = '📋 Waiting', '📊 Stats', '🔁 Repost', '⏸ Pause', '▶️ Resume', '⭐ Main story', '🏷 Topics'
+SCRIPT = '📝 Update script'
 TIMES = ('08:00', '12:00', '18:00', '21:00')
 PRESS = r'([ynblt]):(\d+):([0-9a-f]{40})(?::(\d\d:\d\d))?'
 e = lambda t: html.escape(str(t), quote=False)
-def keys(pub): return [[WAIT, STATS], [MAIN, TOPIC], [fix.FIX, find.HIDE], [find.FIND, ads.ADS], [AGAIN, RESUME if pub.st.get('paused') else PAUSE]]
+def keys(pub): return [[WAIT, STATS], [MAIN, TOPIC], [fix.FIX, find.HIDE], [find.FIND, ads.ADS], [SCRIPT, AGAIN], [RESUME if pub.st.get('paused') else PAUSE]]
 def under(n, sha): return [[('✅ Approve', f'y:{n}:{sha}'), ('❌ Reject', f'n:{n}:{sha}')], [('🕗 Later', f'l:{n}:{sha}'), ('⚡ Breaking', f'b:{n}:{sha}')]]
 def open_(pub): return [(n, a['sha']) for n, a in sorted(pub.st.get('asked', {}).items(), key=lambda x: int(x[0])) if a.get('sha') and n not in pub.st['pulls'] and n not in pub.st.get('line', {})]
 def hello(pub):
     if pub.st.get('desk') == VERSION or not hasattr(pub.io, 'menu'): return
-    pub.io.menu('Three new buttons are below:\n🔎 Search finds any story. Then you can fix it, hide it, repost it or make it the main story.\n🙈 Hide takes a story off the website. You can bring it back.\n📢 Ads puts an ad on the website and in the channel for as many days as you want.', keys=keys(pub)); pub.st['desk'] = VERSION; pub.save('The desk has new buttons')
+    pub.io.menu('A new button is below: 📝 Update script. Press it in the evening before you record: you get the script once more, with every story that came since.', keys=keys(pub)); pub.st['desk'] = VERSION; pub.save('The desk has new buttons')
 
 def word(pub, t):
     """What he wrote or pressed at the bottom. True if it was for the desk."""
@@ -24,6 +25,7 @@ def word(pub, t):
     elif t == fix.FIX: fix.start(pub, keys(pub))
     elif t == find.FIND: find.ask(pub, keys(pub))
     elif t == find.HIDE: find.hide_list(pub, keys(pub))
+    elif t == SCRIPT: new_script(pub)
     elif t == ads.ADS: ads.menu(pub, keys(pub))
     elif re.match(r'(?i)(?:topic|tema)[: ]', t or ''): topic_new(pub, re.sub(r'(?i)^(?:topic|tema)[: ]+', '', t).strip())
     elif t in (PAUSE, RESUME):
@@ -34,6 +36,12 @@ def word(pub, t):
         pub.io.menu('⏸ Paused. Nothing goes out by itself now. New stories wait for you in the list. What you approve yourself still goes out. Press Resume to go on.' if on else f'▶️ Going on. Stories wait for you: {len(open_(pub))}.', keys=keys(pub))
     else: return fix.word(pub, t, keys(pub)) or find.word(pub, t, keys(pub))
     return True
+def new_script(pub):
+    """evening.py waits for this while it waits for his voice (1 Jan 2027)."""
+    now = pub.io.now()
+    if not (18, 0) <= (now.hour, now.minute) < (20, 35): pub.io.menu('📝 This button works from 18:00 to 20:35, while the evening video waits for your voice.', keys=keys(pub)); return
+    pub.st['script_new'] = int(now.timestamp()); pub.save('A new script, please')
+    pub.io.menu('📝 Got it. The new script comes in one or two minutes. If you press this soon after the first script, it can take up to 25 minutes, because the computer voice is still being made.\nIf I already told you that your voice is good, nothing changes: the newest stories are shown at the end without a voice.', keys=keys(pub))
 def waiting(pub):
     have = {str(p['number']): p for p in pub.io.open_pulls()}; rows, L = [], []
     for n, sha in open_(pub):
