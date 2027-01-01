@@ -119,9 +119,11 @@ def page(path, title, desc, body, today, cur=None, home=False, img='/img/alem24.
 {body}
 {foot}<script src="/site.js"></script></body></html>'''
 ALSO = {'kongo-ebola': ['Densawlıq'], 'benzin-importi': ['Ózbekstan']}      # shown in a second section too (Alimbek, 29 Dec 2026); its own section stays the first one
+def about(name, x): return bool(re.search(r'(?<!\w)' + re.escape(name), f'{x["title"]} {x["summary"]}'))      # a story is about a name when the name stands in its title or summary, also with an ending
 def load(root):
     xs = []; read = lambda p: json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
     sent = read(f'{root}/_state/queue.json').get('stories', {}); older = read(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tags.json')); first = read(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'topics.json'))      # tags and topics of the stories that were approved before tags existed
+    own = read(f'{root}/_state/queue.json').get('topics_own', [])      # topics that Alimbek added in the bot (1 Jan 2027)
     for f in glob.glob(f'{root}/_stories/*.md'):
         x = parse(open(f, encoding='utf-8').read()); x['slug'] = os.path.basename(f)[:-3]
         if x.get('status') != 'approved': continue
@@ -131,7 +133,7 @@ def load(root):
         x['drawn'] = not x['photo'] and os.path.exists(root + x['card'])
         x['also'] = [s for s in ALSO.get(x['slug'], []) if s != x['section']]
         x['topics'] = [t for t in topics(x) or first.get(x['slug']) or [] if t in TOPICS][:2]
-        x['tags'] = [str(t).strip() for t in x.get('tags') or older.get(x['slug']) or []][:3]
+        x['tags'] = [str(t).strip() for t in x.get('tags') or older.get(x['slug']) or []][:3]; x['tags'] += [t for t in own if t not in x['tags'] + x['topics'] and about(t, x)][:3]
         n = sent.get(x['slug'], {}).get('message'); x['talk'] = n if isinstance(n, int) and n > 26 else None      # comments were switched on after post 26 (29 Dec 2026)
         xs.append(x)
     return sorted(xs, key=lambda x: (x['date'], -int(x.get('order') or 0), x['slug']), reverse=True)
@@ -173,7 +175,9 @@ def build(root, today):
     MENU = f'<b>Rayonlar</b><ul>' + ''.join(f'<li><a href="/{q}/{DISTRICTS[d]}/">{d}</a></li>' for d in D_) + '</ul>' if D_ else ''
     out = {}; names = lambda x: list(dict.fromkeys(x['topics'] + x['tags'])); many = {t: [x for x in X if t in names(x)] for t in dict.fromkeys(t for x in X for t in names(x))}; many = {t: xs for t, xs in many.items() if len(xs) > 1 or t in TOPICS}      # a tag gets its page with its second story, a topic with its first
     if X:
-        lead = next((x for x in X[:4] if x['photo']), X[0]); rest = [x for x in X[:20] if x is not lead]
+        try: main = json.load(open(root + '/_state/queue.json', encoding='utf-8')).get('main') or {}      # the main story that Alimbek chose in the bot (1 Jan 2027)
+        except (OSError, ValueError): main = {}
+        lead = next((x for x in X if x['slug'] == main.get('slug')), None) or next((x for x in X[:4] if x['photo']), X[0]); rest = [x for x in X[:20] if x is not lead]
         col = sorted(rest, key=lambda x: bool(x['photo']))[:2] if len(X) < 10 else rest[:4]; left = [x for x in rest if x not in col]
         b = f'<section id="r" class="w res" hidden aria-label="Izlew nátiyjeleri"><div><p role="status"></p><button type="button">Jabıw</button></div><ul></ul></section><section id="box" class="box" hidden aria-label="Hawa rayı, dollar, namaz waqıtları"><div class="w"></div></section><main id="main" class="few"><div class="front"><article class="lead{"" if lead["photo"] or lead["drawn"] else " nop"}">{ph(lead, True)}{h(lead, "h2")}{p(lead)}</article><section class="latest"><h2>Sońǵı jańalıqlar</h2><ul class="list">' + ''.join(f'<li>{tm(x)}<div>{h(x)}{p(x) if len(X) < 10 else ""}</div>{small(root, x)}</li>' for x in col) + '</ul></section></div><div class="w"><section id="pop" class="pop" hidden><h2>Kóp oqılǵan</h2><ol></ol></section><section id="rep" class="pop" hidden><h2>Ay xabarshıları</h2><ol></ol></section>'
         for i in range(0, len(left), 3): b += '<div class="row">' + ''.join(card(x) for x in left[i:i+3]) + '</div>' + (rank.home(root) if i == 0 else '')

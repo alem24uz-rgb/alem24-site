@@ -2,22 +2,25 @@
 A press is only written down (and saved) at once; the work is done after that, his stories first. State, in _state/queue.json (public: only numbers, names of pages and times, never text):
 line {draft: {sha, how}}   later {draft: {sha, at}}   paused true   again {slug: state}   pin {message, until}   brief day   desk version"""
 import datetime as D, html, json, os, re
-VERSION = '2'; WAIT, STATS, AGAIN, PAUSE, RESUME = '📋 Waiting', '📊 Stats', '🔁 Repost', '⏸ Pause', '▶️ Resume'
+VERSION = '3'; WAIT, STATS, AGAIN, PAUSE, RESUME, MAIN, TOPIC = '📋 Waiting', '📊 Stats', '🔁 Repost', '⏸ Pause', '▶️ Resume', '⭐ Main story', '🏷 Topics'
 TIMES = ('08:00', '12:00', '18:00', '21:00')
 PRESS = r'([ynblt]):(\d+):([0-9a-f]{40})(?::(\d\d:\d\d))?'
 e = lambda t: html.escape(str(t), quote=False)
-def keys(pub): return [[WAIT, STATS], [AGAIN, RESUME if pub.st.get('paused') else PAUSE]]
+def keys(pub): return [[WAIT, STATS], [MAIN, TOPIC], [AGAIN, RESUME if pub.st.get('paused') else PAUSE]]
 def under(n, sha): return [[('✅ Approve', f'y:{n}:{sha}'), ('❌ Reject', f'n:{n}:{sha}')], [('🕗 Later', f'l:{n}:{sha}'), ('⚡ Breaking', f'b:{n}:{sha}')]]
 def open_(pub): return [(n, a['sha']) for n, a in sorted(pub.st.get('asked', {}).items(), key=lambda x: int(x[0])) if a.get('sha') and n not in pub.st['pulls'] and n not in pub.st.get('line', {})]
 def hello(pub):
     if pub.st.get('desk') == VERSION or not hasattr(pub.io, 'menu'): return
-    pub.io.menu('Your new buttons are below: Waiting, Stats, Repost and Pause.', keys=keys(pub)); pub.st['desk'] = VERSION; pub.save('The desk has new buttons')
+    pub.io.menu('Two new buttons are below: ⭐ Main story (what stands big at the top of the website) and 🏷 Topics.', keys=keys(pub)); pub.st['desk'] = VERSION; pub.save('The desk has new buttons')
 
 def word(pub, t):
     """What he wrote or pressed at the bottom. True if it was for the desk."""
     if t == WAIT: waiting(pub)
     elif t == STATS: pub.io.menu(stats(pub), keys=keys(pub))
     elif t == AGAIN: repost(pub)
+    elif t == MAIN: main_list(pub)
+    elif t == TOPIC: topic_list(pub)
+    elif re.match(r'(?i)(?:topic|tema)[: ]', t or ''): topic_new(pub, re.sub(r'(?i)^(?:topic|tema)[: ]+', '', t).strip())
     elif t in (PAUSE, RESUME):
         on = t == PAUSE
         if on: pub.st['paused'] = True
@@ -168,6 +171,61 @@ def last_day(pub):
     line = lambda x: f'{x[0]} 👁 {e(title(pub, x[1]))}'
     return f'👁 <b>The last 24 hours in Telegram</b>\nPosts: {len(S)}. Views: {sum(x[0] for x in L)}, about {round(sum(x[0] for x in L) / len(L))} for one post.' + '\n\n<b>Read most</b>\n' + '\n'.join(map(line, L[:3])) + ('\n\n<b>Read least</b> (older than 3 hours)\n' + '\n'.join(map(line, old[-3:][::-1])) if old else '') + week(pub, W, V, now) + clicked(pub, W, V, now)
 
+# ---- the main story of the website (1 Jan 2027) ----
+def main_list(pub):
+    now = pub.io.now(); cur = (pub.st.get('main') or {}).get('slug'); L = sorted(((r['since'], s) for s, r in pub.st['stories'].items() if r.get('state') == 'posted' and now - D.datetime.fromisoformat(r['since']) < D.timedelta(days=2) and len(s) < 60), reverse=True)[:10]
+    if not L: pub.io.menu('There is no story of the last two days.', keys=keys(pub)); return
+    pub.io.menu('⭐ <b>Which story should stand big at the top of the website?</b>\nNow: ' + (f'{e(title(pub, cur))} (you chose it)' if cur else 'the newest story, by itself') + '\n\n' + '\n\n'.join(f'<b>{i}.</b> {e(title(pub, s))}' for i, (_, s) in enumerate(L, 1)), rows=[[(f'⭐ {i}', f'm:{s}') for i, (_, s) in enumerate(L, 1)][k:k+5] for k in range(0, len(L), 5)] + ([[('🔄 The newest, by itself', 'm:auto')]] if cur else []))
+def main(pub, slug):
+    if slug == 'auto': pub.st.pop('main', None); pub.st['design'] = ''; pub.save('The main story is the newest one again'); return '🔄 The newest story stands at the top again. It takes about two minutes.'
+    if (pub.st['stories'].get(slug) or {}).get('state') != 'posted': return 'This story is not on the website.'
+    pub.st['main'] = {'slug': slug, 'at': pub.io.now().isoformat(timespec='minutes')}; pub.st['design'] = ''; pub.save(f'{slug}: the main story'); return '⭐ Done. It stands at the top of the website in about two minutes and stays there until you change it.'
+
+# ---- topics that he adds himself (1 Jan 2027). State: topics_own [names], topics_no [names he refused], topic_ask {name, day} ----
+COMMON = set('Jańa Jaqın Prezident Prezidenti Premer Keńes Keńesi Bas Milliy Gazeta Press Respublikası Respublika Ministrler Ministrligi Sırtqı Awqamı Social Oraylıq Xalıq Xalıqaralıq Kabineti Arqa Qubla Batıs Shıǵıs Birlesken Joqarı Ullı Maqtanıw Donald Shavkat Vladimir Ilon Time Times News Jazeera Reuters Qaraqalpaqstan Qaraqalpaq Ózbekstan Tashkent Nókis Rojdestvo Álem ÁLEM Instagram Telegram YouTube Internet Yanvar'.split())
+def told(pub, days=None):
+    from pages import load
+    X = load(pub.root)
+    if days: since = str(pub.io.now().date() - D.timedelta(days=days)); X = [x for x in X if x['date'][:10] > since]
+    return X
+def topic_list(pub):
+    from pages import about
+    own = pub.st.get('topics_own', []); X = told(pub) if own else []; from story import tag_slug
+    pub.io.menu('🏷 <b>Your own topics</b>\n' + ('\n'.join(f'• {e(t)}: {sum(about(t, x) for x in X)} stories' for t in own) or 'None yet.') + '\n\nTo add one, write to me: <b>topic Venesuela</b>\nWrite the name in Latin letters, as it stands in the stories. Every story with this name in its title or summary goes on the page of the topic, the new ones too.', **({'rows': [[(f'❌ {t}', f't:del:{tag_slug(t)}')] for t in own]} if own else {'keys': keys(pub)}))
+def topic_new(pub, name):
+    from pages import about; from story import TOPICS, tag_slug
+    own = pub.st.setdefault('topics_own', []); say = lambda x: pub.io.menu(x, keys=keys(pub))
+    if not re.fullmatch(r"[A-ZÁÉÍÓÚÝǴŃ][A-Za-zÁÉÍÓÚÝǴŃáéíóúýǵńıİ’' -]{2,28}", name) or not tag_slug(name): return say('⚠️ Please write the name in Latin letters with a capital at the beginning, for example: <b>topic Venesuela</b>')
+    if tag_slug(name) in {tag_slug(t) for t in TOPICS + own}: return say(f'The topic «{e(name)}» is there already.')
+    if len(own) >= 40: return say('⚠️ There are 40 topics of yours already. Please take one away first.')
+    n = sum(about(name, x) for x in told(pub))
+    if n < 2: return say(f'I found {n} stories with «{e(name)}» in the title or summary. A topic needs at least 2. Is the name written as in the stories?')
+    own.append(name); pub.st['design'] = ''; pub.save('A new topic'); say(f'✅ The topic «{e(name)}» is added with {n} stories. Its page is ready in about two minutes: https://alem24.uz/kr/tema/{tag_slug(name)}/')
+def topic(pub, what, key):
+    from story import tag_slug
+    own = pub.st.setdefault('topics_own', []); ask = pub.st.get('topic_ask') or {}
+    if what == 'del':
+        t = next((t for t in own if tag_slug(t) == key), None)
+        if not t: return 'This topic is gone already.'
+        own.remove(t); pub.st.setdefault('topics_no', []).append(t); pub.st['design'] = ''; pub.save('A topic is taken away'); return f'❌ The topic {t} is taken away. The stories stay.'
+    if what not in ('yes', 'no') or ask.get('done') or key != ask.get('day'): return 'This button is old.'
+    ask['done'] = what
+    if what == 'no': pub.st.setdefault('topics_no', []).append(ask['name']); pub.save('A topic is refused'); return f'OK. I will not ask about {ask["name"]} again.'
+    topic_new(pub, ask['name']); return '✅'
+def topic_idea(pub):
+    """Once a day at noon: a name that stands in the titles or summaries of five or more stories of the week and has no topic yet."""
+    now = pub.io.now(); day = now.strftime('%Y-%m-%d')
+    if not hasattr(pub.io, 'menu') or not 12 <= now.hour < 15 or (pub.st.get('topic_ask') or {}).get('day') == day: return
+    from pages import about; from story import TOPICS, DISTRICTS
+    X = told(pub, 7); have = ' '.join([*TOPICS, *DISTRICTS, *pub.st.get('topics_own', []), *(t for x in X for t in x['tags'])]); no = COMMON | set(pub.st.get('topics_no', [])) | {w for x in X for s in x['sources'] for w in re.findall(r'\w+', str(s['name']))}; W = {}
+    for x in X:
+        for p in [x['summary'], *x['body']]:
+            for w in re.findall(r'(?<=[a-záıǵńóúı,] )([A-ZÁÉÍÓÚÝǴŃ][a-záéíóúýǵńı]{3,})', p): W.setdefault(w, set()).add(x['slug'])
+    names = [w for w in W if w not in no and w not in have and not any(w != k and w.startswith(k) for k in [*W, *no] if len(k) > 3)]
+    best = max(((sum(about(w, x) for x in X), w) for w in names), default=(0, ''))
+    pub.st['topic_ask'] = {'day': day, 'name': best[1]} if best[0] >= 5 else {'day': day, 'name': '', 'done': 'none'}; pub.save('An idea for a topic')
+    if best[0] >= 5: pub.io.menu(f'🏷 <b>Add the topic «{e(best[1])}» to the website?</b>\n{best[0]} stories of the last 7 days are about it. It gets its own page under Temalar.', rows=[[('✅ Yes', f't:yes:{day}'), ('❌ No', f't:no:{day}')]])
+
 # ---- the same story once more ----
 def repost(pub):
     now = pub.io.now(); S = {s: r for s, r in pub.st['stories'].items() if r.get('state') == 'posted' and r.get('message') and now - D.datetime.fromisoformat(r['since']) > D.timedelta(days=1) and s not in pub.st.get('again', {})}
@@ -209,4 +267,5 @@ def brief(pub):
     if not 8 <= now.hour < 11 or pub.st.get('brief') == day: return
     since = (now.replace(hour=22, minute=0) - D.timedelta(days=1)).isoformat(); S = [(s, r) for s, r in pub.st['stories'].items() if r['since'] >= since]
     out = [s for s, r in S if r['state'] == 'posted']; bad = [s for s, r in S if r['state'] in ('uncertain', 'refused', 'page failed', 'photo failed')]; w = open_(pub); pub.st['brief'] = day; pub.save('The morning message')
-    pub.io.menu(f'☀️ <b>Good morning!</b>\n\nPublished since 22:00: {len(out)}\n' + ''.join(f'• {e(title(pub, s))}\n' for s in out[:12]) + (f'…and {len(out) - 12} more\n' if len(out) > 12 else '') + f'\nWaiting for you: {len(w)}' + (f'\n\n⚠️ Not posted: {len(bad)}\n' + '\n'.join(f'• {e(title(pub, s))}' for s in bad) if bad else '\nProblems: none'), keys=keys(pub))
+    m = pub.st.get('main') or {}; top = f'\n\n⭐ Main story of the website: {e(title(pub, m["slug"]))}, since {m["at"][8:10]}.{m["at"][5:7]}. Press «{MAIN}» to change it.' if m else ''
+    pub.io.menu(f'☀️ <b>Good morning!</b>\n\nPublished since 22:00: {len(out)}\n' + ''.join(f'• {e(title(pub, s))}\n' for s in out[:12]) + (f'…and {len(out) - 12} more\n' if len(out) > 12 else '') + f'\nWaiting for you: {len(w)}' + (f'\n\n⚠️ Not posted: {len(bad)}\n' + '\n'.join(f'• {e(title(pub, s))}' for s in bad) if bad else '\nProblems: none') + top, keys=keys(pub))

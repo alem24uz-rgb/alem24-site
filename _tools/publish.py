@@ -74,7 +74,7 @@ class Publisher:
         self.finish(); dawn.step(self); thisday.step(self)
         if not self.st.get('paused'): roundup.step(self)      # ROUNDUP
         if self.cfg.get('bot'): self.offer(); desk.hello(self); desk.unpin(self)
-        if self.cfg.get('bot') and hasattr(self.io, 'menu'): desk.brief(self)
+        if self.cfg.get('bot') and hasattr(self.io, 'menu'): desk.brief(self); desk.topic_idea(self)
         self.instagram()
         if self.cfg.get('bot'): self.listen()
         return self.alerts
@@ -183,6 +183,8 @@ class Publisher:
             if u.get('message'): self.mail(u['message'])
             g = re.fullmatch(r'r:([a-z0-9-]+)', c.get('data') or '')
             if g and self.io.is_owner(c): self.io.answer(c, desk.again(self, g[1])); yes = True
+            g = re.fullmatch(r'([mt]):([a-z0-9-]+)(?::([a-z0-9-]+))?', c.get('data') or '')      # the main story, and the topics
+            if g and self.io.is_owner(c): self.io.answer(c, desk.main(self, g[2]) if g[1] == 'm' else desk.topic(self, g[2], g[3])); yes = True
             if re.fullmatch(r'e:\d{4}-\d\d-\d\d', c.get('data') or '') and self.io.is_owner(c):      # the evening video: "Post now". evening.py waits for this
                 day = c['data'][2:]; t = self.io.now()
                 if day != t.strftime('%Y-%m-%d') or t.hour >= 21: say = 'This button is old. The evening video goes out by itself at 21:00.'
