@@ -2175,6 +2175,7 @@
   "20": "aqsh-dawil",
   "200": "kongo-paytiw",
   "201": "qitay-juwap",
+  "202": "qazaqstan-qurilis",
   "21": "sudan-efiopiya",
   "22": "vega-joldaslar",
   "23": "no story",
@@ -3165,6 +3166,12 @@
    "message": 78,
    "since": "2026-12-30T15:01:30+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "qazaqstan-qurilis": {
+   "proof": "2027-01-01T13:31:28+05:00",
+   "since": "2027-01-01T13:31:28+05:00",
+   "state": "page",
    "tries": 0
   },
   "qazaqstan-saylaw": {
