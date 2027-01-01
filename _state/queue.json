@@ -4184,6 +4184,11 @@
    "state": "posted",
    "tries": 0
   },
+  "rossiya-patenti": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "salyut-2027": {
    "day": "2027-01-01",
    "id": "18159411742538825",
