@@ -481,8 +481,9 @@
    "message": 238501
   },
   "mahalle-qawpi": {
-   "state": "sending",
-   "at": "2027-01-01 19:31"
+   "state": "done",
+   "at": "2027-01-01 19:31",
+   "message": 238513
   }
  },
  "last": 1798813869
