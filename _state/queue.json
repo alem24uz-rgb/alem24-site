@@ -2059,7 +2059,7 @@
   }
  },
  "key_day": "2027-01-01",
- "last_post": "2027-01-01T13:27+05:00",
+ "last_post": "2027-01-01T13:33+05:00",
  "line": {},
  "pulls": {
   "1": "before launch",
@@ -3174,7 +3174,7 @@
   "qazaqstan-qurilis": {
    "proof": "2027-01-01T13:31:28+05:00",
    "since": "2027-01-01T13:31:28+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "qazaqstan-saylaw": {
