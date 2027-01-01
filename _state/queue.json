@@ -3660,9 +3660,11 @@
    "tries": 0
   },
   "snapchat-kelisim": {
+   "cyr": true,
+   "message": 215,
    "proof": "2027-01-01T20:37:47+05:00",
    "since": "2027-01-01T20:37:47+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "sociallik-karta": {
