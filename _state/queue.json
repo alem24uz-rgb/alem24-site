@@ -2083,6 +2083,7 @@
   "19": "kosmos-nasosi",
   "190": "juldiz-jawini",
   "191": "ashiq-doretpeler",
+  "193": "kanada-baji",
   "2": "before launch",
   "20": "aqsh-dawil",
   "21": "sudan-efiopiya",
@@ -2692,6 +2693,12 @@
    "message": 125,
    "since": "2026-12-31T13:28:14+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "kanada-baji": {
+   "proof": "2027-01-01T11:29:11+05:00",
+   "since": "2027-01-01T11:29:11+05:00",
+   "state": "page",
    "tries": 0
   },
   "karlsen-blic": {
