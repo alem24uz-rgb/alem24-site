@@ -743,6 +743,10 @@
    "state": "posted",
    "tries": 0
   },
+  "gazna-ai": {
+   "state": "new",
+   "tries": 0
+  },
   "gemini-kod": {
    "day": "2026-12-30",
    "id": "1617632244756449_122103731187598358",
