@@ -3472,10 +3472,12 @@
    "tries": 0
   },
   "tesla-optimus-futbol": {
+   "cyr": true,
    "first": true,
+   "message": 199,
    "proof": "2027-01-01T15:13:49+05:00",
    "since": "2027-01-01T15:13:49+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "texnikum-ariza": {
