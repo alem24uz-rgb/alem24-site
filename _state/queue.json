@@ -4243,6 +4243,11 @@
    "state": "posted",
    "tries": 0
   },
+  "qazaqstan-qurilis": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "qazaqstan-saylaw": {
    "day": "2026-12-31",
    "id": "18366840565217312",
