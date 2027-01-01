@@ -511,8 +511,9 @@
    "message": 238632
   },
   "gazna-ai": {
-   "state": "sending",
-   "at": "2027-01-01 23:31"
+   "state": "done",
+   "at": "2027-01-01 23:31",
+   "message": 238656
   }
  },
  "last": 1798828266
