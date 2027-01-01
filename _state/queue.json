@@ -2044,6 +2044,7 @@
   "188": "grok-5",
   "189": "gurez-qurbanlar",
   "19": "kosmos-nasosi",
+  "190": "juldiz-jawini",
   "2": "before launch",
   "20": "aqsh-dawil",
   "21": "sudan-efiopiya",
@@ -2618,6 +2619,12 @@
    "message": 127,
    "since": "2026-12-31T14:07:04+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "juldiz-jawini": {
+   "proof": "2027-01-01T10:32:04+05:00",
+   "since": "2027-01-01T10:32:04+05:00",
+   "state": "page",
    "tries": 0
   },
   "kaliforniya-dawil": {
