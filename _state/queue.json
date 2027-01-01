@@ -4309,6 +4309,11 @@
    "state": "posted",
    "tries": 0
   },
+  "kaliforniya-tasqin": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "kanada-baji": {
    "day": "2027-01-01",
    "id": "18405093355164119",
