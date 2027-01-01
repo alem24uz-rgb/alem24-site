@@ -29,7 +29,7 @@
  },
  "bot": true,
  "writers": ["visitaral-uz", "alem24uz-rgb"],
- "listen_seconds": 40,
+ "listen_seconds": 290,
  "auto_sections": [
   "Orta Aziya",
   "Ózbekstan",
