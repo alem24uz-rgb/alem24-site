@@ -2360,8 +2360,10 @@
    "tries": 0
   },
   "benzin-akcizi": {
+   "cyr": true,
+   "message": 189,
    "since": "2027-01-01T12:23:13+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "benzin-importi": {
