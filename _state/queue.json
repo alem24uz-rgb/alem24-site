@@ -3285,7 +3285,7 @@
   "salyut-rekord": {
    "proof": "2027-01-01T13:31:58+05:00",
    "since": "2027-01-01T13:31:58+05:00",
-   "state": "page",
+   "state": "queued",
    "tries": 0
   },
   "san-2027": {
