@@ -3569,7 +3569,8 @@
   },
   "benzin-akcizi": {
    "day": "2027-01-01",
-   "state": "sending",
+   "id": "17998283748079230",
+   "state": "posted",
    "tries": 0
   },
   "beruniy-suw": {
