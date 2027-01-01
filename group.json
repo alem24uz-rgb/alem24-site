@@ -474,7 +474,11 @@
    "state": "done",
    "at": "2027-01-01 18:31",
    "message": 238481
+  },
+  "shomanay-shtab": {
+   "state": "sending",
+   "at": "2027-01-01 19:01"
   }
  },
- "last": 1798810270
+ "last": 1798812067
 }
