@@ -461,8 +461,9 @@
    "message": 238360
   },
   "britaniya-temeki": {
-   "state": "sending",
-   "at": "2027-01-01 16:31"
+   "state": "done",
+   "at": "2027-01-01 16:31",
+   "message": 238395
   }
  },
  "last": 1798803071
