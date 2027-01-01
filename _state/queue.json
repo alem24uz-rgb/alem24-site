@@ -2915,9 +2915,11 @@
    "tries": 0
   },
   "salyut-2027": {
+   "cyr": true,
+   "message": 172,
    "proof": "2027-01-01T06:34:12+05:00",
    "since": "2027-01-01T06:34:12+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "san-2027": {
