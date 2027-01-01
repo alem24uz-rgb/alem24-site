@@ -93,6 +93,21 @@ def opening(m):
     t, title, words = str(m.get('telegram_text') or ''), str(m.get('title') or ''), lambda x: set(re.findall(r'\w+', x.lower()))
     same = lambda x: (lambda f: words(title) <= f and len(f) <= len(words(title)) + 3)(words(re.split(r'(?<=[.!?])\s', x)[0]))
     return str(m['summary']) if title and m.get('summary') and same(t) and not same(str(m['summary'])) else t
+# The flag in front of the headline of a world story in Telegram (Alimbek, 1 Jan 2027): the one or two countries that the title names, in that order. More than two, or a disputed place: no flag, the section's sign stays. Local news has no flag.
+FLAGS = {k: v for v, ks in {'US': 'AQSh|Tramp|Kaliforniya|Vashington', 'RU': 'Rossiya|Putin|Moskva|Kursk', 'UA': 'Ukraina|Kiev|Zelenskiy', 'CN': 'Qıtay|Pekin', 'KZ': 'Qazaqstan|Astana|Almatı', 'KG': 'Qırǵızstan|Bishkek',
+         'TJ': 'Tájikstan|Dushanbe', 'TM': 'Túrkmenstan|Ashxabad', 'UZ': 'Ózbekstan', 'AF': 'Awǵanstan|Afganistan', 'TR': 'Túrkiya|Ankara|Stambul', 'IR': 'Iran|Tegeran', 'IL': 'Izrail', 'LB': 'Livan|Beyrut', 'SY': 'Siriya', 'IQ': 'Irak',
+         'YE': 'Yemen', 'SA': 'Saudiya Arabiyası', 'AE': 'BAÁ', 'QA': 'Qatar', 'EG': 'Mısır', 'IN': 'Hindstan|hindstan', 'PK': 'Pakistan', 'BD': 'Bangladesh', 'JP': 'Yaponiya|Tokio', 'KR': 'Qubla Koreya|Seul', 'KP': 'Arqa Koreya|Kim Chen In',
+         'MN': 'Mongoliya', 'VN': 'Vyetnam', 'TH': 'Tailand', 'ID': 'Indoneziya', 'MY': 'Malayziya', 'PH': 'Filippin', 'AU': 'Avstraliya', 'NZ': 'Jańa Zelandiya', 'KI': 'Kiribati', 'GB': 'Ullı Britaniya|Britaniya', 'FR': 'Franciya|Parij', 'DE': 'Germaniya|Berlin',
+         'IT': 'Italiya', 'ES': 'Ispaniya', 'PT': 'Portugaliya', 'PL': 'Polsha', 'GR': 'Greciya', 'RS': 'Serbiya', 'SK': 'Slovakiya', 'HU': 'Vengriya', 'RO': 'Ruminiya', 'BG': 'Bolgariya', 'FI': 'Finlyandiya', 'SE': 'Shveciya', 'NO': 'Norvegiya', 'DK': 'Daniya',
+         'NL': 'Niderland', 'BE': 'Belgiya', 'CH': 'Shveycariya', 'AT': 'Avstriya', 'BY': 'Belarus', 'MD': 'Moldova', 'GE': 'Gruziya', 'AZ': 'Ázerbayjan', 'AM': 'Armeniya', 'EU': 'Evropa Awqamı', 'CA': 'Kanada', 'MX': 'Meksika', 'BR': 'Braziliya', 'AR': 'Argentina',
+         'VE': 'Venesuela', 'CO': 'Kolumbiya', 'CU': 'Kuba|Gavana', 'SD': 'Sudan', 'ET': 'Efiopiya', 'SO': 'Somali', 'KE': 'Keniya', 'NG': 'Nigeriya', 'ZA': 'Qubla Afrika', 'MA': 'Marokko', 'DZ': 'Aljir', 'LY': 'Liviya'}.items() for k in ks.split('|')}
+NOFLAG = re.compile(r'(?<!\w)(?:Tayvan|Taypey|Kashmir|Gaza|Falastin|Qırım|Kosovo|Donbass|Doneck|Lugansk|Qaraqalpaqstan|Qubla Sudan)')
+FLAGGED = re.compile(r'(?<!\w)(' + '|'.join(sorted(FLAGS, key=len, reverse=True)) + r')(?:l[ıi])?(?:[ndt][ıi](?:ń)?|[ǵqgk][ae]|[dtn][ae]n?|[dt][ae]ǵı|[dt]egi|l[ıi][qk])?(?!\w)')
+def flags(m):
+    t = str(m.get('title') or '')
+    if m.get('section') in ASKS or NOFLAG.search(t): return ''
+    cs = list(dict.fromkeys(FLAGS[x] for x in FLAGGED.findall(t)))
+    return '' if len(cs) > 2 or cs == ['UZ'] else ''.join(chr(127397 + ord(c)) for x in cs for c in x)
 def telegram(slug, m, plain=False):
     _, emoji, tag = SECTIONS.get(m.get('section'), ('', '', ''))
     e = (lambda x: x) if plain else (lambda x: html.escape(str(x), quote=False))
@@ -106,7 +121,7 @@ def telegram(slug, m, plain=False):
     derek = f'Derek: {e(", ".join(names[:2]))}'
     if plain: return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n{photo}{derek}\nTolıq oqıw: https://alem24.uz/{slug}/\n\n@alem24_uz'      # Instagram, Facebook and Threads build on this one
     ask = f'💬 {e(str(m["question"]).strip())}\n\n' if m.get('question') else ''      # right above the comments
-    return f'{emoji} #{tag}\n\n{title}\n\n{e(opening(m))}\n\n👉 <b>Tolıq oqıw: <a href="https://alem24.uz/{slug}/">alem24.uz</a></b>\n\n{derek}\n\n{ask}Jazılıń: @alem24_uz'      # "subscribe" (his yes, 31 Dec 2026); the link stands right under the news, bold (Alimbek, 30 Dec 2026); no photo line: it stands under the picture on the website (Alimbek, 1 Jan 2027)
+    return f'{flags(m) or emoji} {title}\n\n{e(opening(m))}\n\n👉 <b>Tolıq oqıw: <a href="https://alem24.uz/{slug}/">alem24.uz</a></b>\n\n{derek}\n#{tag}\n\n{ask}Jazılıń: @alem24_uz'      # "subscribe" (his yes, 31 Dec 2026); the link stands right under the news, bold (Alimbek, 30 Dec 2026); no photo line: it stands under the picture on the website (Alimbek, 1 Jan 2027); the headline comes first, because notifications show the first line, and the hashtags stand under the source (Alimbek, 1 Jan 2027)
 
 def post(slug, m):
     """The post as the channel gets it: Cyrillic letters, with a link to the Cyrillic page (Alimbek, 29 Dec 2026)."""
