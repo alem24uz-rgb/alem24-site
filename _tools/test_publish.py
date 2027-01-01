@@ -5,7 +5,7 @@ from PIL import Image
 import pages, roundup
 from publish import Publisher, Refused, TZ
 import social, cyr
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FULL = json.load(open(ROOT + '/_tools/config.json')); CFG = {k: v for k, v in FULL.items() if k not in ('seed', 'bot', 'auto_sections', 'auto_daily', 'change_old_posts', 'roundup', 'rank')}; CFG.update(open_hour=8, close_hour=22, first_gap=90, gap=60); OLD = dict(CFG, seed={k: v for k, v in FULL['seed'].items() if k != 'update_first'}); S = os.environ['STORIES']
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FULL = json.load(open(ROOT + '/_tools/config.json')); CFG = {k: v for k, v in FULL.items() if k not in ('seed', 'bot', 'auto_sections', 'auto_daily', 'change_old_posts', 'roundup', 'rank', 'dawn')}; CFG.update(open_hour=8, close_hour=22, first_gap=90, gap=60); OLD = dict(CFG, seed={k: v for k, v in FULL['seed'].items() if k != 'update_first'}); S = os.environ['STORIES']
 def jpg(w=1200, h=800): b = io.BytesIO(); Image.new('RGB', (w, h), '#456').save(b, 'JPEG'); return b.getvalue()
 class Fake:
     def __init__(s): s.t = D.datetime(2026, 12, 28, 10, 0, tzinfo=TZ); s.pulls = []; s.sent = []; s.pushes = []; s.photo = jpg(); s.page = True; s.tg = 'ok'; s.files = {}; s.push_fails = False
@@ -162,11 +162,45 @@ class Buttons(T):
     def go(s, minutes=15, **c): s.f.t += D.timedelta(minutes=minutes); s.p = Publisher(s.d, {**CFG, 'bot': True, 'listen_seconds': 0, 'open_hour': 0, 'close_hour': 24, **c}, s.f); a = s.p.run(); s.st = s.p.st; return a
     def run_(s, minutes=0): return s.go(minutes)
     test_night = test_times = None      # these are about the old hours, 8 to 22
+    def desk(s):
+        f = s.f; f.notes = []; f.pins = []; f.menu = lambda text, rows=None, keys=None: f.notes.append((text, rows, keys)); f.pin = lambda m: f.pins.append(m) or True; f.unpin = lambda m: f.pins.remove(m)
+        f.text_ = []; f.send_text = lambda t, silent=False: f.text_.append((t, silent)) or 900; f.download = lambda u: (''.join(f'<i data-post="alem24_uz/{i}"></i><span class="tgme_widget_message_views">{i * 10}</span>' for i in range(1, 9)) if 't.me' in u else '').encode() or s.f.photo
+    def q(s): return json.load(open(s.d + '/_state/queue.json'))
+    def test_k_waiting_and_line(s):
+        s.desk(); h = s.draft(5, 'kongo-ebola'); g = s.draft(6, 'qitay-joldas'); s.go(); s.assertEqual([b[1][:2] for r in s.f.shown[0][2] for b in r], ['y:', 'n:', 'l:', 'b:']); s.assertIn('Waiting', s.f.notes[0][0])
+        s.write(who=1, text='📋 Waiting'); s.go(1); t, rows, _ = s.f.notes[-1]; s.assertIn('Waiting for you: 2', t); s.assertEqual(len(rows), 2); s.assertEqual(s.f.letters, [])
+        s.write(who=2, text='📋 Waiting'); n = len(s.f.notes); s.go(1); s.assertEqual(len(s.f.notes), n); s.assertEqual(len(s.f.letters), 1)      # only he
+        s.tap(f'y:5:{h}', who=2); s.go(1); s.assertEqual(s.f.sent, []); s.tap(f'y:5:{h}'); s.tap(f'n:6:{g}'); s.go(1); s.assertEqual(len(s.f.sent), 1); s.assertEqual(s.q()['line'], {}); s.assertTrue(any('got it' in x for x in s.f.said))
+        s.write(who=1, text='📋 Waiting'); s.go(1); s.assertIn('Nothing is waiting', s.f.notes[-1][0]); s.assertNotIn('Kongo', open(s.d + '/_state/queue.json').read())
+    def test_k_the_press_is_saved_before_the_work(s):
+        s.desk(); h = s.draft(5, 'kongo-ebola'); s.go(); s.tap(f'y:5:{h}'); a = Publisher.accept
+        def die(*x): raise SystemExit()
+        Publisher.accept = die
+        try: s.assertRaises(SystemExit, s.go)
+        finally: Publisher.accept = a
+        s.assertIn('5', s.q()['line']); s.f.ups = []; s.go(); s.assertEqual(len(s.f.sent), 1)
+    def test_k_later(s):
+        s.desk(); h = s.draft(5, 'kongo-ebola'); s.go(); s.tap(f'l:5:{h}'); s.go(1); s.assertEqual(s.f.notes[-1][1][0][0][1], f't:5:{h}:08:00'); s.assertLessEqual(len(f't:12345:{h}:08:00'), 64)
+        s.f.t = s.f.t.replace(hour=23); s.tap(f't:5:{h}:08:00'); s.go(1); s.assertIn('tomorrow at 08:00', s.f.said[-1]); s.go(8 * 60); s.assertEqual(s.f.sent, []); s.go(70); s.assertEqual(len(s.f.sent), 1); s.go(3000); s.assertEqual(len(s.f.sent), 1)
+    def test_k_breaking(s):
+        s.desk(); h = s.draft(5, 'kongo-ebola'); g = s.draft(6, 'qitay-joldas'); s.go(); s.tap(f'y:6:{g}'); s.tap(f'b:5:{h}'); s.go(1, first_gap=0, gap=0); s.assertEqual(s.f.sent[0][0], 'kongo-ebola-card-kr.jpg'); s.assertIn('ШУҒЫЛ', s.f.sent[0][1]); s.assertNotIn('ШУҒЫЛ', s.f.sent[1][1]); s.assertEqual(s.f.pins, [1])
+        s.go(600); s.assertEqual(s.f.pins, [1]); s.go(900); s.assertEqual(s.f.pins, [])
+    def test_k_pause(s):
+        s.desk(); s.go(); s.write(who=1, text='⏸ Pause'); s.go(1); s.assertTrue(s.q()['paused']); s.draft(5, 'kongo-ebola', edit=s.mark); h = s.draft(6, 'qitay-joldas'); s.go(**s.AUTO); s.assertEqual((len(s.f.sent), len(s.f.shown)), (0, 2))
+        s.tap(f'y:6:{h}'); s.go(1, **s.AUTO); s.assertEqual(len(s.f.sent), 1)      # his own yes still counts
+        s.write(who=1, text='▶️ Resume'); s.go(1, **s.AUTO); s.assertNotIn('paused', s.q()); s.go(**s.AUTO); s.assertEqual(len(s.f.sent), 1)      # the story of the pause waits for him
+    def test_k_stats_repost_brief(s):
+        s.desk(); h = s.draft(5, 'kongo-ebola'); s.go(); s.tap(f'y:5:{h}'); s.go(1); s.write(who=1, text='📊 Stats'); s.go(1); s.assertIn('10 👁', s.f.notes[-1][0]); s.write(who=1, text='🔁 Repost'); s.go(1); s.assertIn('no older story', s.f.notes[-1][0])
+        s.f.t = s.f.t.replace(hour=7, minute=0) + D.timedelta(days=2); s.write(who=1, text='🔁 Repost'); s.go(1); s.assertEqual(s.f.notes[-1][1][0][0][1], 'r:kongo-ebola'); s.tap('r:kongo-ebola', who=2); s.go(1); s.assertEqual(len(s.f.sent), 1)
+        s.tap('r:kongo-ebola'); s.tap('r:kongo-ebola'); s.go(1); s.go(1); s.assertEqual(len(s.f.sent), 2); s.f.t = s.f.t.replace(hour=8, minute=5); s.go(1); s.go(1); s.assertEqual(sum('Good morning' in x[0] for x in s.f.notes), 2)      # once on each of the two days
+    def test_k_dawn(s):
+        s.desk(); s.f.t = s.f.t.replace(hour=4, minute=40); s.go(1, dawn=True); s.assertEqual(s.f.text_, []); s.go(20, dawn=True); s.go(5, dawn=True); s.go(200, dawn=True); s.assertEqual(len(s.f.text_), 1); s.assertTrue(s.f.text_[0][1]); s.assertIn('Бамдат', s.f.text_[0][0])
+        s.f.t += D.timedelta(days=1); s.f.t = s.f.t.replace(hour=5, minute=1); s.f.send_text = lambda *a, **k: (_ for _ in ()).throw(SystemExit()); s.assertRaises(SystemExit, s.go, dawn=True); s.f.send_text = lambda *a, **k: s.f.text_.append(1); s.go(1, dawn=True); s.go(1, dawn=True); s.assertEqual(len(s.f.text_), 1)      # never twice
     def test_b_send_fails(s):
         s.draft(5, 'kongo-ebola'); s.f.preview = lambda *a: (_ for _ in ()).throw(RuntimeError()); s.assertEqual([len(s.go()) for _ in range(5)], [0, 0, 1, 0, 0]); s.assertEqual(s.f.sent, [])
     def test_b_approve(s):
         h = s.draft(5, 'serbiya-saylaw'); s.go(); s.assertEqual(len(s.f.shown), 1); s.assertEqual(s.f.sent, []); s.assertFalse(os.path.exists(s.d + '/serbiya-saylaw')); s.go(); s.assertEqual(len(s.f.shown), 1)
-        s.assertEqual(s.f.shown[0][2][0][1], f'y:5:{h}'); s.assertLessEqual(len(s.f.shown[0][2][0][1]), 64)
+        s.assertEqual(s.f.shown[0][2][0][0][1], f'y:5:{h}'); s.assertLessEqual(len(s.f.shown[0][2][0][0][1]), 64)
         s.tap(f'y:5:{h}'); s.assertEqual(s.go(), []); s.assertEqual(len(s.f.sent), 1); s.assertEqual(s.f.sent[0][1], s.f.shown[0][0]); s.assertTrue(os.path.exists(s.d + '/serbiya-saylaw/index.html'))
         s.tap(f'y:5:{h}'); s.tap(f'n:5:{h}'); s.go(200); s.assertEqual(len(s.f.sent), 1); s.assertIn('already', s.f.said[-1])
     AUTO = dict(first_gap=0, gap=0, auto_sections=['Dúnya', 'Ekonomika', 'Sport', 'Ilim hám texnologiya'], auto_daily=2)

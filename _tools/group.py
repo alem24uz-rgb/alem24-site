@@ -51,7 +51,9 @@ def post():
     import film; from show import bot, owner
     cfg = json.load(open(HERE + '/config.json')); v, sha = read(); t = now(); no = allowed(cfg, v, t)
     if no: print('Nothing is posted:', no); return
-    q = json.load(open(ROOT + '/_state/queue.json'))['stories']; s = pick([film.load(f[:-3]) for f in os.listdir(ROOT + '/_stories') if f.endswith('.md')], q, v['sent'], t, v.get('last', 0))
+    q = json.load(open(ROOT + '/_state/queue.json'))
+    if q.get('paused'): print('Paused by the editor'); return
+    q = q['stories']; s = pick([film.load(f[:-3]) for f in os.listdir(ROOT + '/_stories') if f.endswith('.md')], q, v['sent'], t, v.get('last', 0))
     if not s: print('No new story'); return
     v['sent'][s] = {'state': 'sending', 'at': t.strftime('%Y-%m-%d %H:%M')}; v['last'] = int(time.time()); save(v, sha, f'{s}: sending')      # saved BEFORE it is sent
     try: i = asyncio.run(send(q[s]['message'])); bad = None

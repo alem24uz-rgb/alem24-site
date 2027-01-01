@@ -1,6 +1,7 @@
 """Runs the publisher inside GitHub Actions."""
 import datetime as D, json, os, subprocess, sys, time, urllib.error, urllib.request, uuid
-import html, urllib.parse
+import html, re, threading, urllib.parse
+import desk
 from publish import NotStarted, Publisher, Refused, TZ
 from social import Meta, check      # INSTAGRAM
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); cfg = json.load(open(ROOT + '/_tools/config.json'))
@@ -35,8 +36,32 @@ class Live(Meta):
         return {'number': d['number'], 'head_sha': d['head']['sha'], 'files': self.api(f'pulls/{n}/files?per_page=100')} if ok else None
     def open_pulls(self): return [x for x in (self.pull(p['number']) for p in sorted(self.api('pulls?state=open&per_page=50'), key=lambda p: p['number']) if str(p['number']) not in PUB.st['pulls']) if x]
     def files_at(self, n, sha): p = self.pull(n); return p['files'] if p and p['head_sha'] == sha else None
+    one_at_a_time = threading.Lock()
+    def ear(self):
+        """While the program is busy with a page, his press gets its answer within seconds (1 Jan 2027). Nothing is decided here: the press stays at Telegram until the program has written it down."""
+        seen = set()
+        while True:
+            time.sleep(3)
+            if not self.one_at_a_time.acquire(blocking=False): continue      # the program itself is listening now
+            try: ups = bot('getUpdates', timeout=0, allowed_updates='["message","callback_query"]', **({'offset': PUB.offset} if PUB.offset else {}))
+            except Exception: ups = []
+            finally: self.one_at_a_time.release()
+            for u in ups:
+                c = u.get('callback_query') or {}
+                if u['update_id'] in seen or not re.fullmatch(desk.PRESS + r'|r:[a-z0-9-]+', c.get('data') or ''): continue
+                seen.add(u['update_id'])
+                try:
+                    if self.is_owner(c): bot('answerCallbackQuery', callback_query_id=c['id'], text='✅ Got it. Your press is in line.')
+                except Exception: pass
+    def menu(self, text, rows=None, keys=None):
+        """A private message with buttons: under it (rows) or at the bottom of the chat (keys)."""
+        k = {'inline_keyboard': [[{'text': a, 'callback_data': b} for a, b in r] for r in rows]} if rows else {'keyboard': [[{'text': a} for a in r] for r in keys], 'resize_keyboard': True, 'is_persistent': True} if keys else None
+        return self.tell(text, parse_mode='HTML', link_preview_options='{"is_disabled":true}', **({'reply_markup': json.dumps(k)} if k else {}))
+    def pin(self, message): return self.try_('pinChatMessage', chat_id=cfg['channel'], message_id=message)
+    def unpin(self, message): return self.try_('unpinChatMessage', chat_id=cfg['channel'], message_id=message)
     def updates(self, offset, wait, confirm=False):
-        try: return bot('getUpdates', timeout=wait, allowed_updates='["message","callback_query"]', **({'offset': offset} if offset else {}))
+        try:
+            with self.one_at_a_time: return bot('getUpdates', timeout=wait, allowed_updates='["message","callback_query"]', **({'offset': offset} if offset else {}))
         except RuntimeError as x: print('The buttons could not be read now:', x); time.sleep(min(wait, 5)); return []
     def tell(self, text, **a):
         try: return bot('sendMessage', chat_id=self.owner(), text=text, **a)
@@ -55,10 +80,12 @@ class Live(Meta):
         return self.try_('copyMessage', **c) and self.try_('sendMessage', chat_id=me, text=f'{head}\n\n{mark}')
     def about(self, long, short): return self.try_('setMyDescription', description=long[:512]) and self.try_('setMyShortDescription', short_description=short[:120])
     def answer(self, c, say):
-        for f in (lambda: bot('answerCallbackQuery', callback_query_id=c['id']), lambda: bot('editMessageReplyMarkup', chat_id=c['message']['chat']['id'], message_id=c['message']['message_id'])):
+        what, n = (c['data'].split(':') + [''])[:2]; old = (c['message'].get('reply_markup') or {}).get('inline_keyboard', [])      # in the list only the row of this draft goes away
+        rest = [[b for b in row if b.get('callback_data') != c['data']] for row in old] if what == 'r' else [row for row in old if not any(f':{n}:' in b.get('callback_data', '') for b in row)]
+        for f in (lambda: bot('answerCallbackQuery', callback_query_id=c['id']), lambda: what == 'l' or bot('editMessageReplyMarkup', chat_id=c['message']['chat']['id'], message_id=c['message']['message_id'], reply_markup=json.dumps({'inline_keyboard': [r for r in rest if r]}))):
             try: f()
             except RuntimeError: pass        # too old to answer; the message below tells him anyway
-        self.tell(say)
+        if say: self.tell(say)
     def preview(self, img, post, parts, buttons):
         try: self.send(img, post, chat=self.owner())
         except Refused as x:
@@ -67,13 +94,18 @@ class Live(Meta):
         texts = ['']
         for p in parts: texts = texts[:-1] + [(texts[-1] + '\n\n' + p).strip()] if len(texts[-1]) + len(p) < 3900 else texts + [p]
         for i, x in enumerate(texts):
-            last = {'reply_markup': json.dumps({'inline_keyboard': [[{'text': a, 'callback_data': b} for a, b in buttons]]})} if i == len(texts) - 1 else {}
+            last = {'reply_markup': json.dumps({'inline_keyboard': [[{'text': a, 'callback_data': b} for a, b in row] for row in buttons]})} if i == len(texts) - 1 else {}
             bot('sendMessage', chat_id=self.owner(), text=x, parse_mode='HTML', link_preview_options='{"is_disabled":true}', **last)
     def git(self, *a): subprocess.run(['git', *a], cwd=ROOT, check=True, capture_output=True)
     def push(self, msg):
         self.git('add', '-A'); 
         if subprocess.run(['git', 'diff', '--cached', '--quiet'], cwd=ROOT).returncode == 0: return
-        self.git('commit', '-m', msg); self.git('push')
+        self.git('commit', '-m', msg)
+        for i in range(4):
+            try: self.git('push'); break
+            except subprocess.CalledProcessError:      # somebody else saved a file in the same minute: take it and try again
+                if i == 3: raise
+                time.sleep(2); self.git('pull', '--rebase')
         if msg.startswith('Publish '):  # a push made by an Action does not start a Pages build by itself
             get(f'https://api.github.com/repos/{os.environ["GITHUB_REPOSITORY"]}/pages/builds', {'Authorization': 'Bearer ' + os.environ['GITHUB_TOKEN'], 'Accept': 'application/vnd.github+json'}, b'')
     def page_text(self, path): return get(f'https://alem24.uz{path}?v={uuid.uuid4().hex[:8]}').decode('utf-8')      # the page as readers get it now
@@ -103,8 +135,8 @@ class Live(Meta):
             raise RuntimeError('server error') from None      # never show the address: it holds the token
         except Exception: raise RuntimeError('connection') from None
         return r['result']['message_id']
-    def send_text(self, text):      # ROUNDUP
-        try: return bot('sendMessage', chat_id=cfg['channel'], text=text, parse_mode='HTML', link_preview_options='{"is_disabled":true}')['message_id']
+    def send_text(self, text, silent=False):      # ROUNDUP
+        try: return bot('sendMessage', chat_id=cfg['channel'], text=text, parse_mode='HTML', disable_notification='true' if silent else 'false', link_preview_options='{"is_disabled":true}')['message_id']
         except RuntimeError as x:
             if str(x)[-3:].isdigit() and str(x)[-3] == '4': raise Refused(f'error {str(x)[-3:]}') from None
             raise
@@ -119,11 +151,14 @@ class Rehearsal(Live):
     def page_ok(self, slug, title): return os.path.exists(f'{PUB.root}/{slug}/index.html')
     def send(self, img, text, chat=None): self.sent += 1; print('  would post:', os.path.basename(img), os.path.getsize(img), 'bytes,', len(text), 'letters'); return 0
     def updates(self, *a, **k): return []
-    def send_text(self, text): print('  would post the roundup'); return 0      # ROUNDUP
+    def send_text(self, text, silent=False): print('  would post the roundup'); return 0      # ROUNDUP
     def change(self, *a): print('  would change post', a[0])
     def about(self, *a): return False
     def key(self): return None
     def th_renew(self): return None
+    def menu(self, text, rows=None, keys=None): print('  would write to the approver:', len(text), 'letters')
+    def pin(self, m): return True
+    def unpin(self, m): return True
     def preview(self, img, post, parts, buttons): print('  would show the approver:', os.path.getsize(img), 'bytes,', len(post), 'letters,', len(parts), 'parts,', len(buttons), 'buttons')
 if cfg['live'] is not True:
     if os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch' or cfg.get('rehearsal') is not True: print('Switched off. Nothing to do.'); sys.exit(0)
@@ -134,6 +169,6 @@ if cfg['live'] is not True:
     me = bot('getMe'); m = bot('getChatMember', chat_id=cfg['channel'], user_id=me['id']); print('bot', me['username'], m['status'], 'may post:', m.get('can_post_messages'))
     ok = io.tell('Test. If you can read this, the bot can send you stories. Nothing is published yet.'); print('private message to the approver:', 'sent' if ok else 'NOT SENT, he must press Start in the bot')
     sys.exit(1 if alerts or io.sent < 1 or not m.get('can_post_messages') else 0)
-PUB = Publisher(ROOT, cfg, Live()); alerts = PUB.run()
+PUB = Publisher(ROOT, cfg, Live()); threading.Thread(target=PUB.io.ear, daemon=True).start(); alerts = PUB.run()
 for a in alerts: PUB.io.tell('⚠️ ' + a)
 sys.exit(1 if alerts else 0)

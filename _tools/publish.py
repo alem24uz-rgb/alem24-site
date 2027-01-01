@@ -14,6 +14,7 @@ import cyr
 import pages
 import pictures
 import roundup      # ROUNDUP
+import desk, dawn
 import social       # INSTAGRAM
 TZ = D.timezone(D.timedelta(hours=5))
 
@@ -23,7 +24,7 @@ class NotStarted(Exception): "The approver has not pressed Start in the bot yet.
 
 class Publisher:
     def __init__(self, root, cfg, io):
-        self.root, self.cfg, self.io = root, cfg, io; self.path = root + '/_state/queue.json'; self.alerts = []; self.offset = None
+        self.root, self.cfg, self.io = root, cfg, io; self.path = root + '/_state/queue.json'; self.alerts = []; self.offset = None; self.mine = None
         self.st = json.load(open(self.path)) if os.path.exists(self.path) else {'pulls': {}, 'stories': {}, 'last_post': None}
     def save(self, msg):
         os.makedirs(self.root + '/_state', exist_ok=True)
@@ -48,8 +49,14 @@ class Publisher:
         v = hashlib.sha256(open(pages.__file__, 'rb').read() + open(cyr.__file__, 'rb').read() + open(roundup.__file__, 'rb').read() + b''.join(open(m.__file__, 'rb').read() for m in (pages.weather, pages.money, pages.prayer, pages.days, pages.phones, pages.jobs, pages.advert, pages.tipform, pages.rank)) + open(pages.rank.HTML, 'rb').read() + open(pages.rank.LIST, 'rb').read()).hexdigest()[:12]
         if self.st['stories'] and self.st.get('design') != v: pages.build(self.root, self.io.now().strftime('%Y-%m-%d')); pages.refresh(self.root); self.st['design'] = v; self.save('Publish all pages again')
 
+    def hear(self):
+        """His presses come before everything else, also in the middle of other work."""
+        if self.cfg.get('bot') and hasattr(self.io, 'menu'): self.taps()
+        return desk.work(self)
     def run(self):
-        self.seed(); self.refresh()
+        self.seed()
+        if self.hear(): self.finish()
+        self.refresh()
         for name, m, say in (('weather', pages.weather, 'Weather'), ('money', pages.money, 'Currency'), ('prayer', pages.prayer, 'Prayer times'), ('days', pages.days, 'Days off'), ('jobs', pages.jobs, 'Vacancies'), ('rank', pages.rank, 'Telegram ranking')):      # the weather page and the currency page (Alimbek, 30 Dec 2026)
             if not self.cfg.get(name) or not self.st['stories']: continue
             first = not os.path.exists(self.root + m.PATH + 'index.html')
@@ -63,19 +70,23 @@ class Publisher:
             n = str(pr['number'])
             if n in self.st['pulls']: continue
             self.take(n, pr)
-        if self.cfg.get('bot'): self.introduce(); self.taps()
-        self.finish()
-        roundup.step(self)      # ROUNDUP
+        if self.cfg.get('bot'): self.introduce(); self.taps(); desk.work(self)
+        self.finish(); dawn.step(self)
+        if not self.st.get('paused'): roundup.step(self)      # ROUNDUP
+        if self.cfg.get('bot'): self.offer(); desk.hello(self); desk.unpin(self)
+        if self.cfg.get('bot') and hasattr(self.io, 'menu'): desk.brief(self)
         self.instagram()
-        if self.cfg.get('bot'): self.offer(); self.listen()
+        if self.cfg.get('bot'): self.listen()
         return self.alerts
     def instagram(self):
         """A problem here never stops the website or Telegram."""
+        if self.st.get('paused'): return
         try: social.daily(self); social.step(self)
         except Exception as x: print('Instagram:', type(x).__name__, x)
     def finish(self): 
         self.missing_pictures(); self.check_pages(); self.proof(); self.old_posts()
-        while self.post_next() and not self.cfg['gap']: pass      # gap 0: everything that is approved goes out now, one after another
+        while self.post_next() and not self.cfg['gap']: self.hear()      # gap 0: everything that is approved goes out now, one after another
+        desk.post_again(self)
 
     # ---- Approve and Reject buttons in the bot ----
     def offer(self):
@@ -93,7 +104,7 @@ class Publisher:
                 continue
             live = f'{self.root}/_stories/{slug}.md'      # 30 Dec 2026: a "correction" came with the old text in it, and he approved it. Such a draft is stopped before he sees it.
             if slug in self.st['stories'] and os.path.exists(live) and self.core(text) == self.core(open(live, encoding='utf-8').read()): asked[n] = {'sha': sha}; self.alert(f'draft {n} is a correction of {slug}, but nothing in it is different from the website. I did not send it to you. Tell Claude that the correction is missing.'); self.save(f'Draft {n} changes nothing'); continue
-            if self.may_go_alone(slug, m):
+            if not self.st.get('paused') and self.may_go_alone(slug, m):
                 before = len(self.alerts); self.accept(n, pr['files'], sha)
                 if len(self.alerts) == before:
                     went = True; self.st.setdefault('alone', {})[n] = self.io.now().strftime('%Y-%m-%d'); self.save(f'Draft {n} went out without asking')
@@ -103,7 +114,7 @@ class Publisher:
                 img = d + '/p.jpg'
                 try: pictures.save_photo(data, img) if data else pictures.save_card(self.root, *kr_card(m), img)
                 except Exception as x: self.alert(f'draft {n}: the photo cannot be used ({type(x).__name__})'); asked[n] = {'sha': sha}; self.save(f'Draft {n} has a problem'); continue
-                try: self.io.preview(img, post(slug, m), self.full(n, slug, m), [('✅ Approve', f'y:{n}:{sha}'), ('❌ Reject', f'n:{n}:{sha}')])
+                try: self.io.preview(img, post(slug, m), self.full(n, slug, m), desk.under(n, sha))
                 except NotStarted: print('The approver has not pressed Start in the bot yet.'); break
                 except Exception as x:       # try again in the next run, three times at most
                     k = a.get('tries', 0) + 1; print(f'Draft {n} could not be sent ({type(x).__name__}), try {k}')
@@ -131,8 +142,8 @@ class Publisher:
 
     def listen(self):
         end = self.io.now() + D.timedelta(seconds=self.cfg.get('listen_seconds', 0))
-        while self.io.now() < end and any(a.get('sha') and n not in self.st['pulls'] for n, a in self.st.get('asked', {}).items()):
-            if self.taps(wait=25): self.finish()
+        while self.io.now() < end and (hasattr(self.io, 'menu') or any(a.get('sha') and n not in self.st['pulls'] for n, a in self.st.get('asked', {}).items())):
+            if self.taps(wait=25): desk.work(self); self.finish()
 
     # ---- letters from readers: they go only to the approver, privately. Nothing about them is saved, printed or published. ----
     HELLO = ('Assalawma áleykum! Bul – ÁLEM 24 redakciyasınıń botı.\n\nUsı jerge jańalıq, foto, video yamasa sorawıńızdı jazıp jiberiń. Jańalıq bolsa, qay jerde hám qashan bolǵanın da jazıń.\n\n'
@@ -163,9 +174,12 @@ class Publisher:
         """Read the button presses. A press counts only from the approver, for exactly the version that he was shown, and only once."""
         ups = self.io.updates(self.offset, wait); yes = False
         for u in ups:
-            c = u.get('callback_query') or {}; k = re.fullmatch(r'([yn]):(\d+):([0-9a-f]{40})', c.get('data') or '')
+            c = u.get('callback_query') or {}; k = re.fullmatch(desk.PRESS, c.get('data') or '')
             if (u.get('message') or {}).get('text') == '/start' and self.io.is_owner(u['message']): self.io.tell('Ready. New stories will come here with two buttons: Approve and Reject.')
+            if u.get('message') and self.io.is_owner(u['message']) and not u['message'].get('reply_to_message') and hasattr(self.io, 'menu') and desk.word(self, u['message'].get('text')): yes = True; self.offset = u['update_id'] + 1; continue
             if u.get('message'): self.mail(u['message'])
+            g = re.fullmatch(r'r:([a-z0-9-]+)', c.get('data') or '')
+            if g and self.io.is_owner(c): self.io.answer(c, desk.again(self, g[1])); yes = True
             if re.fullmatch(r'e:\d{4}-\d\d-\d\d', c.get('data') or '') and self.io.is_owner(c):      # the evening video: "Post now". evening.py waits for this
                 day = c['data'][2:]; t = self.io.now()
                 if day != t.strftime('%Y-%m-%d') or t.hour >= 21: say = 'This button is old. The evening video goes out by itself at 21:00.'
@@ -173,16 +187,7 @@ class Publisher:
                 else: self.st['evening_now'] = day; self.save('The evening video goes out now'); say = '✅ The evening video is going out now. You will get the links in a few minutes.'
                 self.io.answer(c, say)
             if k and self.io.is_owner(c):
-                what, n, sha = k.groups()
-                if n in self.st['pulls']: say = 'You already decided about this draft.'
-                elif self.st.get('asked', {}).get(n, {}).get('sha') != sha: say = 'This is an old version. Please use the newest message.'
-                elif what == 'n': self.st['pulls'][n] = 'rejected'; self.save(f'Draft {n} rejected'); say = f'❌ Draft {n} is rejected. It will not be published.'
-                else:
-                    files = self.io.files_at(n, sha)
-                    if files is None: say = 'This draft was changed after you got it. The new version will come soon.'
-                    else:
-                        before = len(self.alerts); self.accept(n, files, sha); yes = True
-                        say = f'✅ Draft {n} is approved. It is going on the website now. The channel gets it next in line.' if len(self.alerts) == before else f'Draft {n} was not published: {self.alerts[-1]}'
+                say = desk.press(self, *k.groups()); yes = True
                 self.io.answer(c, say)
             self.offset = u['update_id'] + 1
         if ups: self.io.updates(self.offset, 0, confirm=True)
@@ -238,6 +243,7 @@ class Publisher:
         # An edited story that is already known goes on the website again, but never to Telegram again.
         if not old: self.st['stories'][slug] = {'state': 'page', 'tries': 0, 'since': self.io.now().isoformat(timespec='seconds')}
         else: self.st['stories'][slug] = dict(old, edited=True, state='page' if old['state'] in ('waiting', 'site only') else old['state'])   # these two were never in the channel: a new version that he approves goes there, once
+        if self.mine: self.st['stories'][slug]['first'] = True; self.st['stories'][slug].update({'urgent': True} if self.mine == 'b' and not old else {})      # his own yes: before all others, also during a pause
         self.st['stories'][slug]['proof'] = self.io.now().isoformat(timespec='seconds')      # see proof()
         self.save(f'Publish {slug}')
 
@@ -291,7 +297,7 @@ class Publisher:
             elif age > D.timedelta(minutes=30): del r['proof']; self.alert(f'{slug}: half an hour after publishing, the page on the website still does not show the approved text. Tell Claude.'); self.save(f'{slug}: the live page is not right')
 
     def check_pages(self):
-        for slug, r in self.st['stories'].items():
+        for slug, r in sorted(self.st['stories'].items(), key=lambda x: not x[1].get('first')):
             if r['state'] != 'page': continue
             m = parse(open(f'{self.root}/_stories/{slug}.md', encoding='utf-8').read())
             if self.io.page_ok(slug, m['title']): r['state'] = 'queued'; self.save(f'{slug} is online')
@@ -304,19 +310,20 @@ class Publisher:
         for s in self.cfg.get('post_again') or []:      # Alimbek looked: the post is not in the channel, and he wants it. Each story here gets one more try, never two
             r = self.st['stories'].get(s) or {}
             if r.get('state') == 'uncertain' and not r.get('message') and not r.get('again'): r.update(state='queued', again=True, since=self.io.now().isoformat(timespec='seconds')); self.save(f'{s}: one more try')
-        q = sorted((r['since'], s) for s, r in self.st['stories'].items() if r['state'] == 'queued')
+        q = sorted((not r.get('urgent'), not r.get('first'), r['since'], s) for s, r in self.st['stories'].items() if r['state'] == 'queued' and (r.get('first') or not self.st.get('paused')))
         if not q: return
         now = self.io.now(); done = sum(r['state'] == 'posted' for r in self.st['stories'].values())
         gap = self.cfg['first_gap'] if done < self.cfg['first_count'] else self.cfg['gap']
         if not self.cfg['open_hour'] <= now.hour < self.cfg['close_hour']: return
         if self.st['last_post'] and now - D.datetime.fromisoformat(self.st['last_post']) < D.timedelta(minutes=gap): return
-        slug = q[0][1]; r = self.st['stories'][slug]; m = parse(open(f'{self.root}/_stories/{slug}.md', encoding='utf-8').read())
+        slug = q[0][-1]; r = self.st['stories'][slug]; m = parse(open(f'{self.root}/_stories/{slug}.md', encoding='utf-8').read())
         img = f'{self.root}/img/{slug}.jpg'; img = img if os.path.exists(img) else f'{self.root}/img/{slug}-card-kr.jpg'
         r['state'] = 'sending'; self.st['last_post'] = now.isoformat(timespec='minutes'); self.save(f'{slug}: sending')
-        try: r['message'] = self.io.send(img, post(slug, m)); r['state'] = 'posted'; r['cyr'] = True
+        try: r['message'] = self.io.send(img, (desk.URGENT if r.get('urgent') else '') + post(slug, m)); r['state'] = 'posted'; r['cyr'] = True
         except Refused as x: r['state'] = 'refused'; self.alert(f'{slug}: Telegram refused the post ({x})')
         except Exception as x: r['state'] = 'uncertain'; self.alert(f'{slug}: no clear answer from Telegram ({type(x).__name__}). Look at the channel. It will not be posted again.')
         self.save(f'{slug}: {r["state"]}')
+        if r['state'] == 'posted' and r.get('urgent'): desk.pin(self, r['message'])
         if r['state'] == 'posted':      # only now the number of the post is known: the page gets its button for comments. A problem here never touches the post.
             try: pages.build(self.root, now.strftime('%Y-%m-%d')); self.save(f'{slug}: button for comments')
             except Exception as x: print(f'{slug}: no button for comments yet ({type(x).__name__})')
