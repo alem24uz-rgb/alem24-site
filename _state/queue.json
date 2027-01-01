@@ -1375,7 +1375,8 @@
    "tries": 0
   },
   "xinton-10-procent": {
-   "state": "new",
+   "day": "2027-01-01",
+   "state": "sending",
    "tries": 0
   },
   "yanvar-hawa": {
