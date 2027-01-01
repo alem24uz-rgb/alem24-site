@@ -1931,7 +1931,7 @@
   }
  },
  "key_day": "2027-01-01",
- "last_post": "2027-01-01T09:27+05:00",
+ "last_post": "2027-01-01T10:03+05:00",
  "pulls": {
   "1": "before launch",
   "10": "kubaga-soqqi",
@@ -2476,7 +2476,7 @@
   },
   "gurez-qurbanlar": {
    "since": "2027-01-01T09:52:59+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "hasina-shegarada": {
