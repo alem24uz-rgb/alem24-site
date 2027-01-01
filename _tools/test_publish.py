@@ -187,10 +187,16 @@ class Buttons(T):
     def q(s): return json.load(open(s.d + '/_state/queue.json'))
     def test_k_waiting_and_line(s):
         s.desk(); h = s.draft(5, 'kongo-ebola'); g = s.draft(6, 'qitay-joldas'); s.go(); s.assertEqual([b[1][:2] for r in s.f.shown[0][2] for b in r], ['y:', 'n:', 'l:', 'b:']); s.assertIn('Update script', s.f.notes[0][0])
-        s.write(who=1, text='📋 Waiting'); s.go(1); t, rows, _ = s.f.notes[-1]; s.assertIn('Waiting for you: 2', t); s.assertEqual(len(rows), 2); s.assertEqual(s.f.letters, [])
+        s.write(who=1, text='📋 Waiting'); s.go(1); t, rows, _ = s.f.notes[-1]; s.assertIn('Waiting for you: 2', t); s.assertEqual(len(rows), 3); s.assertEqual(s.f.letters, [])
         s.write(who=2, text='📋 Waiting'); n = len(s.f.notes); s.go(1); s.assertEqual(len(s.f.notes), n); s.assertEqual(len(s.f.letters), 1)      # only he
         s.tap(f'y:5:{h}', who=2); s.go(1); s.assertEqual(s.f.sent, []); s.tap(f'y:5:{h}'); s.tap(f'n:6:{g}'); s.go(1); s.assertEqual(len(s.f.sent), 1); s.assertEqual(s.q()['line'], {}); s.assertTrue(any('got it' in x for x in s.f.said))
         s.write(who=1, text='📋 Waiting'); s.go(1); s.assertIn('Nothing is waiting', s.f.notes[-1][0]); s.assertNotIn('Kongo', open(s.d + '/_state/queue.json').read())
+    def test_k_approve_all(s):
+        s.desk(); h = s.draft(5, 'kongo-ebola'); g = s.draft(6, 'qitay-joldas'); s.go(); s.write(who=1, text='📋 Waiting'); s.go(1); rows = s.f.notes[-1][1]
+        kb = {'inline_keyboard': [[{'text': a, 'callback_data': b} for a, b in r] for r in rows]}; press = lambda d, who=1: (s.tap(d, who=who), s.f.ups[-1]['callback_query'].setdefault('message', {}).update(reply_markup=kb))
+        self_ = rows[-1][0][1]; s.assertEqual(self_, 'z:ask:0'); press(self_, 2); s.go(1); s.assertNotIn('every', s.q())      # only he
+        press(self_); s.go(1); s.assertEqual(s.f.sent, []); t, yn, _ = s.f.notes[-1]; s.assertIn('Publish all 2', t); press(yn[0][1][1]); s.go(1); s.assertEqual(s.f.sent, []); press(yn[0][0][1]); s.go(1); s.assertEqual(s.f.sent, [])      # No, and then an old Yes
+        press(self_); s.go(1); yes = s.f.notes[-1][1][0][0][1]; s.draft(6, 'qitay-joldas', 'b'); s.go(1); press(yes); s.go(1); s.assertEqual(len(s.f.sent), 1); s.assertIn('In line now: 1', str(s.f.said)); press(yes); s.go(1); s.assertEqual(len(s.f.sent), 1)      # a changed draft is not taken, and Yes counts once
     def test_k_the_press_is_saved_before_the_work(s):
         s.desk(); h = s.draft(5, 'kongo-ebola'); s.go(); s.tap(f'y:5:{h}'); a = Publisher.accept
         def die(*x): raise SystemExit()
