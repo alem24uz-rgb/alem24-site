@@ -1,0 +1,20 @@
+name: Stop a run
+on:      # for a run that the normal Cancel button does not stop
+  workflow_dispatch:
+    inputs:
+      run:
+        description: The number of the run, from its address
+        required: true
+permissions:
+  actions: write
+jobs:
+  stop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          [[ "$RUN" =~ ^[0-9]{5,15}$ ]] || exit 1
+          curl -sS -f -X POST -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/$RUN/force-cancel"
+        env:
+          RUN: ${{ inputs.run }}
+          GITHUB_TOKEN: ${{ github.token }}

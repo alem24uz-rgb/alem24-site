@@ -84,7 +84,7 @@ jobs:
           retention-days: 1
   evening:
     needs: [plan, voice]
-    if: always() && needs.plan.outputs.go != 'no'
+    if: "!cancelled() && needs.plan.outputs.go != 'no'"      # with always() the run could not be stopped by hand (1 Jan 2027)
     runs-on: ubuntu-latest
     timeout-minutes: 200
     env:
