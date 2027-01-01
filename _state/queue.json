@@ -788,7 +788,8 @@
    "tries": 0
   },
   "kanada-baji": {
-   "state": "new",
+   "day": "2027-01-01",
+   "state": "sending",
    "tries": 0
   },
   "karlsen-blic": {
