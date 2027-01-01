@@ -4493,6 +4493,11 @@
    "state": "posted",
    "tries": 0
   },
+  "tesla-optimus-futbol": {
+   "day": "2027-01-01",
+   "state": "sending",
+   "tries": 0
+  },
   "texnikum-ariza": {
    "day": "2026-12-29",
    "id": "17934677694441354",
