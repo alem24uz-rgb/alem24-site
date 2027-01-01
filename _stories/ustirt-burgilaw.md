@@ -33,7 +33,7 @@ auto: "yes"
 status: "approved"
 ---
 
-2027-jılı Ústirttegi altı investiciya blogında burǵılaw jumısları baslanadı. Bul haqqında Prezident Shavkat Mirziyoyev 25-dekabrdegi Múrájatında ayttı. Energetika ministrligi 30-dekabrde usı rejeni jáne eslatıp ótti.
+2027-jılı Ústirttegi altı investiciya blogında burǵılaw jumısları baslanadı. Bul haqqında Prezident Shavkat Mirziyoyev 25-dekabrdegi Múrájatında ayttı. Energetika ministrligi 30-dekabrde usı rejeni jáne esletip ótti.
 
 Prezidenttiń aytıwınsha, jumıslar Ázerbayjannıń SOCAR hám Ullı Britaniyanıń BP kompaniyaları menen birge júrgiziledi.
 
