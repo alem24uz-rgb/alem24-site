@@ -2138,7 +2138,7 @@
   }
  },
  "key_day": "2027-01-01",
- "last_post": "2027-01-01T16:27+05:00",
+ "last_post": "2027-01-01T16:33+05:00",
  "line": {},
  "pulls": {
   "1": "before launch",
@@ -3366,7 +3366,7 @@
   },
   "qitay-tutqish": {
    "since": "2027-01-01T16:31:08+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "qusxanataw-orayi": {
