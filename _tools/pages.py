@@ -24,6 +24,11 @@ def ph(x, eager=False, lic=False):
 def clip(root, x):      # a story with its own video (img/SLUG.mp4): the page shows the video instead of the picture
     f = f'/img/{x["slug"]}.mp4'
     return f'<figure class="ph"><video src="{f}#t=1" controls playsinline preload="metadata" width="1080" height="1920" style="display:block;width:min(100%,400px);height:auto;aspect-ratio:9/16;margin:0 auto;background:#0b2f66"></video></figure>' if os.path.exists(root + f) else ''
+def tube(root, x):      # a YouTube video of the maker himself on the page of a story (Alimbek, 1 Jan 2027). embeds.json: slug, the video's id, whose channel it is
+    try: v = json.load(open(root + '/_tools/embeds.json', encoding='utf-8')).get(x['slug'])
+    except (OSError, ValueError): return ''
+    if not v or not re.fullmatch(r'[\w-]{11}', v['id']): return ''
+    return f'<figure class="ph"><iframe src="https://www.youtube-nocookie.com/embed/{v["id"]}" title="Video: {e(v["by"])}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;aspect-ratio:16/9;border:0;background:#0b2f66"></iframe><figcaption>Video: <bdi>{e(v["by"])}</bdi> / YouTube</figcaption></figure>'
 def card(x, summ=False, t='h3'):
     return f'<article class="st{"" if x.get("photo") or x.get("drawn") else " nop"}">{ph(x)}<div>{h(x, t)}{p(x) if summ or not x.get("photo") else ""}{tm(x)}</div></article>'
 BOT = 'https://t.me/alem24_xabar_bot'      # the bot for readers' news
@@ -42,6 +47,12 @@ FOOT = f'''<footer><div class="w"><p class="fl">ÁLEM 24</p><ul><li><a href="/te
 CHOICE = '''<script>!function(){var k=document.documentElement.lang=="kaa-Cyrl",s,m;try{m=localStorage.tema;if(m=="dark"||m=="light")document.documentElement.dataset.theme=m;s=localStorage.abc;localStorage.abcT=1}catch(e){return}var p=location.pathname;if(s?s!=(k?"kr":"la"):!k&&!/bot|crawl|spider|slurp|externalhit|lighthouse/i.test(navigator.userAgent)&&!/google\\.|yandex\\.|bing\\.|duckduckgo|ya\\.ru|mail\\.ru/.test(document.referrer))location.replace((k?p.replace(/^\\/kr/,"")||"/":"/kr"+p)+location.search+location.hash)}()</script>'''
 def both(path): return f'<link rel="alternate" hreflang="kaa-Latn" href="{SITE}{path}"><link rel="alternate" hreflang="kaa-Cyrl" href="{SITE}/kr{path}"><link rel="alternate" hreflang="x-default" href="{SITE}/kr{path}">'
 def switch(path, k): return '<p class="abc">' + (f'<a href="/kr{path}" lang="kaa-Cyrl" data-abc="kr"{" aria-current=true" if k else ""}>Кирилл</a><a href="{path}" lang="kaa-Latn" data-abc="la"{"" if k else " aria-current=true"}>Latın</a>') + '</p>'
+def shared(X):
+    """The word lists of all stories together, for the whole site. A part of a name that is also an everyday word (Al in Al-Gaili, and al = but) may not change that word in other stories (Alimbek saw «Аль екиншиси» on 1 Jan 2027): only the whole name stays in the list."""
+    say = lambda x: ' '.join([x['title'], x['summary'], *x['body']]); plain = set(re.findall(r'(?<![\w-])[^\W\dA-ZÁÉÍÓÚÝǴŃ]\w*', ' '.join(map(say, X)))); own = {}
+    for x in reversed(X):
+        own.update({k: v for k, v in (x.get('cyr') or {}).items() if re.search(r'[^\wı]', str(k)) or k == cyr.low(str(k)) or cyr.low(str(k)) not in plain or k == str(v)})
+    return own | {'Al Shamsi': 'Аль Шамси'}
 def cyrillic(t, path, keep, own):
     """The Cyrillic copy of a finished page: words, inner links and addresses."""
     def share(m):
@@ -90,6 +101,7 @@ PRIVACY = '<main id="main"><article class="story"><h1>Qupıyalıq</h1><div class
     'Sayt yamasa Telegram bot arqalı jańalıq jiberseńiz, atıńızdı hám telefonıńızdı tek redaktor kóredi. Olar ruqsatıńızsız járiyalanbaydı.',
     'Xabarshı bolıp jazılsańız, atıńız, rayonıńız hám ballarıńız botta saqlanadı. Atıńızdı saytta tek ruqsatıńız benen kórsetemiz. Dizimnen shıqsańız, bular óshiriledi.',
     'Instagram hám Facebook ushın islengen baǵdarlamamız tek ÁLEM 24 jańalıqların óz betlerimizge jaylastıradı. Ol oqırmanlar haqqında maǵlıwmat jıynamaydı.',
+    'Ayırım jańalıqlarda YouTube videoları bar. Bunday betti ashqanıńızda yamasa videonı qoyǵanıńızda YouTube óz qaǵıydaları boyınsha maǵlıwmat alıwı múmkin.',
     'Sorawıńız bolsa yamasa maǵlıwmatlarıńızdı óshiriwdi qáleseńiz, bizge jazıń: <a href="mailto:info@alem24.uz">info@alem24.uz</a>')) + '</div></article></main>'
 JOBS = RANK = False      # these two stand in the menu only while their pages exist
 def page(path, title, desc, body, today, cur=None, home=False, img='/img/alem24.jpg', kind='website', extra=''):
@@ -187,7 +199,7 @@ def build(root, today):
         tema = '<p class="tm">Tema: ' + ', '.join(f'<a href="/tema/{tag_slug(t)}/">{e(t)}</a>' for t in tema) + '</p>' if tema else ''
         talk = f'<p class="act"><a href="{TG}/{x["talk"]}">Telegramda pikir qaldırıw</a></p>' if x['talk'] else ''
         sec = SECTIONS[x['section']][0]; dist = ''.join(f' <a href="/{sec}/{DISTRICTS[d]}/">{d}</a>' for d in districts(x)) + ''.join(f' <a href="/tema/{tag_slug(t)}/">{t}</a>' for t in x['topics'][:1])
-        b = strip(X, x) + f'<main id="main"><div class="two"><article class="story" data-slug="{x["slug"]}"><p class="s"><a href="/{sec}/">{x["section"]}</a>{dist}{"".join(f' <a href="/{SECTIONS[s][0]}/">{s}</a>' for s in x["also"])}</p><h1>{e(x["title"])}</h1><p class="sum">{e(x["summary"])}</p><div class="meta"><time datetime="{iso(x)}">{when(x)}, Tashkent waqtı</time><span>Oqıw waqtı: {mins} minut</span><span id="seen" class="seen" hidden></span><button type="button" id="keep" hidden>Keyin oqıw</button></div>{clip(root, x) or ph(x, True, True)}<div class="txt">' + ''.join(f'<p>{e(q)}</p>' for q in x['body']) + f'</div>{tema}{talk}{TGBOX}<section class="src"><h2>Derekler</h2><ul>' + ''.join(f'<li><a href="{e(s["link"])}">{e(s["name"])}</a></li>' for s in x['sources']) + f'</ul></section><div class="act"><b>Bólisiw:</b><a href="{e(share)}">Telegram</a><a href="{e(whats)}">WhatsApp</a><button type="button" id="copy" hidden>Siltemeni kóshiriw</button></div></article>' + side(root, [y for y in X if y is not x and y not in more][:6]) + '</div><section class="w more"><h2>' + ('Baylanıslı jańalıqlar' if kin else 'Basqa jańalıqlar') + '</h2><div class="row">' + ''.join(card(y) for y in more) + '</div></section></main>'
+        b = strip(X, x) + f'<main id="main"><div class="two"><article class="story" data-slug="{x["slug"]}"><p class="s"><a href="/{sec}/">{x["section"]}</a>{dist}{"".join(f' <a href="/{SECTIONS[s][0]}/">{s}</a>' for s in x["also"])}</p><h1>{e(x["title"])}</h1><p class="sum">{e(x["summary"])}</p><div class="meta"><time datetime="{iso(x)}">{when(x)}, Tashkent waqtı</time><span>Oqıw waqtı: {mins} minut</span><span id="seen" class="seen" hidden></span><button type="button" id="keep" hidden>Keyin oqıw</button></div>{clip(root, x) or ph(x, True, True)}{tube(root, x)}<div class="txt">' + ''.join(f'<p>{e(q)}</p>' for q in x['body']) + f'</div>{tema}{talk}{TGBOX}<section class="src"><h2>Derekler</h2><ul>' + ''.join(f'<li><a href="{e(s["link"])}">{e(s["name"])}</a></li>' for s in x['sources']) + f'</ul></section><div class="act"><b>Bólisiw:</b><a href="{e(share)}">Telegram</a><a href="{e(whats)}">WhatsApp</a><button type="button" id="copy" hidden>Siltemeni kóshiriw</button></div></article>' + side(root, [y for y in X if y is not x and y not in more][:6]) + '</div><section class="w more"><h2>' + ('Baylanıslı jańalıqlar' if kin else 'Basqa jańalıqlar') + '</h2><div class="row">' + ''.join(card(y) for y in more) + '</div></section></main>'
         out[url(x)] = page(url(x), x['title'], x['summary'], b, today, img=x['card'], kind='article', extra=f'<meta property="article:published_time" content="{iso(x)}">' + size(root, x['card']))
     old = f'{root}/biz-haqqimizda/index.html'      # the text of this page is written by hand; the rest is made here
     if os.path.exists(old): out['/biz-haqqimizda/'] = page('/biz-haqqimizda/', 'Biz haqqımızda | ÁLEM 24', 'ÁLEM 24 haqqında hám baylanıs maǵlıwmatları.', re.search(r'<main.*?</main>', open(old, encoding='utf-8').read(), re.S)[0], today)
@@ -196,7 +208,7 @@ def build(root, today):
     weather.add(root, out, page, today)
     for m in (money, prayer, days, phones, jobs, advert, rank): m.add(root, out, page, today)
     tipform.add(out, page, today, DISTRICTS); stats.add(root, X, out, page, today)
-    keep = {n for x in X for n in cyr.names(x)}; own = {k: v for x in reversed(X) for k, v in (x.get('cyr') or {}).items()} | {'Norway': 'Norway'}
+    keep = {n for x in X for n in cyr.names(x)}; own = shared(X) | {'Norway': 'Norway'}
     for path, text in out.items():
         for to, t in ((path, text), ('/kr' + path, cyrillic(text, path, keep, own))):
             os.makedirs(root + to, exist_ok=True); open(root + to + 'index.html', 'w', encoding='utf-8').write(t)

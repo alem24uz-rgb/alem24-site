@@ -100,6 +100,8 @@ def cyr(text, keep=(), own=None):
     for n in sorted((k for k in own if re.search(r'[^\wı]', k)), key=len, reverse=True):       # names of more than one word
         def full(m, v=own[n]): hold.append(v); return f'\x00{len(hold)-1}\x00'
         text = rx(r'(?<!\w)' + re.escape(n), re.I).sub(full, text)
+    def arab(m): hold.append('Аль' if m[0] == 'Al' else 'аль'); return f'\x00{len(hold)-1}\x00'      # Al-Qaida, Ras-al-Xayma: the Arabic article; the word al (= but) stays ал
+    text = rx(r'(?<!\w)[Aa]l(?=-[A-ZÁÓÚÍ])').sub(arab, text)
     text = SKIP.sub(put, text); text = WORD.sub(lambda m: one(m[0], own), text)
     for _ in range(3): text = re.sub(r'\x00(\d+)\x00', lambda m: hold[int(m[1])], text)
     return text

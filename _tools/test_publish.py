@@ -98,6 +98,9 @@ class T(unittest.TestCase):
         for _ in range(60): s.f.t += D.timedelta(minutes=15); s.assertEqual(Publisher(s.d, OLD, s.f).run(), [])
         s.assertEqual(len(s.f.sent), 5); s.assertTrue(any('кеминде он адам' in x[1] for x in s.f.sent))
     def test_extra_file_or_bad_format(s): s.f.add(1, 'kongo-ebola', extra=['CLAUDE.md']); s.f.add(2, 'serbiya-saylaw', edit=lambda t: t.replace('CC0', 'All rights reserved')); s.assertEqual(len(s.run_()), 2); s.assertEqual(s.f.sent, [])
+    def test_word_al(s):      # Alimbek saw «Аль екиншиси» on 1 Jan 2027: a name in one story changed the word al (but) in all others
+        import cyr; s.assertEqual(cyr.cyr('Al-Gaili, al ol Ras-al-Xaymada'), 'Аль-Гаили, ал ол Рас-аль-Хаймада')
+        s.f.add(1, 'kongo-ebola', edit=lambda t: t.replace('status:', 'cyr:\n  Al: "Аль"\nstatus:', 1)); s.f.add(2, 'kashmir-qar', edit=lambda t: t + '\n\nBiri keldi, al ekinshisi ketti.\n'); s.run_(); s.assertIn('Бири келди, ал екиншиси кетти.', open(s.d + '/kr/kashmir-qar/index.html').read())
     def test_own_video(s):      # a video made by hand (1 Jan 2027): the channel and the page get it, the picture posts on the other networks are left out
         os.makedirs(s.d + '/img', exist_ok=True); open(s.d + '/img/kongo-ebola.mp4', 'wb').write(b'x'); s.f.add(1, 'kongo-ebola'); s.f.add(2, 'kashmir-qar'); s.run_(); s.run_(95); s.run_(95)
         sent = [x[0] for x in s.f.sent]; s.assertEqual(sent.count('kongo-ebola.mp4'), 1); s.assertIn('kashmir-qar.jpg', sent); r = lambda p: open(s.d + p).read()
