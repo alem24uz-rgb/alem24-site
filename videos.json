@@ -561,7 +561,8 @@
   }
  },
  "greciya-jaslar": {
-  "state": "making",
-  "tries": 1
+  "state": "sending",
+  "tries": 1,
+  "day": "2027-01-01"
  }
 }
