@@ -2234,7 +2234,7 @@
   }
  },
  "key_day": "2027-01-01",
- "last_post": "2027-01-01T20:32+05:00",
+ "last_post": "2027-01-01T20:38+05:00",
  "line": {},
  "main": {
   "at": "2027-01-01T18:32+05:00",
@@ -3662,7 +3662,7 @@
   "snapchat-kelisim": {
    "proof": "2027-01-01T20:37:47+05:00",
    "since": "2027-01-01T20:37:47+05:00",
-   "state": "queued",
+   "state": "sending",
    "tries": 0
   },
   "sociallik-karta": {
