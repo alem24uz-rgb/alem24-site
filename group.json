@@ -516,8 +516,9 @@
    "message": 238656
   },
   "aral-ralli": {
-   "state": "sending",
-   "at": "2027-01-02 00:31"
+   "state": "done",
+   "at": "2027-01-02 00:31",
+   "message": 238671
   }
  },
  "last": 1798831883
