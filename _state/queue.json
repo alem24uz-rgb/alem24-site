@@ -2427,6 +2427,7 @@
   "223": "kaliforniya-tasqin",
   "224": "snapchat-kelisim",
   "225": "jana-jil-balalar",
+  "226": "jasil-lot",
   "229": "muallim-siyliq",
   "23": "no story",
   "24": "no story",
@@ -3088,6 +3089,13 @@
    "message": 142,
    "since": "2026-12-31T19:23:23+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "jasil-lot": {
+   "first": true,
+   "proof": "2027-01-01T22:01:53+05:00",
+   "since": "2027-01-01T22:01:53+05:00",
+   "state": "page",
    "tries": 0
   },
   "jer-huqiqi": {
