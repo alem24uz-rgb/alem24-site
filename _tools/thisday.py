@@ -1,4 +1,4 @@
-"""The post "This day" (Alimbek, 1 Jan 2027): every day at 8:00 a card and what happened on this day, first at home, then in the world. No AI: the days are written and checked before, in thisday.json, a month at a time; the photos are the files thisday-MM-DD.jpg.
+"""The post "This day" (Alimbek, 1 Jan 2027): every day at 7:00 a card and what happened on this day, first at home, then in the world. No AI: the days are written and checked before, in thisday.json, a month at a time; the photos are the files thisday-MM-DD.jpg.
 A person from home stands on the card when there is one, on our own ornament, or with a photo that we may use ("portrait"); else a free photo with its author. A day that is not in the file has no post.
 Never twice: "sending" is saved and pushed before Telegram is called."""
 import datetime as D, html, json, os, tempfile
@@ -6,7 +6,7 @@ import cyr
 from pictures import shot
 from weather import MO, WD
 W, H = 1080, 1350
-FILE = '/_state/thisday.json'; FIRST, LAST = 8, 21
+FILE = '/_state/thisday.json'; FIRST, LAST = 7, 21
 def ornament(n=0):
     """Our own drawing in the manner of a woven band: stepped diamonds and horns. It copies no real carpet."""
     def dia(x, y, s, col): return f'<path fill="{col}" d="' + ''.join(f'M{x-(s-abs(i))*14-7} {y+i*14-7}h{(s-abs(i))*28+14}v14h-{(s-abs(i))*28+14}z' for i in range(-s, s + 1)) + '"/>'
