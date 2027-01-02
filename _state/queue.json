@@ -2127,6 +2127,11 @@
    "state": "posted",
    "tries": 0
   },
+  "qitay-ai-nizami": {
+   "day": "2027-01-02",
+   "state": "sending",
+   "tries": 0
+  },
   "qitay-avtomobil": {
    "day": "2026-12-31",
    "state": "refused",
