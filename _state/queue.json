@@ -2465,6 +2465,7 @@
   "23": "no story",
   "230": "iran-jana-hujim",
   "231": "qitay-ai-nizami",
+  "232": "quyash-tutiliwi",
   "24": "no story",
   "25": "finlyandiya-raketa",
   "26": "astana-olimpiada",
@@ -3686,6 +3687,12 @@
    "message": 74,
    "since": "2026-12-30T12:14:19+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "quyash-tutiliwi": {
+   "proof": "2027-01-02T07:43:25+05:00",
+   "since": "2027-01-02T07:43:25+05:00",
+   "state": "page",
    "tries": 0
   },
   "rossiya-gazi": {
