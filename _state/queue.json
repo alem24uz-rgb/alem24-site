@@ -3445,7 +3445,7 @@
   "jaris-mashinalari-baj": {
    "proof": "2027-01-02T18:50:14+05:00",
    "since": "2027-01-02T18:50:14+05:00",
-   "state": "page",
+   "state": "queued",
    "tries": 0
   },
   "jasalma-intellekt-boljaw": {
