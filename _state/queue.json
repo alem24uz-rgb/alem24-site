@@ -3090,8 +3090,10 @@
    "tries": 0
   },
   "futbolshi-sales-qaytis-boldi": {
+   "cyr": true,
+   "message": 233,
    "since": "2027-01-02T16:17:24+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "garri-potter": {
