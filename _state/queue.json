@@ -4453,7 +4453,8 @@
   },
   "iran-parsi-qoltigi": {
    "day": "2027-01-02",
-   "state": "sending",
+   "id": "18131025526933996",
+   "state": "posted",
    "tries": 0
   },
   "iran-soylesiw": {
