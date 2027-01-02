@@ -584,7 +584,11 @@
    "state": "done",
    "at": "2027-01-02 13:31",
    "message": 239016
+  },
+  "shaxmat-reyting": {
+   "state": "sending",
+   "at": "2027-01-02 14:31"
   }
  },
- "last": 1798878687
+ "last": 1798882270
 }
