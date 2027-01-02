@@ -541,8 +541,9 @@
    "message": 238715
   },
   "east-plazma": {
-   "state": "sending",
-   "at": "2027-01-02 05:31"
+   "state": "done",
+   "at": "2027-01-02 05:31",
+   "message": 238721
   }
  },
  "last": 1798849868
