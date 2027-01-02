@@ -967,7 +967,8 @@
    "tries": 0
   },
   "jaris-mashinalari-baj": {
-   "state": "new",
+   "day": "2027-01-02",
+   "state": "sending",
    "tries": 0
   },
   "jasalma-intellekt-boljaw": {
