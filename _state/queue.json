@@ -2696,6 +2696,7 @@
   "251": "izrail-xameneyi-soqqi",
   "253": "ozbekstan-qitay-35-jil",
   "254": "quyash-paneli-subsidiya",
+  "255": "stambul-gaza-miting",
   "26": "astana-olimpiada",
   "27": "leverkusen-jay",
   "28": "shaxmat-abdusattorov",
@@ -4192,6 +4193,12 @@
    "message": 160,
    "since": "2026-12-31T21:58:51+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "stambul-gaza-miting": {
+   "proof": "2027-01-02T18:34:47+05:00",
+   "since": "2027-01-02T18:34:47+05:00",
+   "state": "page",
    "tries": 0
   },
   "stanciya-suwitiw": {
