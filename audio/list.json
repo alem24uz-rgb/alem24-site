@@ -1,9 +1,27 @@
 {
+ "beruniy-muzlaq": {
+  "day": "2027-01-02",
+  "mark": "f441fad875",
+  "r2": true,
+  "sec": 79
+ },
+ "elektromobil-ort": {
+  "day": "2027-01-02",
+  "mark": "777af4d8aa",
+  "r2": true,
+  "sec": 100
+ },
  "gazna-ai": {
   "day": "2027-01-02",
   "mark": "c453c0a704",
   "r2": true,
   "sec": 124
+ },
+ "iran-jana-hujim": {
+  "day": "2027-01-02",
+  "mark": "82bf63589a",
+  "r2": true,
+  "sec": 184
  },
  "jana-jil-balalar": {
   "day": "2027-01-02",
@@ -11,16 +29,46 @@
   "r2": true,
   "sec": 106
  },
+ "kegeyli-qisqi-kiyim": {
+  "day": "2027-01-02",
+  "mark": "c07556527c",
+  "r2": true,
+  "sec": 48
+ },
+ "mahalle-qawpi": {
+  "day": "2027-01-02",
+  "mark": "f3fe9026d1",
+  "r2": true,
+  "sec": 159
+ },
  "muallim-siyliq": {
   "day": "2027-01-02",
   "mark": "2dbec4d899",
   "r2": true,
   "sec": 132
  },
+ "qitay-ai-nizami": {
+  "day": "2027-01-02",
+  "mark": "8f9559cbb3",
+  "r2": true,
+  "sec": 170
+ },
+ "quyash-tutiliwi": {
+  "day": "2027-01-02",
+  "mark": "a101f67798",
+  "r2": true,
+  "sec": 151
+ },
  "shomanay-shtab": {
   "day": "2027-01-02",
   "mark": "f93c72bb0d",
   "r2": true,
   "sec": 71
+ },
+ "texnikum-gpa": {
+  "day": "2027-01-02",
+  "mark": "40e7ec2ed1",
+  "r2": true,
+  "sec": 135
  }
 }
