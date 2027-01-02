@@ -3838,9 +3838,11 @@
    "tries": 0
   },
   "qirgizstan-napaqa": {
+   "cyr": true,
+   "message": 239,
    "proof": "2027-01-02T16:37:04+05:00",
    "since": "2027-01-02T16:37:04+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "qitay-ai-nizami": {
