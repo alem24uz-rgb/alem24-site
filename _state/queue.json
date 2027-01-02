@@ -1208,7 +1208,8 @@
   },
   "qazaqstan-araliq": {
    "day": "2027-01-02",
-   "state": "sending",
+   "id": "1617632244756449_122106465741598358",
+   "state": "posted",
    "tries": 0
   },
   "qazaqstan-ayliq": {
