@@ -1207,7 +1207,8 @@
    "tries": 0
   },
   "qazaqstan-araliq": {
-   "state": "new",
+   "day": "2027-01-02",
+   "state": "sending",
    "tries": 0
   },
   "qazaqstan-ayliq": {
