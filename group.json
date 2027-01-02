@@ -561,8 +561,9 @@
    "message": 238753
   },
   "qitay-ai-nizami": {
-   "state": "sending",
-   "at": "2027-01-02 09:31"
+   "state": "done",
+   "at": "2027-01-02 09:31",
+   "message": 238781
   }
  },
  "last": 1798864269
