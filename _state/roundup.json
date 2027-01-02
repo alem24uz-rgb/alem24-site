@@ -46,5 +46,16 @@
   ],
   "state": "posted",
   "tries": 0
+ },
+ "2027-01-01": {
+  "slugs": [
+   "muallim-siyliq",
+   "shomanay-shtab",
+   "jana-jil-balalar",
+   "kaliforniya-tasqin",
+   "snapchat-kelisim"
+  ],
+  "state": "page",
+  "tries": 0
  }
 }
