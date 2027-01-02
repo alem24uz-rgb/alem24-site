@@ -596,8 +596,9 @@
    "message": 239102
   },
   "ozbekstan-qitay-35-jil": {
-   "state": "sending",
-   "at": "2027-01-02 16:31"
+   "state": "done",
+   "at": "2027-01-02 16:31",
+   "message": 239131
   }
  },
  "last": 1798889469
