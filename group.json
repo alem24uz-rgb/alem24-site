@@ -591,8 +591,9 @@
    "message": 239058
   },
   "dubay-reysleri": {
-   "state": "sending",
-   "at": "2027-01-02 15:31"
+   "state": "done",
+   "at": "2027-01-02 15:31",
+   "message": 239102
   }
  },
  "last": 1798885870
