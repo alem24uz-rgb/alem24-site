@@ -2651,6 +2651,7 @@
   "245": "qirgizstan-napaqa",
   "246": "rejected",
   "247": "lebron-nba-rekord",
+  "248": "kuba-dronlar-gavana",
   "25": "finlyandiya-raketa",
   "26": "astana-olimpiada",
   "27": "leverkusen-jay",
@@ -3539,6 +3540,12 @@
    "message": 42,
    "since": "2026-12-29T15:21:21+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "kuba-dronlar-gavana": {
+   "proof": "2027-01-02T17:35:01+05:00",
+   "since": "2027-01-02T17:35:01+05:00",
+   "state": "page",
    "tries": 0
   },
   "kuba-karikom-daldal": {
