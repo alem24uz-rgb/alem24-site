@@ -2260,6 +2260,11 @@
    "state": "posted",
    "tries": 0
   },
+  "shaxmat-reyting": {
+   "day": "2027-01-02",
+   "state": "sending",
+   "tries": 0
+  },
   "shomanay-shtab": {
    "day": "2027-01-01",
    "id": "18087682847776250",
