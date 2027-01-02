@@ -1753,6 +1753,11 @@
    "state": "posted",
    "tries": 0
   },
+  "dubay-reysleri": {
+   "day": "2027-01-02",
+   "state": "sending",
+   "tries": 0
+  },
   "duman-muzlaq": {
    "day": "2026-12-29",
    "id": "17961463164288930",
