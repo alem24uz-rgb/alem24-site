@@ -2457,6 +2457,7 @@
   "229": "muallim-siyliq",
   "23": "no story",
   "230": "iran-jana-hujim",
+  "231": "qitay-ai-nizami",
   "24": "no story",
   "25": "finlyandiya-raketa",
   "26": "astana-olimpiada",
@@ -3608,6 +3609,12 @@
    "message": 201,
    "since": "2027-01-01T16:20:50+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "qitay-ai-nizami": {
+   "proof": "2027-01-02T07:33:57+05:00",
+   "since": "2027-01-02T07:33:57+05:00",
+   "state": "page",
    "tries": 0
   },
   "qitay-avto-qiziq": {
