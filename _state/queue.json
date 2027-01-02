@@ -2581,6 +2581,7 @@
   "239": "futbolshi-sales-qaytis-boldi",
   "24": "no story",
   "240": "kolumbiya-hawa-soqqisi",
+  "241": "ozbekstan-qitay-35-jil",
   "25": "finlyandiya-raketa",
   "26": "astana-olimpiada",
   "27": "leverkusen-jay",
@@ -3666,6 +3667,12 @@
    "message": 20,
    "since": "2026-12-29T00:32:34+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "ozbekstan-qitay-35-jil": {
+   "proof": "2027-01-02T16:18:46+05:00",
+   "since": "2027-01-02T16:18:46+05:00",
+   "state": "page",
    "tries": 0
   },
   "ozin-bant-saliq": {
