@@ -2492,6 +2492,7 @@
   "230": "iran-jana-hujim",
   "231": "qitay-ai-nizami",
   "232": "quyash-tutiliwi",
+  "233": "iran-parsi-qoltigi",
   "24": "no story",
   "25": "finlyandiya-raketa",
   "26": "astana-olimpiada",
@@ -3102,6 +3103,12 @@
    "message": 223,
    "since": "2027-01-02T07:24:18+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "iran-parsi-qoltigi": {
+   "proof": "2027-01-02T10:29:06+05:00",
+   "since": "2027-01-02T10:29:06+05:00",
+   "state": "page",
    "tries": 0
   },
   "iran-soylesiw": {
