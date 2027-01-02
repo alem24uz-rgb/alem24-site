@@ -5323,6 +5323,11 @@
    "state": "posted",
    "tries": 0
   },
+  "quyash-paneli-subsidiya": {
+   "day": "2027-01-02",
+   "state": "sending",
+   "tries": 0
+  },
   "quyash-subsidiya": {
    "day": "2026-12-30",
    "id": "18341338246302680",
