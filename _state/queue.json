@@ -3367,8 +3367,10 @@
    "tries": 0
   },
   "jana-jil-naresteleri": {
+   "cyr": true,
+   "message": 242,
    "since": "2027-01-02T17:51:18+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "jana-jil-suwiq": {
