@@ -1,9 +1,27 @@
 {
+ "analog-chip": {
+  "day": "2027-01-02",
+  "mark": "e1b143c7a1",
+  "r2": true,
+  "sec": 167
+ },
  "aral-ralli": {
   "day": "2027-01-02",
   "mark": "3ed17bb585",
   "r2": true,
   "sec": 132
+ },
+ "ashiq-doretpeler": {
+  "day": "2027-01-02",
+  "mark": "cc74690e51",
+  "r2": true,
+  "sec": 151
+ },
+ "benzin-akcizi": {
+  "day": "2027-01-02",
+  "mark": "b4e4539802",
+  "r2": true,
+  "sec": 156
  },
  "beruniy-muzlaq": {
   "day": "2027-01-02",
@@ -28,6 +46,12 @@
   "mark": "125f6de2c9",
   "r2": true,
   "sec": 180
+ },
+ "cognify-turme": {
+  "day": "2027-01-02",
+  "mark": "2a4fae0649",
+  "r2": true,
+  "sec": 151
  },
  "dubay-reysleri": {
   "day": "2027-01-02",
@@ -101,6 +125,12 @@
   "r2": true,
   "sec": 170
  },
+ "kanada-baji": {
+  "day": "2027-01-02",
+  "mark": "c3e8290060",
+  "r2": true,
+  "sec": 169
+ },
  "kegeyli-qisqi-kiyim": {
   "day": "2027-01-02",
   "mark": "c07556527c",
@@ -119,11 +149,23 @@
   "r2": true,
   "sec": 159
  },
+ "mers-urimshi": {
+  "day": "2027-01-02",
+  "mark": "ac0670360d",
+  "r2": true,
+  "sec": 188
+ },
  "muallim-siyliq": {
   "day": "2027-01-02",
   "mark": "2dbec4d899",
   "r2": true,
   "sec": 132
+ },
+ "nol-baji": {
+  "day": "2027-01-02",
+  "mark": "402e290eef",
+  "r2": true,
+  "sec": 168
  },
  "qazaqstan-araliq": {
   "day": "2027-01-02",
@@ -166,6 +208,12 @@
   "mark": "a101f67798",
   "r2": true,
   "sec": 151
+ },
+ "rossiya-patenti": {
+  "day": "2027-01-02",
+  "mark": "0c318f9d97",
+  "r2": true,
+  "sec": 184
  },
  "salyut-rekord": {
   "day": "2027-01-02",
