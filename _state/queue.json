@@ -1083,7 +1083,8 @@
    "tries": 0
   },
   "lebron-nba-rekord": {
-   "state": "new",
+   "day": "2027-01-02",
+   "state": "sending",
    "tries": 0
   },
   "leverkusen-jay": {
