@@ -601,8 +601,9 @@
    "message": 239131
   },
   "lebron-nba-rekord": {
-   "state": "sending",
-   "at": "2027-01-02 17:31"
+   "state": "done",
+   "at": "2027-01-02 17:31",
+   "message": 239179
   }
  },
  "last": 1798893080
