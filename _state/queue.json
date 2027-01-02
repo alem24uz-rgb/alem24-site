@@ -4919,7 +4919,8 @@
   },
   "kuba-dronlar-gavana": {
    "day": "2027-01-02",
-   "state": "sending",
+   "id": "18142645477634179",
+   "state": "posted",
    "tries": 0
   },
   "kuba-keneste": {
