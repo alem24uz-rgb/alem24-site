@@ -633,7 +633,8 @@
   }
  },
  "jana-jil-balalar": {
-  "state": "making",
-  "tries": 1
+  "state": "sending",
+  "tries": 1,
+  "day": "2027-01-02"
  }
 }
