@@ -217,6 +217,11 @@ class Buttons(T):
         s.write(who=1, text='▶️ Resume'); s.go(1, **s.AUTO); s.assertNotIn('paused', s.q()); s.go(**s.AUTO); s.assertEqual(len(s.f.sent), 1)      # the story of the pause waits for him
     def test_k_members(s):
         import desk; s.desk(); s.go(); s.f.members = lambda: 104; day = s.f.t.date(); H = {str(day - D.timedelta(days=i)): {'alem24_uz': [92, 22, n]} for i, n in ((0, 100), (1, 97), (5, 80), (9, 3))}; os.makedirs(s.d + '/_state', exist_ok=True); json.dump({'history': H}, open(s.d + '/_state/rank.json', 'w')); s.assertEqual(desk.members(s.p), '👥 <b>Members: 104</b> (+4 since 5:00 today, +24 in 5 days)')
+    def test_k_listens(s):
+        import desk; s.desk(); s.go(); d = str(s.f.t.date()); w = str(s.f.t.date() - desk.D.timedelta(days=6)); o = str(s.f.t.date() - desk.D.timedelta(days=7)); J = {'stories': [{'slug': 'b-b-b', 'n': 7}, {'slug': 'a-a-a', 'n': 7}, {'slug': 'x<b>', 'n': 99}] + [{'slug': f'old-{i}', 'n': 1} for i in range(6)], 'days': [{'day': d, 'n': 3}, {'day': w, 'n': 4}, {'day': o, 'n': 13}]}
+        s.f.download = lambda u: json.dumps(J).encode(); x = desk.listens(s.p); s.assertIn('Today 3, 7 days 7, all time 20', x); s.assertIn('7 – a-a-a\n7 – b-b-b\n1 – old-0', x); s.assertEqual(x.count(' – '), 3); s.assertNotIn('x<b>', x)
+        s.f.download = lambda u: b'{"stories":[],"days":[]}'; s.assertIn('Nobody has listened yet', desk.listens(s.p)); s.f.download = lambda u: b'oops'; s.assertEqual(desk.listens(s.p), '🎧 Listening: no numbers now.')
+        t = '<b>top</b>\n' + '\n'.join(f'{i} 👁 ' + 'a' * 80 for i in range(90)); y = desk.short(t); s.assertLess(len(y), 4096); s.assertTrue(y.endswith('a\n…') and y.startswith('<b>top</b>')); s.assertEqual(desk.short('<b>x</b>'), '<b>x</b>')
     def test_k_readers(s):
         import desk; s.desk(); s.go(); d = str(s.f.t.date()); s.f.download = lambda u: json.dumps({'days': {d: {'telegram': 5, 'evil<b>': 9}, '2026-12-27': {'telegram': 2, 'google': 4}}, 'site': 77}).encode(); x = desk.readers(s.p); s.assertIn('5 / 7 – Telegram\n0 / 4 – Google', x); s.assertNotIn('evil', x); s.assertIn('77', x)
     def test_k_clicks(s):

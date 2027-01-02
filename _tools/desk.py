@@ -158,7 +158,21 @@ def readers(pub):
             if k in FROM: W[k] = W.get(k, 0) + int(n)
     now = {k: int(n) for k, n in R.get(today, {}).items() if k in FROM}; site = int(J.get('site') or 0)
     return '🌐 <b>Website: where readers come from</b> (today, and 7 days)\n' + ('\n'.join(f'{now.get(k, 0)} / {n} – {FROM[k]}' for k, n in sorted(W.items(), key=lambda x: -x[1])) or 'No visits counted yet. The counting began on 1 January 2027.') + (f'\nPages opened since the start: {site}' if site else '')
-def stats(pub): return '\n\n'.join(x for x in ('📊 <b>Statistics</b>\n\n' + members(pub), overall(pub), readers(pub), last_day(pub)) if x)
+def listens(pub):
+    """How many times the stories were listened to (his wish of 2 Jan 2027). The website counts a listen when the sound starts, once a day for one phone."""
+    try:
+        J = json.loads(pub.io.download('https://alem24-listens.alem24-uz.workers.dev/')); day = {x['day']: int(x['n']) for x in J['days']}; L = [(int(x['n']), x['slug']) for x in J['stories'] if re.fullmatch(r'[a-z0-9-]{3,60}', x['slug'])]
+    except Exception as x: print('Listens:', type(x).__name__); return '🎧 Listening: no numbers now.'
+    if not L: return '🎧 <b>Listening</b>\nNobody has listened yet. The counting began on 2 January 2027.'
+    now = pub.io.now().date(); week = sum(day.get(str(now - D.timedelta(days=i)), 0) for i in range(7))
+    return f'🎧 <b>Listening</b>\nToday {day.get(str(now), 0)}, 7 days {week}, all time {sum(n for n, _ in L)}\n' + '\n'.join(f'{n} – {e(title(pub, s))}' for n, s in sorted(L, key=lambda x: (-x[0], x[1]))[:3])
+def short(t):
+    """Telegram refuses a message of more than 4096 letters, so the last lines of a long one are left out."""
+    size = lambda t: len(html.unescape(re.sub('<[^>]+>', '', t)).encode('utf-16-le')) // 2
+    if size(t) <= 4000: return t
+    while size(t) > 3990: t = t.rpartition('\n')[0]
+    return t + '\n…'
+def stats(pub): return short('\n\n'.join(x for x in ('📊 <b>Statistics</b>\n\n' + members(pub), overall(pub), readers(pub), listens(pub), last_day(pub)) if x))
 def week(pub, W, V, now):
     """The five most read stories of the last 7 days, and the hours in which a post is read most. Only posts that stood in the channel for a whole day are compared by the hour."""
     L = sorted(((V[r['message']], s) for s, r in W.items() if r['message'] in V), reverse=True); by = {}
