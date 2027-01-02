@@ -1415,7 +1415,8 @@
    "tries": 0
   },
   "quyash-paneli-subsidiya": {
-   "state": "new",
+   "day": "2027-01-02",
+   "state": "sending",
    "tries": 0
   },
   "quyash-subsidiya": {
