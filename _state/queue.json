@@ -4905,7 +4905,8 @@
   },
   "jaris-mashinalari-baj": {
    "day": "2027-01-02",
-   "state": "sending",
+   "id": "18196196368408744",
+   "state": "posted",
    "tries": 0
   },
   "jasalma-intellekt-boljaw": {
