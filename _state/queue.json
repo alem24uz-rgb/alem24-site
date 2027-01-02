@@ -2704,6 +2704,7 @@
   "253": "ozbekstan-qitay-35-jil",
   "254": "quyash-paneli-subsidiya",
   "255": "stambul-gaza-miting",
+  "256": "jaris-mashinalari-baj",
   "26": "astana-olimpiada",
   "27": "leverkusen-jay",
   "28": "shaxmat-abdusattorov",
@@ -3438,6 +3439,12 @@
    "message": 48,
    "since": "2026-12-29T18:03:32+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "jaris-mashinalari-baj": {
+   "proof": "2027-01-02T18:50:14+05:00",
+   "since": "2027-01-02T18:50:14+05:00",
+   "state": "page",
    "tries": 0
   },
   "jasalma-intellekt-boljaw": {
