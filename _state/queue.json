@@ -2449,6 +2449,7 @@
   "228": "gazna-ai",
   "229": "muallim-siyliq",
   "23": "no story",
+  "230": "iran-jana-hujim",
   "24": "no story",
   "25": "finlyandiya-raketa",
   "26": "astana-olimpiada",
@@ -3052,6 +3053,12 @@
    "message": 135,
    "since": "2026-12-31T17:27:09+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "iran-jana-hujim": {
+   "proof": "2027-01-02T07:24:18+05:00",
+   "since": "2027-01-02T07:24:18+05:00",
+   "state": "page",
    "tries": 0
   },
   "iran-soylesiw": {
