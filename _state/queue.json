@@ -435,7 +435,7 @@
   }
  },
  "brief": "2027-01-02",
- "design": "ec5b520e9deb",
+ "design": "",
  "desk": "6",
  "evening_now": "2027-01-01",
  "facebook": {
@@ -5226,8 +5226,12 @@
  },
  "topic_ask": {
   "day": "2027-01-02",
+  "done": "yes",
   "name": "Tramp"
  },
+ "topics_own": [
+  "Tramp"
+ ],
  "voice": {
   "at": 1798726793,
   "id": "AwACAgIAAxkBAAIBVWs2ZIk08WiQl4q9mPSmN_JdIGc6AAKOsAAC9Ym4SVM4Cu4rXBQZPQQ"
