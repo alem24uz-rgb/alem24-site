@@ -2662,6 +2662,7 @@
   "248": "kuba-dronlar-gavana",
   "249": "jana-jil-naresteleri",
   "25": "finlyandiya-raketa",
+  "250": "iran-jana-soqqilar",
   "26": "astana-olimpiada",
   "27": "leverkusen-jay",
   "28": "shaxmat-abdusattorov",
@@ -3305,6 +3306,12 @@
    "message": 223,
    "since": "2027-01-02T07:24:18+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "iran-jana-soqqilar": {
+   "proof": "2027-01-02T17:52:17+05:00",
+   "since": "2027-01-02T17:52:17+05:00",
+   "state": "page",
    "tries": 0
   },
   "iran-parsi-qoltigi": {
