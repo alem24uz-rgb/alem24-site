@@ -4903,6 +4903,11 @@
    "state": "posted",
    "tries": 0
   },
+  "jaris-mashinalari-baj": {
+   "day": "2027-01-02",
+   "state": "sending",
+   "tries": 0
+  },
   "jasalma-intellekt-boljaw": {
    "day": "2026-12-31",
    "id": "17976303909235133",
