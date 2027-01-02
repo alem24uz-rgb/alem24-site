@@ -2248,6 +2248,11 @@
    "state": "posted",
    "tries": 0
   },
+  "qirgizstan-napaqa": {
+   "day": "2027-01-02",
+   "state": "sending",
+   "tries": 0
+  },
   "qitay-ai-nizami": {
    "day": "2027-01-02",
    "id": "18172346944435971",
