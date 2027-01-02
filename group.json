@@ -566,8 +566,9 @@
    "message": 238781
   },
   "iran-parsi-qoltigi": {
-   "state": "sending",
-   "at": "2027-01-02 10:31"
+   "state": "done",
+   "at": "2027-01-02 10:31",
+   "message": 238833
   }
  },
  "last": 1798867889
