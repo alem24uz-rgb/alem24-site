@@ -606,8 +606,9 @@
    "message": 239179
   },
   "jana-jil-naresteleri": {
-   "state": "sending",
-   "at": "2027-01-02 18:01"
+   "state": "done",
+   "at": "2027-01-02 18:01",
+   "message": 239199
   }
  },
  "last": 1798894870
