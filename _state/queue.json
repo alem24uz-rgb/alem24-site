@@ -3613,9 +3613,11 @@
    "tries": 0
   },
   "qitay-ai-nizami": {
+   "cyr": true,
+   "message": 224,
    "proof": "2027-01-02T07:33:57+05:00",
    "since": "2027-01-02T07:33:57+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "qitay-avto-qiziq": {
