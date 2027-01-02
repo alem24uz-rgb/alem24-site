@@ -581,8 +581,9 @@
    "message": 238944
   },
   "fordow-soqqi": {
-   "state": "sending",
-   "at": "2027-01-02 13:31"
+   "state": "done",
+   "at": "2027-01-02 13:31",
+   "message": 239016
   }
  },
  "last": 1798878687
