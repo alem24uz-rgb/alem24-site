@@ -3039,9 +3039,11 @@
    "tries": 0
   },
   "fordow-soqqi": {
+   "cyr": true,
+   "message": 231,
    "proof": "2027-01-02T13:29:05+05:00",
    "since": "2027-01-02T13:29:05+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "garri-potter": {
