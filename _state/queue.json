@@ -3310,9 +3310,11 @@
    "tries": 0
   },
   "iran-jana-soqqilar": {
+   "cyr": true,
+   "message": 243,
    "proof": "2027-01-02T17:52:17+05:00",
    "since": "2027-01-02T17:52:17+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "iran-parsi-qoltigi": {
