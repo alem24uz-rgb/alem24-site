@@ -1839,6 +1839,11 @@
    "state": "refused",
    "tries": 0
   },
+  "iran-parsi-qoltigi": {
+   "day": "2027-01-02",
+   "state": "sending",
+   "tries": 0
+  },
   "iran-soylesiw": {
    "day": "2026-12-29",
    "id": "18114453410371762",
