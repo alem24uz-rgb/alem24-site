@@ -2611,6 +2611,7 @@
   "241": "ozbekstan-qitay-35-jil",
   "242": "franciya-erik-dawili",
   "243": "ozbekstan-bayanat",
+  "244": "radukanu-qaytt-jenis",
   "25": "finlyandiya-raketa",
   "26": "astana-olimpiada",
   "27": "leverkusen-jay",
@@ -3907,6 +3908,12 @@
    "message": 225,
    "since": "2027-01-02T07:43:25+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "radukanu-qaytt-jenis": {
+   "proof": "2027-01-02T16:36:33+05:00",
+   "since": "2027-01-02T16:36:33+05:00",
+   "state": "page",
    "tries": 0
   },
   "rossiya-gazi": {
