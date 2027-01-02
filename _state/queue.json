@@ -2847,8 +2847,10 @@
    "tries": 0
   },
   "byd-satiw": {
+   "cyr": true,
+   "message": 228,
    "since": "2027-01-02T10:39:06+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "byudjet-2027": {
