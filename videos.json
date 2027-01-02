@@ -654,6 +654,9 @@
   "state": "done",
   "tries": 1,
   "day": "2027-01-02",
-  "link": "https://youtube.com/shorts/3l9lS99XH0k"
+  "link": "https://youtube.com/shorts/3l9lS99XH0k",
+  "instagram": {
+   "state": "sending"
+  }
  }
 }
