@@ -3681,9 +3681,11 @@
    "tries": 0
   },
   "ozbekstan-qitay-35-jil": {
+   "cyr": true,
+   "message": 235,
    "proof": "2027-01-02T16:18:46+05:00",
    "since": "2027-01-02T16:18:46+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "ozin-bant-saliq": {
