@@ -29,6 +29,12 @@
   "r2": true,
   "sec": 180
  },
+ "dubay-reysleri": {
+  "day": "2027-01-02",
+  "mark": "270f6a8674",
+  "r2": true,
+  "sec": 241
+ },
  "east-plazma": {
   "day": "2027-01-02",
   "mark": "b7992592e3",
@@ -40,6 +46,12 @@
   "mark": "777af4d8aa",
   "r2": true,
   "sec": 100
+ },
+ "fordow-soqqi": {
+  "day": "2027-01-02",
+  "mark": "99474ecb40",
+  "r2": true,
+  "sec": 151
  },
  "gazna-ai": {
   "day": "2027-01-02",
@@ -95,6 +107,12 @@
   "r2": true,
   "sec": 48
  },
+ "kongo-paytiw": {
+  "day": "2027-01-02",
+  "mark": "bd703b6ffa",
+  "r2": true,
+  "sec": 159
+ },
  "mahalle-qawpi": {
   "day": "2027-01-02",
   "mark": "f3fe9026d1",
@@ -113,6 +131,12 @@
   "r2": true,
   "sec": 147
  },
+ "qazaqstan-qurilis": {
+  "day": "2027-01-02",
+  "mark": "f9ac0f5880",
+  "r2": true,
+  "sec": 157
+ },
  "qirgizstan-kenesi": {
   "day": "2027-01-02",
   "mark": "68fd114ea4",
@@ -125,6 +149,12 @@
   "r2": true,
   "sec": 170
  },
+ "qitay-juwap": {
+  "day": "2027-01-02",
+  "mark": "0b08a0af26",
+  "r2": true,
+  "sec": 191
+ },
  "qitay-tutqish": {
   "day": "2027-01-02",
   "mark": "fb0d7e94cb",
@@ -136,6 +166,18 @@
   "mark": "a101f67798",
   "r2": true,
   "sec": 151
+ },
+ "salyut-rekord": {
+  "day": "2027-01-02",
+  "mark": "73107db4cd",
+  "r2": true,
+  "sec": 131
+ },
+ "shaxmat-reyting": {
+  "day": "2027-01-02",
+  "mark": "66885f92f5",
+  "r2": true,
+  "sec": 164
  },
  "shomanay-shtab": {
   "day": "2027-01-02",
@@ -160,6 +202,12 @@
   "mark": "40e7ec2ed1",
   "r2": true,
   "sec": 135
+ },
+ "tramp-iran": {
+  "day": "2027-01-02",
+  "mark": "f8caf54a7f",
+  "r2": true,
+  "sec": 181
  },
  "xinton-10-procent": {
   "day": "2027-01-02",
