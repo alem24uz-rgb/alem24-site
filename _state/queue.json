@@ -3609,7 +3609,7 @@
   },
   "qazaqstan-araliq": {
    "since": "2027-01-02T10:38:33+05:00",
-   "state": "page",
+   "state": "queued",
    "tries": 1
   },
   "qazaqstan-ayliq": {
