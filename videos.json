@@ -649,5 +649,9 @@
    "state": "posted",
    "id": "18617806339071812"
   }
+ },
+ "gazna-ai": {
+  "state": "making",
+  "tries": 1
  }
 }
