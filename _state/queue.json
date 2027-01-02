@@ -1792,6 +1792,11 @@
    "state": "refused",
    "tries": 0
   },
+  "fordow-soqqi": {
+   "day": "2027-01-02",
+   "state": "sending",
+   "tries": 0
+  },
   "garri-potter": {
    "day": "2026-12-30",
    "id": "17971977465232746",
