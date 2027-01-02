@@ -705,8 +705,9 @@
   }
  },
  "beruniy-muzlaq": {
-  "state": "sending",
+  "state": "done",
   "tries": 1,
-  "day": "2027-01-02"
+  "day": "2027-01-02",
+  "link": "https://youtube.com/shorts/tWcIGlvWhjo"
  }
 }
