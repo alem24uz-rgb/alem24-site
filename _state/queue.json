@@ -1701,7 +1701,8 @@
   },
   "byd-satiw": {
    "day": "2027-01-02",
-   "state": "sending",
+   "id": "18671912887058335",
+   "state": "posted",
    "tries": 0
   },
   "byudjet-2027": {
