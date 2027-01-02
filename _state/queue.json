@@ -2659,6 +2659,7 @@
   "246": "rejected",
   "247": "lebron-nba-rekord",
   "248": "kuba-dronlar-gavana",
+  "249": "jana-jil-naresteleri",
   "25": "finlyandiya-raketa",
   "26": "astana-olimpiada",
   "27": "leverkusen-jay",
@@ -3354,6 +3355,12 @@
    "message": 134,
    "since": "2026-12-31T15:30:08+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "jana-jil-naresteleri": {
+   "proof": "2027-01-02T17:51:18+05:00",
+   "since": "2027-01-02T17:51:18+05:00",
+   "state": "page",
    "tries": 0
   },
   "jana-jil-suwiq": {
