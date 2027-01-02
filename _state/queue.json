@@ -2693,6 +2693,7 @@
   "25": "finlyandiya-raketa",
   "250": "iran-jana-soqqilar",
   "251": "izrail-xameneyi-soqqi",
+  "253": "ozbekstan-qitay-35-jil",
   "254": "quyash-paneli-subsidiya",
   "26": "astana-olimpiada",
   "27": "leverkusen-jay",
@@ -3831,7 +3832,10 @@
   },
   "ozbekstan-qitay-35-jil": {
    "cyr": true,
+   "edited": true,
+   "first": true,
    "message": 235,
+   "proof": "2027-01-02T18:21:34+05:00",
    "since": "2027-01-02T16:18:46+05:00",
    "state": "posted",
    "tries": 0
