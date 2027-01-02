@@ -5201,6 +5201,11 @@
    "state": "posted",
    "tries": 0
   },
+  "radukanu-qaytt-jenis": {
+   "day": "2027-01-02",
+   "state": "sending",
+   "tries": 0
+  },
   "rossiya-gazi": {
    "day": "2026-12-31",
    "id": "17961841356315442",
