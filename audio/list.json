@@ -11,6 +11,24 @@
   "r2": true,
   "sec": 79
  },
+ "britaniya-temeki": {
+  "day": "2027-01-02",
+  "mark": "cd4aa5236c",
+  "r2": true,
+  "sec": 141
+ },
+ "byd-satiw": {
+  "day": "2027-01-02",
+  "mark": "f8c6e9838e",
+  "r2": true,
+  "sec": 159
+ },
+ "claude-jasirin-tekseriw": {
+  "day": "2027-01-02",
+  "mark": "125f6de2c9",
+  "r2": true,
+  "sec": 180
+ },
  "east-plazma": {
   "day": "2027-01-02",
   "mark": "b7992592e3",
@@ -46,6 +64,12 @@
   "mark": "82bf63589a",
   "r2": true,
   "sec": 184
+ },
+ "iran-parsi-qoltigi": {
+  "day": "2027-01-02",
+  "mark": "ca1c3019d0",
+  "r2": true,
+  "sec": 193
  },
  "jana-jil-balalar": {
   "day": "2027-01-02",
@@ -83,6 +107,18 @@
   "r2": true,
   "sec": 132
  },
+ "qazaqstan-araliq": {
+  "day": "2027-01-02",
+  "mark": "318a38943f",
+  "r2": true,
+  "sec": 147
+ },
+ "qirgizstan-kenesi": {
+  "day": "2027-01-02",
+  "mark": "68fd114ea4",
+  "r2": true,
+  "sec": 162
+ },
  "qitay-ai-nizami": {
   "day": "2027-01-02",
   "mark": "8f9559cbb3",
@@ -113,10 +149,22 @@
   "r2": true,
   "sec": 200
  },
+ "tesla-optimus-futbol": {
+  "day": "2027-01-02",
+  "mark": "15726c77ec",
+  "r2": true,
+  "sec": 152
+ },
  "texnikum-gpa": {
   "day": "2027-01-02",
   "mark": "40e7ec2ed1",
   "r2": true,
   "sec": 135
+ },
+ "xinton-10-procent": {
+  "day": "2027-01-02",
+  "mark": "dde50a4cbe",
+  "r2": true,
+  "sec": 137
  }
 }
