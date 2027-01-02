@@ -3544,9 +3544,11 @@
    "tries": 0
   },
   "kuba-dronlar-gavana": {
+   "cyr": true,
+   "message": 241,
    "proof": "2027-01-02T17:35:01+05:00",
    "since": "2027-01-02T17:35:01+05:00",
-   "state": "sending",
+   "state": "posted",
    "tries": 0
   },
   "kuba-karikom-daldal": {
