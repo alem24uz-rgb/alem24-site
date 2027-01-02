@@ -1,9 +1,21 @@
 {
+ "aral-ralli": {
+  "day": "2027-01-02",
+  "mark": "3ed17bb585",
+  "r2": true,
+  "sec": 132
+ },
  "beruniy-muzlaq": {
   "day": "2027-01-02",
   "mark": "f441fad875",
   "r2": true,
   "sec": 79
+ },
+ "east-plazma": {
+  "day": "2027-01-02",
+  "mark": "b7992592e3",
+  "r2": true,
+  "sec": 139
  },
  "elektromobil-ort": {
   "day": "2027-01-02",
@@ -17,6 +29,18 @@
   "r2": true,
   "sec": 124
  },
+ "gmda-basliqliq": {
+  "day": "2027-01-02",
+  "mark": "e702129a65",
+  "r2": true,
+  "sec": 174
+ },
+ "greciya-jaslar": {
+  "day": "2027-01-02",
+  "mark": "d5b41125fd",
+  "r2": true,
+  "sec": 133
+ },
  "iran-jana-hujim": {
   "day": "2027-01-02",
   "mark": "82bf63589a",
@@ -28,6 +52,18 @@
   "mark": "99b75e7644",
   "r2": true,
   "sec": 106
+ },
+ "jasil-lot": {
+  "day": "2027-01-02",
+  "mark": "1706981c7e",
+  "r2": true,
+  "sec": 108
+ },
+ "kaliforniya-tasqin": {
+  "day": "2027-01-02",
+  "mark": "6d8a40bb4e",
+  "r2": true,
+  "sec": 170
  },
  "kegeyli-qisqi-kiyim": {
   "day": "2027-01-02",
@@ -53,6 +89,12 @@
   "r2": true,
   "sec": 170
  },
+ "qitay-tutqish": {
+  "day": "2027-01-02",
+  "mark": "fb0d7e94cb",
+  "r2": true,
+  "sec": 148
+ },
  "quyash-tutiliwi": {
   "day": "2027-01-02",
   "mark": "a101f67798",
@@ -64,6 +106,12 @@
   "mark": "f93c72bb0d",
   "r2": true,
   "sec": 71
+ },
+ "snapchat-kelisim": {
+  "day": "2027-01-02",
+  "mark": "7ab7347108",
+  "r2": true,
+  "sec": 200
  },
  "texnikum-gpa": {
   "day": "2027-01-02",
