@@ -4809,6 +4809,11 @@
    "state": "posted",
    "tries": 0
   },
+  "jana-jil-naresteleri": {
+   "day": "2027-01-02",
+   "state": "sending",
+   "tries": 0
+  },
   "jana-jil-suwiq": {
    "day": "2026-12-29",
    "id": "18135826780893479",
