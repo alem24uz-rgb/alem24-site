@@ -2502,6 +2502,7 @@
   "232": "quyash-tutiliwi",
   "233": "iran-parsi-qoltigi",
   "234": "qazaqstan-araliq",
+  "235": "byd-satiw",
   "24": "no story",
   "25": "finlyandiya-raketa",
   "26": "astana-olimpiada",
@@ -2842,6 +2843,12 @@
    "message": 202,
    "since": "2027-01-01T16:25:57+05:00",
    "state": "posted",
+   "tries": 0
+  },
+  "byd-satiw": {
+   "proof": "2027-01-02T10:39:06+05:00",
+   "since": "2027-01-02T10:39:06+05:00",
+   "state": "page",
    "tries": 0
   },
   "byudjet-2027": {
