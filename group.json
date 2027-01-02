@@ -576,8 +576,9 @@
    "message": 238883
   },
   "qazaqstan-araliq": {
-   "state": "sending",
-   "at": "2027-01-02 12:31"
+   "state": "done",
+   "at": "2027-01-02 12:31",
+   "message": 238944
   }
  },
  "last": 1798875068
