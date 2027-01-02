@@ -611,8 +611,9 @@
    "message": 239199
   },
   "quyash-paneli-subsidiya": {
-   "state": "sending",
-   "at": "2027-01-02 18:31"
+   "state": "done",
+   "at": "2027-01-02 18:31",
+   "message": 239216
   }
  },
  "last": 1798896668
