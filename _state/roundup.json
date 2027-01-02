@@ -48,6 +48,7 @@
   "tries": 0
  },
  "2027-01-01": {
+  "message": 226,
   "slugs": [
    "muallim-siyliq",
    "shomanay-shtab",
@@ -55,7 +56,7 @@
    "kaliforniya-tasqin",
    "snapchat-kelisim"
   ],
-  "state": "sending",
+  "state": "posted",
   "tries": 0
  }
 }
